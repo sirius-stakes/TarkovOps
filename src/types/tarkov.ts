@@ -11,6 +11,9 @@ export interface RawItemRef {
   id: string;
   name: string;
   shortName?: string | null;
+  iconLink?: string | null;
+  gridImageLink?: string | null;
+  categories?: RawItemCategory[] | null;
 }
 
 export interface RawTrader {
@@ -89,6 +92,9 @@ export interface ItemRef {
   id: string;
   name: string;
   shortName: string;
+  iconLink: string | null;
+  gridImageLink: string | null;
+  categories: string[];
 }
 
 export interface TraderRef {
@@ -111,6 +117,8 @@ export interface UnlockModel {
   itemId: string;
   itemName: string;
   shortName: string;
+  iconLink: string | null;
+  gridImageLink: string | null;
   categories: string[];
   traderName: string;
   traderNormalized: string;
@@ -141,12 +149,18 @@ export interface AmmoModel {
   id: string;
   name: string;
   shortName: string;
+  iconLink: string | null;
+  gridImageLink: string | null;
+  categories: string[];
   caliber: string;
   penetrationPower: number | null;
   damage: number | null;
 }
 
-export type DataSource = 'network' | 'cache' | 'fallback';
+export type DataSource = 'network' | 'cache' | 'static' | 'fallback';
+
+/** Task status shared by both the prerequisite and follow-up columns. */
+export type TaskStatus = 'completed' | 'ready' | 'locked';
 
 export interface TaskDataset {
   tasks: TaskNode[];
@@ -159,7 +173,7 @@ export interface TaskDataset {
 
 /** Cache record persisted for 24h per language. */
 export interface CachedDataset {
-  version: 1;
+  version: 2;
   lang: Lang;
   fetchedAt: number;
   tasks: TaskNode[];
@@ -168,6 +182,23 @@ export interface CachedDataset {
 
 export interface DataLoadResult {
   dataset: TaskDataset;
-  cacheState: 'fresh' | 'stale' | 'missing' | 'bypassed';
+  cacheState: 'fresh' | 'stale' | 'static' | 'missing' | 'bypassed';
   error: string | null;
+}
+
+/** Flat arrays written by `npm run fetch-data` into `public/data/`. */
+export interface StaticTaskPayload {
+  version: number;
+  lang: Lang;
+  generatedAt: number;
+  source: string;
+  tasks: RawTask[];
+}
+
+export interface StaticAmmoPayload {
+  version: number;
+  lang: Lang;
+  generatedAt: number;
+  source: string;
+  ammo: RawAmmo[];
 }

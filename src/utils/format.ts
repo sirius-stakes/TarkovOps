@@ -45,6 +45,8 @@ export function dataSourceLabel(source: DataSource, lang: Lang): string {
       return text(lang, 'ライブ取得', 'LIVE FETCH');
     case 'cache':
       return text(lang, 'キャッシュ', 'CACHED');
+    case 'static':
+      return text(lang, '静的データ', 'STATIC DATA');
     case 'fallback':
       return text(lang, '静的フォールバック', 'STATIC FALLBACK');
   }

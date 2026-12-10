@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "lang": "ja",
+  "generatedAt": 1796889716037,
+  "source": "bundled seed (tarkov.dev unavailable)",
+  "ammo": [
+    {
+      "item": {
+        "id": "fallback-ammo-545-pp",
+        "name": "5.45x39mm PP",
+        "shortName": "PP"
+      },
+      "caliber": "5.45x39mm",
+      "penetrationPower": 27,
+      "damage": 44
+    },
+    {
+      "item": {
+        "id": "fallback-ammo-545-bt",
+        "name": "5.45x39mm BT",
+        "shortName": "BT"
+      },
+      "caliber": "5.45x39mm",
+      "penetrationPower": 37,
+      "damage": 42
+    },
+    {
+      "item": {
+        "id": "fallback-ammo-556-m856a1",
+        "name": "5.56x45mm M856A1",
+        "shortName": "M856A1"
+      },
+      "caliber": "5.56x45mm",
+      "penetrationPower": 37,
+      "damage": 59
+    },
+    {
+      "item": {
+        "id": "fallback-ammo-556-m855a1",
+        "name": "5.56x45mm M855A1",
+        "shortName": "M855A1"
+      },
+      "caliber": "5.56x45mm",
+      "penetrationPower": 44,
+      "damage": 49
+    },
+    {
+      "item": {
+        "id": "fallback-ammo-762-bp",
+        "name": "7.62x39mm BP",
+        "shortName": "BP"
+      },
+      "caliber": "7.62x39mm",
+      "penetrationPower": 47,
+      "damage": 58
+    },
+    {
+      "item": {
+        "id": "fallback-ammo-919-pbp",
+        "name": "9x19mm PBP",
+        "shortName": "PBP"
+      },
+      "caliber": "9x19mm",
+      "penetrationPower": 28,
+      "damage": 52
+    },
+    {
+      "item": {
+        "id": "fallback-ammo-338-ap",
+        "name": ".338 LM AP",
+        "shortName": "AP"
+      },
+      "caliber": ".338 Lapua Magnum",
+      "penetrationPower": 79,
+      "damage": 122
+    },
+    {
+      "item": {
+        "id": "fallback-ammo-1270-flechette",
+        "name": "12/70 フレシェット",
+        "shortName": "Flechette"
+      },
+      "caliber": "12/70",
+      "penetrationPower": 29,
+      "damage": 21
+    }
+  ]
+}

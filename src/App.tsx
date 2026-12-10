@@ -184,8 +184,8 @@ export default function App() {
               <p className="text-sm text-muted">
                 {text(
                   lang,
-                  '24時間キャッシュを確認し、tarkov.dev からタスクデータを準備しています…',
-                  'Checking the 24h cache and preparing task data from tarkov.dev…',
+                  '静的JSONと24時間キャッシュを確認し、タスクデータを準備しています…',
+                  'Checking bundled static JSON and the 24h cache to prepare task data…',
                 )}
               </p>
               {data.error && (

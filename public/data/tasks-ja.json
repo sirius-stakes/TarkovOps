@@ -1,0 +1,1623 @@
+{
+  "version": 1,
+  "lang": "ja",
+  "generatedAt": 1796889716037,
+  "source": "bundled seed (tarkov.dev unavailable)",
+  "tasks": [
+    {
+      "id": "fallback-debut",
+      "name": "初めての仕事",
+      "minPlayerLevel": 1,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-prapor",
+        "name": "プラポール",
+        "normalizedName": "prapor"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "カスタム",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [],
+      "objectives": [
+        {
+          "id": "fallback-debut-objective-1",
+          "type": "visit",
+          "description": "Scav を5体撃破する",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        },
+        {
+          "id": "fallback-debut-objective-2",
+          "type": "giveItem",
+          "description": "MP-133 12ga ショットガンを2丁納品する",
+          "optional": false,
+          "item": {
+            "id": "fallback-debut-item-2",
+            "name": "MP-133 12ga ショットガン",
+            "shortName": "MP-133"
+          },
+          "count": 2,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": [
+          {
+            "trader": {
+              "name": "プラポール"
+            },
+            "standing": 0.03
+          }
+        ]
+      }
+    },
+    {
+      "id": "fallback-checking",
+      "name": "状況確認",
+      "minPlayerLevel": 1,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-prapor",
+        "name": "プラポール",
+        "normalizedName": "prapor"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "カスタム",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-debut",
+            "name": "初めての仕事"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-checking-objective-1",
+          "type": "giveItem",
+          "description": "セキュアフラッシュドライブを2個 FiR で納品する",
+          "optional": false,
+          "item": {
+            "id": "fallback-checking-item-1",
+            "name": "セキュアフラッシュドライブ",
+            "shortName": "Flash drive"
+          },
+          "count": 2,
+          "foundInRaid": true
+        },
+        {
+          "id": "fallback-checking-objective-2",
+          "type": "visit",
+          "description": "カスタムの寮2階で手がかりを探す",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-checking-unlock-AK-74N",
+              "name": "AK-74N 5.45x39 アサルトライフル",
+              "shortName": "AK-74N",
+              "categories": [
+                {
+                  "name": "Weapon"
+                }
+              ]
+            },
+            "trader": {
+              "name": "プラポール",
+              "normalizedName": "prapor"
+            },
+            "level": 2
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-shootout-picnic",
+      "name": "ピクニックの銃撃戦",
+      "minPlayerLevel": 2,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-prapor",
+        "name": "プラポール",
+        "normalizedName": "prapor"
+      },
+      "map": {
+        "id": "fallback-map-woods",
+        "name": "ウッズ",
+        "normalizedName": "woods"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-debut",
+            "name": "初めての仕事"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-shootout-picnic-objective-1",
+          "type": "visit",
+          "description": "ウッズのUSECキャンプを偵察する",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        },
+        {
+          "id": "fallback-shootout-picnic-objective-2",
+          "type": "visit",
+          "description": "現場のScavを4体排除する",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-search-mission",
+      "name": "捜索任務",
+      "minPlayerLevel": 3,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-prapor",
+        "name": "プラポール",
+        "normalizedName": "prapor"
+      },
+      "map": {
+        "id": "fallback-map-woods",
+        "name": "ウッズ",
+        "normalizedName": "woods"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-checking",
+            "name": "状況確認"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-search-mission-objective-1",
+          "type": "visit",
+          "description": "墜落した輸送車両を発見する",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        },
+        {
+          "id": "fallback-search-mission-objective-2",
+          "type": "visit",
+          "description": "周辺の敵を排除する",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-delivery-past",
+      "name": "過去からの配達物",
+      "minPlayerLevel": 4,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-prapor",
+        "name": "プラポール",
+        "normalizedName": "prapor"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "カスタム",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-checking",
+            "name": "状況確認"
+          },
+          "status": [
+            "complete"
+          ]
+        },
+        {
+          "task": {
+            "id": "fallback-search-mission",
+            "name": "捜索任務"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-delivery-past-objective-1",
+          "type": "giveItem",
+          "description": "ミリタリーパワーフィルターを1個 FiR で納品する",
+          "optional": false,
+          "item": {
+            "id": "fallback-delivery-past-item-1",
+            "name": "ミリタリーパワーフィルター",
+            "shortName": "Power filter"
+          },
+          "count": 1,
+          "foundInRaid": true
+        },
+        {
+          "id": "fallback-delivery-past-objective-2",
+          "type": "visit",
+          "description": "工場の指定ポイントに書類を設置する",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-delivery-past-unlock-PB",
+              "name": "PB 9x18PM ピストル",
+              "shortName": "PB",
+              "categories": [
+                {
+                  "name": "Weapon"
+                }
+              ]
+            },
+            "trader": {
+              "name": "プラポール",
+              "normalizedName": "prapor"
+            },
+            "level": 2
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-grenadier",
+      "name": "グレネーダー",
+      "minPlayerLevel": 5,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-prapor",
+        "name": "プラポール",
+        "normalizedName": "prapor"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "カスタム",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-debut",
+            "name": "初めての仕事"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-grenadier-objective-1",
+          "type": "visit",
+          "description": "グレネードでPMCを12体撃破する",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-bunker",
+      "name": "地下壕",
+      "minPlayerLevel": 10,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-prapor",
+        "name": "プラポール",
+        "normalizedName": "prapor"
+      },
+      "map": {
+        "id": "fallback-map-reserve",
+        "name": "リザーブ",
+        "normalizedName": "reserve"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-delivery-past",
+            "name": "過去からの配達物"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-bunker-objective-1",
+          "type": "giveItem",
+          "description": "ミリタリーケーブルを3個 FiR で納品する",
+          "optional": false,
+          "item": {
+            "id": "fallback-bunker-item-1",
+            "name": "ミリタリーケーブル",
+            "shortName": "Cable"
+          },
+          "count": 3,
+          "foundInRaid": true
+        },
+        {
+          "id": "fallback-bunker-objective-2",
+          "type": "visit",
+          "description": "リザーブの地下区画を調査する",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-bunker-unlock-Ammo case",
+              "name": "弾薬ケース",
+              "shortName": "Ammo case",
+              "categories": [
+                {
+                  "name": "Container"
+                }
+              ]
+            },
+            "trader": {
+              "name": "プラポール",
+              "normalizedName": "prapor"
+            },
+            "level": 4
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-shortage",
+      "name": "物資不足",
+      "minPlayerLevel": 1,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-therapist",
+        "name": "セラピスト",
+        "normalizedName": "therapist"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "カスタム",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [],
+      "objectives": [
+        {
+          "id": "fallback-shortage-objective-1",
+          "type": "giveItem",
+          "description": "Salewa ファーストエイドキットを2個納品する",
+          "optional": false,
+          "item": {
+            "id": "fallback-shortage-item-1",
+            "name": "Salewa ファーストエイドキット",
+            "shortName": "Salewa"
+          },
+          "count": 2,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": [
+          {
+            "trader": {
+              "name": "セラピスト"
+            },
+            "standing": 0.03
+          }
+        ]
+      }
+    },
+    {
+      "id": "fallback-sanitary-1",
+      "name": "衛生基準 - パート1",
+      "minPlayerLevel": 2,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-therapist",
+        "name": "セラピスト",
+        "normalizedName": "therapist"
+      },
+      "map": {
+        "id": "fallback-map-interchange",
+        "name": "インター",
+        "normalizedName": "interchange"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-shortage",
+            "name": "物資不足"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-sanitary-1-objective-1",
+          "type": "giveItem",
+          "description": "ガスマスクを1個納品する",
+          "optional": false,
+          "item": {
+            "id": "fallback-sanitary-1-item-1",
+            "name": "GP-5 ガスマスク",
+            "shortName": "GP-5"
+          },
+          "count": 1,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-car-repair",
+      "name": "車両修理",
+      "minPlayerLevel": 3,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-therapist",
+        "name": "セラピスト",
+        "normalizedName": "therapist"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "カスタム",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-shortage",
+            "name": "物資不足"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-car-repair-objective-1",
+          "type": "giveItem",
+          "description": "カーバッテリーを2個 FiR で納品する",
+          "optional": false,
+          "item": {
+            "id": "fallback-car-repair-item-1",
+            "name": "カーバッテリー",
+            "shortName": "Battery"
+          },
+          "count": 2,
+          "foundInRaid": true
+        },
+        {
+          "id": "fallback-car-repair-objective-2",
+          "type": "visit",
+          "description": "車両整備区画を訪れる",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-private-clinic",
+      "name": "プライベートクリニック",
+      "minPlayerLevel": 10,
+      "kappaRequired": true,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-therapist",
+        "name": "セラピスト",
+        "normalizedName": "therapist"
+      },
+      "map": {
+        "id": "fallback-map-woods",
+        "name": "ウッズ",
+        "normalizedName": "woods"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-car-repair",
+            "name": "車両修理"
+          },
+          "status": [
+            "complete"
+          ]
+        },
+        {
+          "task": {
+            "id": "fallback-sanitary-1",
+            "name": "衛生基準 - パート1"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-private-clinic-objective-1",
+          "type": "giveItem",
+          "description": "眼科用検査機器を1個 FiR で納品する",
+          "optional": false,
+          "item": {
+            "id": "fallback-private-clinic-item-1",
+            "name": "眼科用検査機器",
+            "shortName": "Ophthalmoscope"
+          },
+          "count": 1,
+          "foundInRaid": true
+        },
+        {
+          "id": "fallback-private-clinic-objective-2",
+          "type": "giveItem",
+          "description": "LEDX を1個 FiR で納品する",
+          "optional": false,
+          "item": {
+            "id": "fallback-private-clinic-item-2",
+            "name": "LEDX 皮膚透過照明装置",
+            "shortName": "LEDX"
+          },
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-private-clinic-unlock-Grizzly",
+              "name": "Grizzly 救急キット",
+              "shortName": "Grizzly",
+              "categories": [
+                {
+                  "name": "Medication"
+                }
+              ]
+            },
+            "trader": {
+              "name": "セラピスト",
+              "normalizedName": "therapist"
+            },
+            "level": 3
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-colleague-1",
+      "name": "同僚 - パート1",
+      "minPlayerLevel": 12,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-therapist",
+        "name": "セラピスト",
+        "normalizedName": "therapist"
+      },
+      "map": {
+        "id": "fallback-map-streets",
+        "name": "ストリート",
+        "normalizedName": "streets"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-private-clinic",
+            "name": "プライベートクリニック"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-colleague-1-objective-1",
+          "type": "visit",
+          "description": "ストリートの診療所を調査する",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-colleague-1-unlock-Docs case",
+              "name": "ドキュメントケース",
+              "shortName": "Docs case",
+              "categories": [
+                {
+                  "name": "Container"
+                }
+              ]
+            },
+            "trader": {
+              "name": "セラピスト",
+              "normalizedName": "therapist"
+            },
+            "level": 2
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-supplier",
+      "name": "納品業者",
+      "minPlayerLevel": 1,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-skier",
+        "name": "スキア",
+        "normalizedName": "skier"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "カスタム",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [],
+      "objectives": [
+        {
+          "id": "fallback-supplier-objective-1",
+          "type": "visit",
+          "description": "スキアの取引先を訪れる",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        },
+        {
+          "id": "fallback-supplier-objective-2",
+          "type": "giveItem",
+          "description": "ナイフを1本納品する",
+          "optional": false,
+          "item": {
+            "id": "fallback-supplier-item-2",
+            "name": "ナイフ",
+            "shortName": "Knife"
+          },
+          "count": 1,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": [
+          {
+            "trader": {
+              "name": "スキア"
+            },
+            "standing": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "fallback-extortionist",
+      "name": "恐喝者",
+      "minPlayerLevel": 2,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-skier",
+        "name": "スキア",
+        "normalizedName": "skier"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "カスタム",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-supplier",
+            "name": "納品業者"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-extortionist-objective-1",
+          "type": "visit",
+          "description": "恐喝者のアジトから品物を回収する",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-extortionist-unlock-Keytool",
+              "name": "キーツール",
+              "shortName": "Keytool",
+              "categories": [
+                {
+                  "name": "Container"
+                }
+              ]
+            },
+            "trader": {
+              "name": "スキア",
+              "normalizedName": "skier"
+            },
+            "level": 2
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-friend-west-1",
+      "name": "西の友人 - パート1",
+      "minPlayerLevel": 3,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-peacekeeper",
+        "name": "ピースキーパー",
+        "normalizedName": "peacekeeper"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "カスタム",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [],
+      "objectives": [
+        {
+          "id": "fallback-friend-west-1-objective-1",
+          "type": "giveItem",
+          "description": "ドルを1万ドル納品する",
+          "optional": false,
+          "item": {
+            "id": "fallback-friend-west-1-item-1",
+            "name": "現金（ドル）",
+            "shortName": "USD"
+          },
+          "count": 10000,
+          "foundInRaid": false
+        },
+        {
+          "id": "fallback-friend-west-1-objective-2",
+          "type": "visit",
+          "description": "USEC を3体撃破する",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": [
+          {
+            "trader": {
+              "name": "ピースキーパー"
+            },
+            "standing": 0.04
+          }
+        ]
+      }
+    },
+    {
+      "id": "fallback-fishing-gear",
+      "name": "釣り具",
+      "minPlayerLevel": 4,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-peacekeeper",
+        "name": "ピースキーパー",
+        "normalizedName": "peacekeeper"
+      },
+      "map": {
+        "id": "fallback-map-woods",
+        "name": "ウッズ",
+        "normalizedName": "woods"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-friend-west-1",
+            "name": "西の友人 - パート1"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-fishing-gear-objective-1",
+          "type": "visit",
+          "description": "ウッズの湖岸を捜索する",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        },
+        {
+          "id": "fallback-fishing-gear-objective-2",
+          "type": "giveItem",
+          "description": "釣り竿を1本納品する",
+          "optional": false,
+          "item": {
+            "id": "fallback-fishing-gear-item-2",
+            "name": "釣り竿",
+            "shortName": "Rod"
+          },
+          "count": 1,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-fishing-gear-unlock-M856A1",
+              "name": "5.56x45mm M856A1",
+              "shortName": "M856A1",
+              "categories": [
+                {
+                  "name": "Ammo"
+                }
+              ]
+            },
+            "trader": {
+              "name": "ピースキーパー",
+              "normalizedName": "peacekeeper"
+            },
+            "level": 2
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-gunsmith-1",
+      "name": "ガンスミス - パート1",
+      "minPlayerLevel": 1,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-mechanic",
+        "name": "メカニック",
+        "normalizedName": "mechanic"
+      },
+      "map": null,
+      "taskRequirements": [],
+      "objectives": [
+        {
+          "id": "fallback-gunsmith-1-objective-1",
+          "type": "giveItem",
+          "description": "AK-74M ハンドガードを1個納品する",
+          "optional": false,
+          "item": {
+            "id": "fallback-gunsmith-1-item-1",
+            "name": "AK-74M ポリマーハンドガード",
+            "shortName": "AK handguard"
+          },
+          "count": 1,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-gunsmith-1-unlock-PP",
+              "name": "5.45x39mm PP",
+              "shortName": "PP",
+              "categories": [
+                {
+                  "name": "Ammo"
+                }
+              ]
+            },
+            "trader": {
+              "name": "プラポール",
+              "normalizedName": "prapor"
+            },
+            "level": 2
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-gunsmith-2",
+      "name": "ガンスミス - パート2",
+      "minPlayerLevel": 1,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-mechanic",
+        "name": "メカニック",
+        "normalizedName": "mechanic"
+      },
+      "map": null,
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-gunsmith-1",
+            "name": "ガンスミス - パート1"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-gunsmith-2-objective-1",
+          "type": "giveItem",
+          "description": "MP5 アッパーレシーバーを1個納品する",
+          "optional": false,
+          "item": {
+            "id": "fallback-gunsmith-2-item-1",
+            "name": "MP5 アッパーレシーバー",
+            "shortName": "MP5 upper"
+          },
+          "count": 1,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-gunsmith-2-unlock-BT",
+              "name": "5.45x39mm BT",
+              "shortName": "BT",
+              "categories": [
+                {
+                  "name": "Ammo"
+                }
+              ]
+            },
+            "trader": {
+              "name": "プラポール",
+              "normalizedName": "prapor"
+            },
+            "level": 3
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-gunsmith-3",
+      "name": "ガンスミス - パート3",
+      "minPlayerLevel": 2,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-mechanic",
+        "name": "メカニック",
+        "normalizedName": "mechanic"
+      },
+      "map": null,
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-gunsmith-2",
+            "name": "ガンスミス - パート2"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-gunsmith-3-objective-1",
+          "type": "giveItem",
+          "description": "M4A1 アッパーレシーバーを1個納品する",
+          "optional": false,
+          "item": {
+            "id": "fallback-gunsmith-3-item-1",
+            "name": "M4A1 アッパーレシーバー",
+            "shortName": "M4 upper"
+          },
+          "count": 1,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-gunsmith-3-unlock-M855A1",
+              "name": "5.56x45mm M855A1",
+              "shortName": "M855A1",
+              "categories": [
+                {
+                  "name": "Ammo"
+                }
+              ]
+            },
+            "trader": {
+              "name": "ピースキーパー",
+              "normalizedName": "peacekeeper"
+            },
+            "level": 3
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-gunsmith-4",
+      "name": "ガンスミス - パート4",
+      "minPlayerLevel": 5,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-mechanic",
+        "name": "メカニック",
+        "normalizedName": "mechanic"
+      },
+      "map": null,
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-gunsmith-3",
+            "name": "ガンスミス - パート3"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-gunsmith-4-objective-1",
+          "type": "giveItem",
+          "description": "DVL-10 シャーシを1個納品する",
+          "optional": false,
+          "item": {
+            "id": "fallback-gunsmith-4-item-1",
+            "name": "DVL-10 シャーシ",
+            "shortName": "DVL chassis"
+          },
+          "count": 1,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-gunsmith-5",
+      "name": "ガンスミス - パート5",
+      "minPlayerLevel": 10,
+      "kappaRequired": true,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-mechanic",
+        "name": "メカニック",
+        "normalizedName": "mechanic"
+      },
+      "map": null,
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-gunsmith-4",
+            "name": "ガンスミス - パート4"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-gunsmith-5-objective-1",
+          "type": "giveItem",
+          "description": "HK 416A5 アッパーレシーバーを1個納品する",
+          "optional": false,
+          "item": {
+            "id": "fallback-gunsmith-5-item-1",
+            "name": "HK 416A5 アッパーレシーバー",
+            "shortName": "416 upper"
+          },
+          "count": 1,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-gunsmith-5-unlock-Ammo case",
+              "name": "弾薬ケース",
+              "shortName": "Ammo case",
+              "categories": [
+                {
+                  "name": "Container"
+                }
+              ]
+            },
+            "trader": {
+              "name": "メカニック",
+              "normalizedName": "mechanic"
+            },
+            "level": 3
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-only-business",
+      "name": "ビジネスはビジネス",
+      "minPlayerLevel": 1,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-ragman",
+        "name": "ラグマン",
+        "normalizedName": "ragman"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "カスタム",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [],
+      "objectives": [
+        {
+          "id": "fallback-only-business-objective-1",
+          "type": "giveItem",
+          "description": "ゴールドチェーンを5本納品する",
+          "optional": false,
+          "item": {
+            "id": "fallback-only-business-item-1",
+            "name": "ゴールドチェーン",
+            "shortName": "Gold chain"
+          },
+          "count": 5,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": [
+          {
+            "trader": {
+              "name": "ラグマン"
+            },
+            "standing": 0.03
+          }
+        ]
+      }
+    },
+    {
+      "id": "fallback-textile-1",
+      "name": "テキスタイル - パート1",
+      "minPlayerLevel": 2,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-ragman",
+        "name": "ラグマン",
+        "normalizedName": "ragman"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "カスタム",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-only-business",
+            "name": "ビジネスはビジネス"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-textile-1-objective-1",
+          "type": "giveItem",
+          "description": "布素材を3個 FiR で納品する",
+          "optional": false,
+          "item": {
+            "id": "fallback-textile-1-item-1",
+            "name": "布素材",
+            "shortName": "Cloth"
+          },
+          "count": 3,
+          "foundInRaid": true
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-key-success",
+      "name": "成功への鍵",
+      "minPlayerLevel": 3,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-ragman",
+        "name": "ラグマン",
+        "normalizedName": "ragman"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "カスタム",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-only-business",
+            "name": "ビジネスはビジネス"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-key-success-objective-1",
+          "type": "giveItem",
+          "description": "寮の鍵を3本 FiR で納品する",
+          "optional": false,
+          "item": {
+            "id": "fallback-key-success-item-1",
+            "name": "寮の部屋の鍵",
+            "shortName": "Dorm key"
+          },
+          "count": 3,
+          "foundInRaid": true
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-key-success-unlock-Docs case",
+              "name": "ドキュメントケース",
+              "shortName": "Docs case",
+              "categories": [
+                {
+                  "name": "Container"
+                }
+              ]
+            },
+            "trader": {
+              "name": "ラグマン",
+              "normalizedName": "ragman"
+            },
+            "level": 2
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-acquaintance",
+      "name": "知り合い",
+      "minPlayerLevel": 2,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-jaeger",
+        "name": "イェーガー",
+        "normalizedName": "jaeger"
+      },
+      "map": {
+        "id": "fallback-map-woods",
+        "name": "ウッズ",
+        "normalizedName": "woods"
+      },
+      "taskRequirements": [],
+      "objectives": [
+        {
+          "id": "fallback-acquaintance-objective-1",
+          "type": "giveItem",
+          "description": "モルヒネ注射器を1本 FiR で納品する",
+          "optional": false,
+          "item": {
+            "id": "fallback-acquaintance-item-1",
+            "name": "モルヒネ注射器",
+            "shortName": "Morphine"
+          },
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": [
+          {
+            "trader": {
+              "name": "イェーガー"
+            },
+            "standing": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "fallback-survivalist-path",
+      "name": "サバイバリストの道",
+      "minPlayerLevel": 5,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-jaeger",
+        "name": "イェーガー",
+        "normalizedName": "jaeger"
+      },
+      "map": {
+        "id": "fallback-map-woods",
+        "name": "ウッズ",
+        "normalizedName": "woods"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-acquaintance",
+            "name": "知り合い"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-survivalist-path-objective-1",
+          "type": "visit",
+          "description": "ウッズで補給物資を3か所回収する",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-survivalist-path-unlock-Injector case",
+              "name": "インジェクターケース",
+              "shortName": "Injector case",
+              "categories": [
+                {
+                  "name": "Container"
+                }
+              ]
+            },
+            "trader": {
+              "name": "イェーガー",
+              "normalizedName": "jaeger"
+            },
+            "level": 2
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-cargo-x-1",
+      "name": "カーゴX - パート1",
+      "minPlayerLevel": 1,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-ref",
+        "name": "レフ",
+        "normalizedName": "ref"
+      },
+      "map": {
+        "id": "fallback-map-reserve",
+        "name": "リザーブ",
+        "normalizedName": "reserve"
+      },
+      "taskRequirements": [],
+      "objectives": [
+        {
+          "id": "fallback-cargo-x-1-objective-1",
+          "type": "visit",
+          "description": "リザーブの貨物エリアを偵察する",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": [
+          {
+            "trader": {
+              "name": "レフ"
+            },
+            "standing": 0.03
+          }
+        ]
+      }
+    },
+    {
+      "id": "fallback-cargo-x-2",
+      "name": "カーゴX - パート2",
+      "minPlayerLevel": 5,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-ref",
+        "name": "レフ",
+        "normalizedName": "ref"
+      },
+      "map": {
+        "id": "fallback-map-reserve",
+        "name": "リザーブ",
+        "normalizedName": "reserve"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-cargo-x-1",
+            "name": "カーゴX - パート1"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-cargo-x-2-objective-1",
+          "type": "visit",
+          "description": "貨物コンテナの封を切る",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        },
+        {
+          "id": "fallback-cargo-x-2-objective-2",
+          "type": "visit",
+          "description": "マーカーを設置する",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-cargo-x-2-unlock-Injector case",
+              "name": "インジェクターケース",
+              "shortName": "Injector case",
+              "categories": [
+                {
+                  "name": "Container"
+                }
+              ]
+            },
+            "trader": {
+              "name": "レフ",
+              "normalizedName": "ref"
+            },
+            "level": 2
+          }
+        ],
+        "traderStanding": []
+      }
+    }
+  ]
+}

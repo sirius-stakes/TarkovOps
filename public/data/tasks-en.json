@@ -1,0 +1,1623 @@
+{
+  "version": 1,
+  "lang": "en",
+  "generatedAt": 1796889716037,
+  "source": "bundled seed (tarkov.dev unavailable)",
+  "tasks": [
+    {
+      "id": "fallback-debut",
+      "name": "Debut",
+      "minPlayerLevel": 1,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-prapor",
+        "name": "Prapor",
+        "normalizedName": "prapor"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "Customs",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [],
+      "objectives": [
+        {
+          "id": "fallback-debut-objective-1",
+          "type": "visit",
+          "description": "Eliminate 5 Scavs",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        },
+        {
+          "id": "fallback-debut-objective-2",
+          "type": "giveItem",
+          "description": "Hand over 2 MP-133 12ga shotguns",
+          "optional": false,
+          "item": {
+            "id": "fallback-debut-item-2",
+            "name": "MP-133 12ga shotgun",
+            "shortName": "MP-133"
+          },
+          "count": 2,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": [
+          {
+            "trader": {
+              "name": "Prapor"
+            },
+            "standing": 0.03
+          }
+        ]
+      }
+    },
+    {
+      "id": "fallback-checking",
+      "name": "Checking",
+      "minPlayerLevel": 1,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-prapor",
+        "name": "Prapor",
+        "normalizedName": "prapor"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "Customs",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-debut",
+            "name": "Debut"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-checking-objective-1",
+          "type": "giveItem",
+          "description": "Hand over 2 Secure Flash drives found in raid",
+          "optional": false,
+          "item": {
+            "id": "fallback-checking-item-1",
+            "name": "Secure Flash drive",
+            "shortName": "Flash drive"
+          },
+          "count": 2,
+          "foundInRaid": true
+        },
+        {
+          "id": "fallback-checking-objective-2",
+          "type": "visit",
+          "description": "Search the dorms second floor for clues",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-checking-unlock-AK-74N",
+              "name": "AK-74N 5.45x39 assault rifle",
+              "shortName": "AK-74N",
+              "categories": [
+                {
+                  "name": "Weapon"
+                }
+              ]
+            },
+            "trader": {
+              "name": "Prapor",
+              "normalizedName": "prapor"
+            },
+            "level": 2
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-shootout-picnic",
+      "name": "Shootout Picnic",
+      "minPlayerLevel": 2,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-prapor",
+        "name": "Prapor",
+        "normalizedName": "prapor"
+      },
+      "map": {
+        "id": "fallback-map-woods",
+        "name": "Woods",
+        "normalizedName": "woods"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-debut",
+            "name": "Debut"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-shootout-picnic-objective-1",
+          "type": "visit",
+          "description": "Recon the USEC camp in Woods",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        },
+        {
+          "id": "fallback-shootout-picnic-objective-2",
+          "type": "visit",
+          "description": "Eliminate 4 Scavs at the camp",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-search-mission",
+      "name": "Search Mission",
+      "minPlayerLevel": 3,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-prapor",
+        "name": "Prapor",
+        "normalizedName": "prapor"
+      },
+      "map": {
+        "id": "fallback-map-woods",
+        "name": "Woods",
+        "normalizedName": "woods"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-checking",
+            "name": "Checking"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-search-mission-objective-1",
+          "type": "visit",
+          "description": "Locate the crashed convoy",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        },
+        {
+          "id": "fallback-search-mission-objective-2",
+          "type": "visit",
+          "description": "Clear the surrounding hostiles",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-delivery-past",
+      "name": "Delivery from the Past",
+      "minPlayerLevel": 4,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-prapor",
+        "name": "Prapor",
+        "normalizedName": "prapor"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "Customs",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-checking",
+            "name": "Checking"
+          },
+          "status": [
+            "complete"
+          ]
+        },
+        {
+          "task": {
+            "id": "fallback-search-mission",
+            "name": "Search Mission"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-delivery-past-objective-1",
+          "type": "giveItem",
+          "description": "Hand over 1 Military power filter found in raid",
+          "optional": false,
+          "item": {
+            "id": "fallback-delivery-past-item-1",
+            "name": "Military power filter",
+            "shortName": "Power filter"
+          },
+          "count": 1,
+          "foundInRaid": true
+        },
+        {
+          "id": "fallback-delivery-past-objective-2",
+          "type": "visit",
+          "description": "Plant the documents at the factory checkpoint",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-delivery-past-unlock-PB",
+              "name": "PB 9x18PM pistol",
+              "shortName": "PB",
+              "categories": [
+                {
+                  "name": "Weapon"
+                }
+              ]
+            },
+            "trader": {
+              "name": "Prapor",
+              "normalizedName": "prapor"
+            },
+            "level": 2
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-grenadier",
+      "name": "Grenadier",
+      "minPlayerLevel": 5,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-prapor",
+        "name": "Prapor",
+        "normalizedName": "prapor"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "Customs",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-debut",
+            "name": "Debut"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-grenadier-objective-1",
+          "type": "visit",
+          "description": "Eliminate 12 PMCs with grenades",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-bunker",
+      "name": "The Bunker",
+      "minPlayerLevel": 10,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-prapor",
+        "name": "Prapor",
+        "normalizedName": "prapor"
+      },
+      "map": {
+        "id": "fallback-map-reserve",
+        "name": "Reserve",
+        "normalizedName": "reserve"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-delivery-past",
+            "name": "Delivery from the Past"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-bunker-objective-1",
+          "type": "giveItem",
+          "description": "Hand over 3 Military cables found in raid",
+          "optional": false,
+          "item": {
+            "id": "fallback-bunker-item-1",
+            "name": "Military cable",
+            "shortName": "Cable"
+          },
+          "count": 3,
+          "foundInRaid": true
+        },
+        {
+          "id": "fallback-bunker-objective-2",
+          "type": "visit",
+          "description": "Investigate the Reserve bunker",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-bunker-unlock-Ammo case",
+              "name": "Ammunition case",
+              "shortName": "Ammo case",
+              "categories": [
+                {
+                  "name": "Container"
+                }
+              ]
+            },
+            "trader": {
+              "name": "Prapor",
+              "normalizedName": "prapor"
+            },
+            "level": 4
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-shortage",
+      "name": "Shortage",
+      "minPlayerLevel": 1,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-therapist",
+        "name": "Therapist",
+        "normalizedName": "therapist"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "Customs",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [],
+      "objectives": [
+        {
+          "id": "fallback-shortage-objective-1",
+          "type": "giveItem",
+          "description": "Hand over 2 Salewa first aid kits",
+          "optional": false,
+          "item": {
+            "id": "fallback-shortage-item-1",
+            "name": "Salewa first aid kit",
+            "shortName": "Salewa"
+          },
+          "count": 2,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": [
+          {
+            "trader": {
+              "name": "Therapist"
+            },
+            "standing": 0.03
+          }
+        ]
+      }
+    },
+    {
+      "id": "fallback-sanitary-1",
+      "name": "Sanitary Standards - Part 1",
+      "minPlayerLevel": 2,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-therapist",
+        "name": "Therapist",
+        "normalizedName": "therapist"
+      },
+      "map": {
+        "id": "fallback-map-interchange",
+        "name": "Interchange",
+        "normalizedName": "interchange"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-shortage",
+            "name": "Shortage"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-sanitary-1-objective-1",
+          "type": "giveItem",
+          "description": "Hand over 1 gas mask",
+          "optional": false,
+          "item": {
+            "id": "fallback-sanitary-1-item-1",
+            "name": "GP-5 gas mask",
+            "shortName": "GP-5"
+          },
+          "count": 1,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-car-repair",
+      "name": "Car Repair",
+      "minPlayerLevel": 3,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-therapist",
+        "name": "Therapist",
+        "normalizedName": "therapist"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "Customs",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-shortage",
+            "name": "Shortage"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-car-repair-objective-1",
+          "type": "giveItem",
+          "description": "Hand over 2 Car batteries found in raid",
+          "optional": false,
+          "item": {
+            "id": "fallback-car-repair-item-1",
+            "name": "Car battery",
+            "shortName": "Battery"
+          },
+          "count": 2,
+          "foundInRaid": true
+        },
+        {
+          "id": "fallback-car-repair-objective-2",
+          "type": "visit",
+          "description": "Visit the vehicle repair area",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-private-clinic",
+      "name": "Private Clinic",
+      "minPlayerLevel": 10,
+      "kappaRequired": true,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-therapist",
+        "name": "Therapist",
+        "normalizedName": "therapist"
+      },
+      "map": {
+        "id": "fallback-map-woods",
+        "name": "Woods",
+        "normalizedName": "woods"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-car-repair",
+            "name": "Car Repair"
+          },
+          "status": [
+            "complete"
+          ]
+        },
+        {
+          "task": {
+            "id": "fallback-sanitary-1",
+            "name": "Sanitary Standards - Part 1"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-private-clinic-objective-1",
+          "type": "giveItem",
+          "description": "Hand over 1 Ophthalmoscope found in raid",
+          "optional": false,
+          "item": {
+            "id": "fallback-private-clinic-item-1",
+            "name": "Ophthalmoscope",
+            "shortName": "Ophthalmoscope"
+          },
+          "count": 1,
+          "foundInRaid": true
+        },
+        {
+          "id": "fallback-private-clinic-objective-2",
+          "type": "giveItem",
+          "description": "Hand over 1 LEDX found in raid",
+          "optional": false,
+          "item": {
+            "id": "fallback-private-clinic-item-2",
+            "name": "LEDX Skin Transilluminator",
+            "shortName": "LEDX"
+          },
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-private-clinic-unlock-Grizzly",
+              "name": "Grizzly first aid kit",
+              "shortName": "Grizzly",
+              "categories": [
+                {
+                  "name": "Medication"
+                }
+              ]
+            },
+            "trader": {
+              "name": "Therapist",
+              "normalizedName": "therapist"
+            },
+            "level": 3
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-colleague-1",
+      "name": "Colleague - Part 1",
+      "minPlayerLevel": 12,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-therapist",
+        "name": "Therapist",
+        "normalizedName": "therapist"
+      },
+      "map": {
+        "id": "fallback-map-streets",
+        "name": "Streets of Tarkov",
+        "normalizedName": "streets"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-private-clinic",
+            "name": "Private Clinic"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-colleague-1-objective-1",
+          "type": "visit",
+          "description": "Investigate the clinic in Streets of Tarkov",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-colleague-1-unlock-Docs case",
+              "name": "Documents case",
+              "shortName": "Docs case",
+              "categories": [
+                {
+                  "name": "Container"
+                }
+              ]
+            },
+            "trader": {
+              "name": "Therapist",
+              "normalizedName": "therapist"
+            },
+            "level": 2
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-supplier",
+      "name": "Supplier",
+      "minPlayerLevel": 1,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-skier",
+        "name": "Skier",
+        "normalizedName": "skier"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "Customs",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [],
+      "objectives": [
+        {
+          "id": "fallback-supplier-objective-1",
+          "type": "visit",
+          "description": "Meet Skier’s contact",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        },
+        {
+          "id": "fallback-supplier-objective-2",
+          "type": "giveItem",
+          "description": "Hand over 1 knife",
+          "optional": false,
+          "item": {
+            "id": "fallback-supplier-item-2",
+            "name": "Knife",
+            "shortName": "Knife"
+          },
+          "count": 1,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": [
+          {
+            "trader": {
+              "name": "Skier"
+            },
+            "standing": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "fallback-extortionist",
+      "name": "The Extortionist",
+      "minPlayerLevel": 2,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-skier",
+        "name": "Skier",
+        "normalizedName": "skier"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "Customs",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-supplier",
+            "name": "Supplier"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-extortionist-objective-1",
+          "type": "visit",
+          "description": "Retrieve the goods from the extortionist’s hideout",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-extortionist-unlock-Keytool",
+              "name": "Keytool",
+              "shortName": "Keytool",
+              "categories": [
+                {
+                  "name": "Container"
+                }
+              ]
+            },
+            "trader": {
+              "name": "Skier",
+              "normalizedName": "skier"
+            },
+            "level": 2
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-friend-west-1",
+      "name": "Friend from the West - Part 1",
+      "minPlayerLevel": 3,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-peacekeeper",
+        "name": "Peacekeeper",
+        "normalizedName": "peacekeeper"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "Customs",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [],
+      "objectives": [
+        {
+          "id": "fallback-friend-west-1-objective-1",
+          "type": "giveItem",
+          "description": "Hand over 10,000 USD",
+          "optional": false,
+          "item": {
+            "id": "fallback-friend-west-1-item-1",
+            "name": "Cash (USD)",
+            "shortName": "USD"
+          },
+          "count": 10000,
+          "foundInRaid": false
+        },
+        {
+          "id": "fallback-friend-west-1-objective-2",
+          "type": "visit",
+          "description": "Eliminate 3 USECs",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": [
+          {
+            "trader": {
+              "name": "Peacekeeper"
+            },
+            "standing": 0.04
+          }
+        ]
+      }
+    },
+    {
+      "id": "fallback-fishing-gear",
+      "name": "Fishing Gear",
+      "minPlayerLevel": 4,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-peacekeeper",
+        "name": "Peacekeeper",
+        "normalizedName": "peacekeeper"
+      },
+      "map": {
+        "id": "fallback-map-woods",
+        "name": "Woods",
+        "normalizedName": "woods"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-friend-west-1",
+            "name": "Friend from the West - Part 1"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-fishing-gear-objective-1",
+          "type": "visit",
+          "description": "Search the Woods lake shore",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        },
+        {
+          "id": "fallback-fishing-gear-objective-2",
+          "type": "giveItem",
+          "description": "Hand over 1 fishing rod",
+          "optional": false,
+          "item": {
+            "id": "fallback-fishing-gear-item-2",
+            "name": "Fishing rod",
+            "shortName": "Rod"
+          },
+          "count": 1,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-fishing-gear-unlock-M856A1",
+              "name": "5.56x45mm M856A1",
+              "shortName": "M856A1",
+              "categories": [
+                {
+                  "name": "Ammo"
+                }
+              ]
+            },
+            "trader": {
+              "name": "Peacekeeper",
+              "normalizedName": "peacekeeper"
+            },
+            "level": 2
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-gunsmith-1",
+      "name": "Gunsmith - Part 1",
+      "minPlayerLevel": 1,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-mechanic",
+        "name": "Mechanic",
+        "normalizedName": "mechanic"
+      },
+      "map": null,
+      "taskRequirements": [],
+      "objectives": [
+        {
+          "id": "fallback-gunsmith-1-objective-1",
+          "type": "giveItem",
+          "description": "Hand over 1 AK-74M handguard",
+          "optional": false,
+          "item": {
+            "id": "fallback-gunsmith-1-item-1",
+            "name": "AK-74M polymer handguard",
+            "shortName": "AK handguard"
+          },
+          "count": 1,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-gunsmith-1-unlock-PP",
+              "name": "5.45x39mm PP",
+              "shortName": "PP",
+              "categories": [
+                {
+                  "name": "Ammo"
+                }
+              ]
+            },
+            "trader": {
+              "name": "Prapor",
+              "normalizedName": "prapor"
+            },
+            "level": 2
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-gunsmith-2",
+      "name": "Gunsmith - Part 2",
+      "minPlayerLevel": 1,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-mechanic",
+        "name": "Mechanic",
+        "normalizedName": "mechanic"
+      },
+      "map": null,
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-gunsmith-1",
+            "name": "Gunsmith - Part 1"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-gunsmith-2-objective-1",
+          "type": "giveItem",
+          "description": "Hand over 1 MP5 upper receiver",
+          "optional": false,
+          "item": {
+            "id": "fallback-gunsmith-2-item-1",
+            "name": "MP5 upper receiver",
+            "shortName": "MP5 upper"
+          },
+          "count": 1,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-gunsmith-2-unlock-BT",
+              "name": "5.45x39mm BT",
+              "shortName": "BT",
+              "categories": [
+                {
+                  "name": "Ammo"
+                }
+              ]
+            },
+            "trader": {
+              "name": "Prapor",
+              "normalizedName": "prapor"
+            },
+            "level": 3
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-gunsmith-3",
+      "name": "Gunsmith - Part 3",
+      "minPlayerLevel": 2,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-mechanic",
+        "name": "Mechanic",
+        "normalizedName": "mechanic"
+      },
+      "map": null,
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-gunsmith-2",
+            "name": "Gunsmith - Part 2"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-gunsmith-3-objective-1",
+          "type": "giveItem",
+          "description": "Hand over 1 M4A1 upper receiver",
+          "optional": false,
+          "item": {
+            "id": "fallback-gunsmith-3-item-1",
+            "name": "M4A1 upper receiver",
+            "shortName": "M4 upper"
+          },
+          "count": 1,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-gunsmith-3-unlock-M855A1",
+              "name": "5.56x45mm M855A1",
+              "shortName": "M855A1",
+              "categories": [
+                {
+                  "name": "Ammo"
+                }
+              ]
+            },
+            "trader": {
+              "name": "Peacekeeper",
+              "normalizedName": "peacekeeper"
+            },
+            "level": 3
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-gunsmith-4",
+      "name": "Gunsmith - Part 4",
+      "minPlayerLevel": 5,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-mechanic",
+        "name": "Mechanic",
+        "normalizedName": "mechanic"
+      },
+      "map": null,
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-gunsmith-3",
+            "name": "Gunsmith - Part 3"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-gunsmith-4-objective-1",
+          "type": "giveItem",
+          "description": "Hand over 1 DVL-10 chassis",
+          "optional": false,
+          "item": {
+            "id": "fallback-gunsmith-4-item-1",
+            "name": "DVL-10 chassis",
+            "shortName": "DVL chassis"
+          },
+          "count": 1,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-gunsmith-5",
+      "name": "Gunsmith - Part 5",
+      "minPlayerLevel": 10,
+      "kappaRequired": true,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-mechanic",
+        "name": "Mechanic",
+        "normalizedName": "mechanic"
+      },
+      "map": null,
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-gunsmith-4",
+            "name": "Gunsmith - Part 4"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-gunsmith-5-objective-1",
+          "type": "giveItem",
+          "description": "Hand over 1 HK 416A5 upper receiver",
+          "optional": false,
+          "item": {
+            "id": "fallback-gunsmith-5-item-1",
+            "name": "HK 416A5 upper receiver",
+            "shortName": "416 upper"
+          },
+          "count": 1,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-gunsmith-5-unlock-Ammo case",
+              "name": "Ammunition case",
+              "shortName": "Ammo case",
+              "categories": [
+                {
+                  "name": "Container"
+                }
+              ]
+            },
+            "trader": {
+              "name": "Mechanic",
+              "normalizedName": "mechanic"
+            },
+            "level": 3
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-only-business",
+      "name": "Only Business",
+      "minPlayerLevel": 1,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-ragman",
+        "name": "Ragman",
+        "normalizedName": "ragman"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "Customs",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [],
+      "objectives": [
+        {
+          "id": "fallback-only-business-objective-1",
+          "type": "giveItem",
+          "description": "Hand over 5 Gold chains",
+          "optional": false,
+          "item": {
+            "id": "fallback-only-business-item-1",
+            "name": "Gold chain",
+            "shortName": "Gold chain"
+          },
+          "count": 5,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": [
+          {
+            "trader": {
+              "name": "Ragman"
+            },
+            "standing": 0.03
+          }
+        ]
+      }
+    },
+    {
+      "id": "fallback-textile-1",
+      "name": "Textile - Part 1",
+      "minPlayerLevel": 2,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-ragman",
+        "name": "Ragman",
+        "normalizedName": "ragman"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "Customs",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-only-business",
+            "name": "Only Business"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-textile-1-objective-1",
+          "type": "giveItem",
+          "description": "Hand over 3 cloth items found in raid",
+          "optional": false,
+          "item": {
+            "id": "fallback-textile-1-item-1",
+            "name": "Cloth",
+            "shortName": "Cloth"
+          },
+          "count": 3,
+          "foundInRaid": true
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-key-success",
+      "name": "The Key to Success",
+      "minPlayerLevel": 3,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-ragman",
+        "name": "Ragman",
+        "normalizedName": "ragman"
+      },
+      "map": {
+        "id": "fallback-map-customs",
+        "name": "Customs",
+        "normalizedName": "customs"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-only-business",
+            "name": "Only Business"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-key-success-objective-1",
+          "type": "giveItem",
+          "description": "Hand over 3 dorm keys found in raid",
+          "optional": false,
+          "item": {
+            "id": "fallback-key-success-item-1",
+            "name": "Dorm room key",
+            "shortName": "Dorm key"
+          },
+          "count": 3,
+          "foundInRaid": true
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-key-success-unlock-Docs case",
+              "name": "Documents case",
+              "shortName": "Docs case",
+              "categories": [
+                {
+                  "name": "Container"
+                }
+              ]
+            },
+            "trader": {
+              "name": "Ragman",
+              "normalizedName": "ragman"
+            },
+            "level": 2
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-acquaintance",
+      "name": "Acquaintance",
+      "minPlayerLevel": 2,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-jaeger",
+        "name": "Jaeger",
+        "normalizedName": "jaeger"
+      },
+      "map": {
+        "id": "fallback-map-woods",
+        "name": "Woods",
+        "normalizedName": "woods"
+      },
+      "taskRequirements": [],
+      "objectives": [
+        {
+          "id": "fallback-acquaintance-objective-1",
+          "type": "giveItem",
+          "description": "Hand over 1 Morphine injector found in raid",
+          "optional": false,
+          "item": {
+            "id": "fallback-acquaintance-item-1",
+            "name": "Morphine injector",
+            "shortName": "Morphine"
+          },
+          "count": 1,
+          "foundInRaid": true
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": [
+          {
+            "trader": {
+              "name": "Jaeger"
+            },
+            "standing": 0.02
+          }
+        ]
+      }
+    },
+    {
+      "id": "fallback-survivalist-path",
+      "name": "Survivalist Path",
+      "minPlayerLevel": 5,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-jaeger",
+        "name": "Jaeger",
+        "normalizedName": "jaeger"
+      },
+      "map": {
+        "id": "fallback-map-woods",
+        "name": "Woods",
+        "normalizedName": "woods"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-acquaintance",
+            "name": "Acquaintance"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-survivalist-path-objective-1",
+          "type": "visit",
+          "description": "Collect supplies from 3 Woods caches",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-survivalist-path-unlock-Injector case",
+              "name": "Injector case",
+              "shortName": "Injector case",
+              "categories": [
+                {
+                  "name": "Container"
+                }
+              ]
+            },
+            "trader": {
+              "name": "Jaeger",
+              "normalizedName": "jaeger"
+            },
+            "level": 2
+          }
+        ],
+        "traderStanding": []
+      }
+    },
+    {
+      "id": "fallback-cargo-x-1",
+      "name": "Cargo X - Part 1",
+      "minPlayerLevel": 1,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-ref",
+        "name": "Ref",
+        "normalizedName": "ref"
+      },
+      "map": {
+        "id": "fallback-map-reserve",
+        "name": "Reserve",
+        "normalizedName": "reserve"
+      },
+      "taskRequirements": [],
+      "objectives": [
+        {
+          "id": "fallback-cargo-x-1-objective-1",
+          "type": "visit",
+          "description": "Recon the Reserve cargo area",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [],
+        "traderStanding": [
+          {
+            "trader": {
+              "name": "Ref"
+            },
+            "standing": 0.03
+          }
+        ]
+      }
+    },
+    {
+      "id": "fallback-cargo-x-2",
+      "name": "Cargo X - Part 2",
+      "minPlayerLevel": 5,
+      "kappaRequired": false,
+      "lightkeeperRequired": false,
+      "trader": {
+        "id": "fallback-trader-ref",
+        "name": "Ref",
+        "normalizedName": "ref"
+      },
+      "map": {
+        "id": "fallback-map-reserve",
+        "name": "Reserve",
+        "normalizedName": "reserve"
+      },
+      "taskRequirements": [
+        {
+          "task": {
+            "id": "fallback-cargo-x-1",
+            "name": "Cargo X - Part 1"
+          },
+          "status": [
+            "complete"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "fallback-cargo-x-2-objective-1",
+          "type": "visit",
+          "description": "Breach the cargo container",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        },
+        {
+          "id": "fallback-cargo-x-2-objective-2",
+          "type": "visit",
+          "description": "Plant the marker",
+          "optional": false,
+          "item": null,
+          "count": null,
+          "foundInRaid": false
+        }
+      ],
+      "finishRewards": {
+        "offerUnlock": [
+          {
+            "item": {
+              "id": "fallback-cargo-x-2-unlock-Injector case",
+              "name": "Injector case",
+              "shortName": "Injector case",
+              "categories": [
+                {
+                  "name": "Container"
+                }
+              ]
+            },
+            "trader": {
+              "name": "Ref",
+              "normalizedName": "ref"
+            },
+            "level": 2
+          }
+        ],
+        "traderStanding": []
+      }
+    }
+  ]
+}

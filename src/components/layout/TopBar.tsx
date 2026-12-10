@@ -62,12 +62,14 @@ export function TopBar({
   const source = dataset?.source ?? null;
 
   const statusColor = busy
-    ? 'bg-amber'
+    ? 'bg-amber animate-pulse'
     : error || source === 'fallback'
       ? 'bg-danger'
       : source === 'cache'
         ? 'bg-info'
-        : 'bg-ok';
+        : source === 'static'
+          ? 'bg-amber'
+          : 'bg-ok';
 
   const statusText = busy
     ? lang === 'ja'
@@ -163,7 +165,7 @@ export function TopBar({
                 className={classNames(
                   'group flex shrink-0 items-center gap-2 px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider transition-colors sm:text-[11px]',
                   active
-                    ? 'bg-panel2 text-ink shadow-[inset_0_-2px_0_#D97706]'
+                    ? 'bg-panel2 text-ink shadow-[inset_0_-2px_0_#D4963B]'
                     : 'text-muted hover:bg-panel2/60 hover:text-ink',
                 )}
               >

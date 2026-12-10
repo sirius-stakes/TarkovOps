@@ -3,23 +3,29 @@ import {
   ArrowRight,
   CheckCircle2,
   Circle,
+  Columns3,
   GitBranch,
   Layers,
+  Route,
   Star,
   Target,
   Unlock,
 } from 'lucide-react';
-import type { Lang, TaskDataset, TaskNode } from '../../types/tarkov';
+import type { Lang, TaskDataset, TaskNode, TaskStatus } from '../../types/tarkov';
 import {
   buildTaskGraph,
   computeTaskStats,
   findDownstreamPriorityItems,
+  getTaskStatus,
   pickDefaultTask,
 } from '../../services/taskGraphService';
 import { matchPriorityItem, priorityLabel } from '../../data/priorityItems';
 import { classNames, text } from '../../utils/format';
 import { ReverseLookupBar } from './ReverseLookupBar';
 import { TaskCard, TaskListRow } from './TaskCard';
+import { TaskRoadmapView } from './TaskRoadmapView';
+
+type FlowView = 'columns' | 'roadmap';
 
 interface TaskFlowViewProps {
   dataset: TaskDataset;
@@ -37,12 +43,14 @@ export function TaskFlowView({ dataset, lang, completedSet, onToggleTask }: Task
   const stats = useMemo(() => computeTaskStats(graph, completedSet), [graph, completedSet]);
   const defaultTask = useMemo(() => pickDefaultTask(graph, completedSet), [graph, completedSet]);
 
+  const [flowView, setFlowView] = useState<FlowView>('columns');
   const [focusId, setFocusId] = useState<string | null>(null);
   const effectiveFocusId =
     focusId && graph.byId.has(focusId) ? focusId : (defaultTask?.id ?? null);
   const focusTask = effectiveFocusId ? (graph.byId.get(effectiveFocusId) ?? null) : null;
-
-  const focusCompleted = focusTask ? completedSet.has(focusTask.id) : false;
+  const focusStatus: TaskStatus = focusTask
+    ? getTaskStatus(graph, focusTask, completedSet)
+    : 'locked';
 
   const prerequisites = useMemo(() => {
     if (!focusTask) return [];
@@ -88,18 +96,55 @@ export function TaskFlowView({ dataset, lang, completedSet, onToggleTask }: Task
             )}
           </p>
         </div>
-        <div className="grid grid-cols-3 gap-1.5">
-          <div className="border border-line bg-panel px-2.5 py-1.5">
-            <div className="kicker">TOTAL</div>
-            <div className="font-mono text-sm text-ink">{stats.total}</div>
+        <div className="flex flex-col items-stretch gap-1.5 sm:items-end">
+          <div className="grid grid-cols-3 gap-1.5">
+            <div className="border border-line bg-panel px-2.5 py-1.5">
+              <div className="kicker">TOTAL</div>
+              <div className="font-mono text-sm text-ink">{stats.total}</div>
+            </div>
+            <div className="border border-ok/30 bg-ok/[0.06] px-2.5 py-1.5">
+              <div className="kicker">DONE</div>
+              <div className="font-mono text-sm text-ok">{stats.completed}</div>
+            </div>
+            <div className="border border-amber/30 bg-amber/[0.06] px-2.5 py-1.5">
+              <div className="kicker">READY</div>
+              <div className="font-mono text-sm text-amber-soft">{stats.availableNow}</div>
+            </div>
           </div>
-          <div className="border border-line bg-panel px-2.5 py-1.5">
-            <div className="kicker">DONE</div>
-            <div className="font-mono text-sm text-ok">{stats.completed}</div>
-          </div>
-          <div className="border border-line bg-panel px-2.5 py-1.5">
-            <div className="kicker">READY</div>
-            <div className="font-mono text-sm text-amber-soft">{stats.availableNow}</div>
+
+          <div
+            className="flex overflow-hidden border border-line bg-panel"
+            role="group"
+            aria-label={text(lang, '表示切替', 'View switcher')}
+          >
+            <button
+              type="button"
+              onClick={() => setFlowView('columns')}
+              aria-pressed={flowView === 'columns'}
+              className={classNames(
+                'inline-flex items-center gap-1.5 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider transition-colors',
+                flowView === 'columns'
+                  ? 'bg-amber/15 text-amber-soft shadow-[inset_0_-2px_0_#D4963B]'
+                  : 'text-muted hover:bg-panel2 hover:text-ink',
+              )}
+            >
+              <Columns3 className="h-3 w-3" />
+              [3-COLUMN]
+            </button>
+            <button
+              type="button"
+              onClick={() => setFlowView('roadmap')}
+              aria-pressed={flowView === 'roadmap'}
+              className={classNames(
+                'inline-flex items-center gap-1.5 border-l border-line px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider transition-colors',
+                flowView === 'roadmap'
+                  ? 'bg-amber/15 text-amber-soft shadow-[inset_0_-2px_0_#D4963B]'
+                  : 'text-muted hover:bg-panel2 hover:text-ink',
+              )}
+            >
+              <Route className="h-3 w-3" />
+              [ROADMAP]
+            </button>
           </div>
         </div>
       </div>
@@ -113,7 +158,8 @@ export function TaskFlowView({ dataset, lang, completedSet, onToggleTask }: Task
         onToggleTask={onToggleTask}
       />
 
-      <div className="grid gap-3 xl:grid-cols-[300px_minmax(0,1fr)_320px]">
+      {flowView === 'columns' ? (
+        <div className="grid gap-3 xl:grid-cols-[300px_minmax(0,1fr)_320px]">
         {/* PREREQUISITES */}
         <aside className="panel order-2 self-start xl:order-1">
           <div className="flex items-center justify-between border-b border-line px-3 py-2">
@@ -135,7 +181,7 @@ export function TaskFlowView({ dataset, lang, completedSet, onToggleTask }: Task
                     key={requirement.taskId}
                     task={task}
                     lang={lang}
-                    completed={completedSet.has(task.id)}
+                    status={getTaskStatus(graph, task, completedSet)}
                     priority={hasPriorityUnlock(task)}
                     onSelect={() => setFocusId(task.id)}
                   />
@@ -163,7 +209,7 @@ export function TaskFlowView({ dataset, lang, completedSet, onToggleTask }: Task
             <TaskCard
               task={focusTask}
               lang={lang}
-              completed={focusCompleted}
+              status={focusStatus}
               onToggle={() => onToggleTask(focusTask.id)}
             />
           ) : (
@@ -207,7 +253,7 @@ export function TaskFlowView({ dataset, lang, completedSet, onToggleTask }: Task
                   key={task.id}
                   task={task}
                   lang={lang}
-                  completed={completedSet.has(task.id)}
+                  status={getTaskStatus(graph, task, completedSet)}
                   priority={hasPriorityUnlock(task)}
                   onSelect={() => setFocusId(task.id)}
                 />
@@ -249,13 +295,30 @@ export function TaskFlowView({ dataset, lang, completedSet, onToggleTask }: Task
             </div>
           )}
         </aside>
-      </div>
+        </div>
+      ) : focusTask ? (
+        <TaskRoadmapView
+          graph={graph}
+          target={focusTask}
+          lang={lang}
+          completedSet={completedSet}
+          onFocusTask={setFocusId}
+          onToggleTask={onToggleTask}
+        />
+      ) : (
+        <div className="panel flex min-h-[280px] flex-col items-center justify-center gap-2 p-6 text-center">
+          <Target className="h-6 w-6 text-muted/40" />
+          <p className="text-sm text-muted">
+            {text(lang, '表示できるタスクがありません。', 'No task available to display.')}
+          </p>
+        </div>
+      )}
 
       <div className={classNames('border border-line bg-panel/40 px-3 py-2', 'font-mono text-[9px] uppercase tracking-wider text-muted/50')}>
         {text(
           lang,
-          'データ: tarkov.dev / 24時間キャッシュ。完了状態はこの端末にのみ保存されます。',
-          'DATA: tarkov.dev / 24H CACHE. COMPLETION STATE IS STORED LOCALLY ON THIS DEVICE.',
+          'データ: 静的JSON / tarkov.dev / 24時間キャッシュ。完了状態はこの端末にのみ保存されます。',
+          'DATA: STATIC JSON / TARKOV.DEV / 24H CACHE. COMPLETION STATE IS STORED LOCALLY ON THIS DEVICE.',
         )}
       </div>
     </div>

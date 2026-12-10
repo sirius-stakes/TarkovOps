@@ -34,6 +34,8 @@ function cacheStateLabel(state: CacheState, lang: Lang): string {
       return text(lang, 'キャッシュ期限切れ / 古いデータを表示', 'Cache expired / showing stale data');
     case 'bypassed':
       return text(lang, '手動同期で更新済み', 'Refreshed via manual sync');
+    case 'static':
+      return text(lang, '同梱の静的JSONを使用中', 'Using bundled static JSON');
     case 'missing':
       return text(lang, 'キャッシュなし', 'No cache available');
   }
@@ -103,9 +105,11 @@ export function DataSyncModal({
                       ? 'bg-ok'
                       : dataset?.source === 'cache'
                         ? 'bg-info'
-                        : dataset?.source === 'fallback'
-                          ? 'bg-danger'
-                          : 'bg-muted',
+                        : dataset?.source === 'static'
+                          ? 'bg-amber'
+                          : dataset?.source === 'fallback'
+                            ? 'bg-danger'
+                            : 'bg-muted',
                   )}
                 />
                 {dataset ? dataSourceLabel(dataset.source, lang) : '—'}
@@ -141,10 +145,13 @@ export function DataSyncModal({
             <p className="mt-1.5 text-xs leading-relaxed text-muted">
               {text(
                 lang,
-                'キャッシュが有効な間はAPIへ通信しません。期限切れ、または手動Sync時のみ取得します。',
-                'No network request is made while the cache is valid. Data is fetched only after expiry or a manual sync.',
+                '通常起動は public/data の静的JSON、24時間以内キャッシュの順で読み込みます。ライブ取得はキャッシュ期限切れまたは手動Sync時のみです。',
+                'Normal boot reads bundled public/data JSON, then a cache younger than 24h. Live data is fetched only after cache expiry or a manual sync.',
               )}
             </p>
+            <div className="mt-1 font-mono text-[9px] uppercase tracking-wider text-muted/55">
+              tasks-{'{ja,en}'}.json / ammo-{'{ja,en}'}.json · npm run fetch-data
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2">

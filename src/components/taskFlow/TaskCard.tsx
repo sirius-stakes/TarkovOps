@@ -2,39 +2,72 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Circle,
+  Lock,
   MapPin,
-  Package,
   RotateCcw,
   ShieldAlert,
   Star,
   Target,
   UserRound,
+  type LucideIcon,
 } from 'lucide-react';
-import type { Lang, TaskNode } from '../../types/tarkov';
+import type { Lang, TaskNode, TaskStatus } from '../../types/tarkov';
 import { matchPriorityItem } from '../../data/priorityItems';
 import { classNames, text } from '../../utils/format';
+import { ItemIcon } from '../common/ItemIcon';
+import { TaskNotesPanel } from './TaskNotesPanel';
 
 interface TaskCardProps {
   task: TaskNode;
   lang: Lang;
-  completed: boolean;
+  status: TaskStatus;
   onToggle: () => void;
 }
 
-export function TaskCard({ task, lang, completed, onToggle }: TaskCardProps) {
+const STATUS_META: Record<
+  TaskStatus,
+  { bar: string; badge: string; icon: LucideIcon; ja: string; en: string }
+> = {
+  completed: {
+    bar: 'bg-ok',
+    badge: 'status-completed',
+    icon: CheckCircle2,
+    ja: '完了',
+    en: 'COMPLETED',
+  },
+  ready: {
+    bar: 'bg-amber',
+    badge: 'status-ready',
+    icon: Circle,
+    ja: '受注可能',
+    en: 'READY',
+  },
+  locked: {
+    bar: 'bg-locked',
+    badge: 'status-locked',
+    icon: Lock,
+    ja: 'ロック中',
+    en: 'LOCKED',
+  },
+};
+
+export function TaskCard({ task, lang, status, onToggle }: TaskCardProps) {
+  const meta = STATUS_META[status];
+  const StatusIcon = meta.icon;
+  const completed = status === 'completed';
+
   return (
     <article
       className={classNames(
-        'panel relative overflow-hidden',
-        completed ? 'border-ok/30' : 'border-line',
+        'panel overflow-hidden',
+        status === 'completed'
+          ? 'border-ok/35'
+          : status === 'ready'
+            ? 'border-amber/35'
+            : 'border-line',
       )}
     >
-      <div
-        className={classNames(
-          'h-0.5 w-full',
-          completed ? 'bg-ok' : 'bg-amber',
-        )}
-      />
+      <div className={classNames('h-0.5 w-full', meta.bar)} />
       <div className="p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
@@ -51,19 +84,17 @@ export function TaskCard({ task, lang, completed, onToggle }: TaskCardProps) {
           <span
             className={classNames(
               'inline-flex shrink-0 items-center gap-1.5 border px-2 py-1 font-mono text-[10px] uppercase tracking-wider',
-              completed
-                ? 'border-ok/40 bg-ok/10 text-ok'
-                : 'border-amber/40 bg-amber/10 text-amber-soft',
+              meta.badge,
             )}
           >
-            {completed ? <CheckCircle2 className="h-3 w-3" /> : <Circle className="h-3 w-3" />}
-            {completed ? text(lang, '完了', 'COMPLETED') : text(lang, '未完了', 'PENDING')}
+            <StatusIcon className="h-3 w-3" />
+            {text(lang, meta.ja, meta.en)}
           </span>
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           {task.trader && (
-            <span className="chip border-info/30 text-info">
+            <span className="chip border-info/35 text-ink/80">
               <UserRound className="h-2.5 w-2.5" />
               {task.trader.name}
             </span>
@@ -106,18 +137,23 @@ export function TaskCard({ task, lang, completed, onToggle }: TaskCardProps) {
                 return (
                   <li
                     key={objective.id}
-                    className="flex items-start gap-2.5 border border-line/70 bg-panel2/40 px-2.5 py-2"
+                    className="flex items-start gap-2.5 border border-line/70 bg-panel2/35 px-2.5 py-2"
                   >
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border border-line bg-base font-mono text-[9px] text-muted">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
+                    {objective.item ? (
+                      <ItemIcon
+                        iconLink={objective.item.iconLink}
+                        gridImageLink={objective.item.gridImageLink}
+                        name={objective.item.name}
+                        categories={objective.item.categories}
+                        size="sm"
+                      />
+                    ) : (
+                      <span className="item-slot h-9 w-9 font-mono text-[9px] text-muted/60">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                    )}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start gap-1.5 text-xs leading-relaxed text-ink/90">
-                        {objective.item ? (
-                          <Package className="mt-0.5 h-3 w-3 shrink-0 text-amber/80" />
-                        ) : (
-                          <Target className="mt-0.5 h-3 w-3 shrink-0 text-muted" />
-                        )}
                         <span>{label}</span>
                       </div>
                       {objective.item && (
@@ -139,6 +175,9 @@ export function TaskCard({ task, lang, completed, onToggle }: TaskCardProps) {
                         </div>
                       )}
                     </div>
+                    <span className="shrink-0 font-mono text-[9px] text-muted/40">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
                   </li>
                 );
               })}
@@ -162,13 +201,21 @@ export function TaskCard({ task, lang, completed, onToggle }: TaskCardProps) {
                   <li
                     key={`${unlock.itemId}-${unlock.traderNormalized}-${unlock.level}`}
                     className={classNames(
-                      'flex items-center justify-between gap-2 border px-2.5 py-2',
+                      'flex items-center gap-2.5 border px-2.5 py-2',
                       priority
                         ? 'border-amber/40 bg-amber/5'
-                        : 'border-line/70 bg-panel2/40',
+                        : 'border-line/70 bg-panel2/35',
                     )}
                   >
-                    <div className="min-w-0">
+                    <ItemIcon
+                      iconLink={unlock.iconLink}
+                      gridImageLink={unlock.gridImageLink}
+                      name={unlock.itemName}
+                      categories={unlock.categories}
+                      size="sm"
+                      wide
+                    />
+                    <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 text-xs font-medium">
                         {priority && <Star className="h-3 w-3 shrink-0 text-amber" />}
                         <span className="truncate">{unlock.itemName}</span>
@@ -199,11 +246,16 @@ export function TaskCard({ task, lang, completed, onToggle }: TaskCardProps) {
           </div>
         )}
 
+        <TaskNotesPanel task={task} lang={lang} />
+
         <div className="mt-4 border-t border-line pt-3">
           <button
             type="button"
             onClick={onToggle}
-            className={classNames('btn w-full', completed ? 'btn-ok' : 'btn-amber')}
+            className={classNames(
+              'btn w-full',
+              completed ? 'btn-ok' : status === 'ready' ? 'btn-amber' : 'btn-locked',
+            )}
           >
             {completed ? (
               <>
@@ -226,30 +278,59 @@ export function TaskCard({ task, lang, completed, onToggle }: TaskCardProps) {
 interface TaskListRowProps {
   task: TaskNode;
   lang: Lang;
-  completed: boolean;
+  status: TaskStatus;
   priority?: boolean;
   onSelect: () => void;
 }
 
-export function TaskListRow({ task, lang, completed, priority, onSelect }: TaskListRowProps) {
+const ROW_STATUS_META: Record<
+  TaskStatus,
+  { border: string; icon: LucideIcon; iconClass: string; labelJa: string; labelEn: string }
+> = {
+  completed: {
+    border: 'border-ok/35 bg-ok/[0.06] hover:border-ok/60',
+    icon: CheckCircle2,
+    iconClass: 'border-ok/60 text-ok',
+    labelJa: '完了',
+    labelEn: 'DONE',
+  },
+  ready: {
+    border: 'border-amber/40 bg-amber/[0.06] hover:border-amber/70',
+    icon: Circle,
+    iconClass: 'border-amber/60 text-amber',
+    labelJa: '受注可能',
+    labelEn: 'READY',
+  },
+  locked: {
+    border: 'border-locked/40 bg-locked/[0.06] hover:border-locked/70',
+    icon: Lock,
+    iconClass: 'border-locked/60 text-muted/70',
+    labelJa: 'ロック',
+    labelEn: 'LOCKED',
+  },
+};
+
+export function TaskListRow({ task, lang, status, priority, onSelect }: TaskListRowProps) {
+  const meta = ROW_STATUS_META[status];
+  const StatusIcon = meta.icon;
+
   return (
     <button
       type="button"
       onClick={onSelect}
       className={classNames(
         'group flex w-full items-center gap-2.5 border px-2.5 py-2 text-left transition-colors',
-        completed
-          ? 'border-ok/25 bg-ok/5 hover:border-ok/50'
-          : 'border-line bg-panel2/40 hover:border-amber/40 hover:bg-panel2',
+        meta.border,
       )}
+      aria-label={`${task.name} (${text(lang, meta.labelJa, meta.labelEn)})`}
     >
       <span
         className={classNames(
-          'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border',
-          completed ? 'border-ok/60 text-ok' : 'border-amber/50 text-amber',
+          'flex h-5 w-5 shrink-0 items-center justify-center border',
+          meta.iconClass,
         )}
       >
-        {completed ? <CheckCircle2 className="h-3 w-3" /> : <Circle className="h-2.5 w-2.5" />}
+        <StatusIcon className="h-3 w-3" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
@@ -262,7 +343,12 @@ export function TaskListRow({ task, lang, completed, priority, onSelect }: TaskL
           {task.map?.name ?? text(lang, '全マップ', 'ANY MAP')}
         </span>
       </span>
-      <span className="shrink-0 font-mono text-[9px] text-muted/60">L{task.minPlayerLevel}</span>
+      <span className="shrink-0 text-right">
+        <span className="block font-mono text-[9px] text-muted/60">L{task.minPlayerLevel}</span>
+        <span className="mt-0.5 block font-mono text-[8px] uppercase tracking-wider text-muted/45">
+          {text(lang, meta.labelJa, meta.labelEn)}
+        </span>
+      </span>
     </button>
   );
 }

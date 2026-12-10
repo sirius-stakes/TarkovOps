@@ -4,7 +4,7 @@ import {
   priorityLabel,
   type PriorityItemDefinition,
 } from '../data/priorityItems';
-import type { Lang, TaskNode } from '../types/tarkov';
+import type { Lang, TaskNode, TaskStatus } from '../types/tarkov';
 
 export interface TaskGraph {
   tasks: TaskNode[];
@@ -197,6 +197,8 @@ export interface UnlockIndexEntry {
   key: string;
   itemName: string;
   shortName: string;
+  iconLink: string | null;
+  gridImageLink: string | null;
   categories: string[];
   priority: PriorityItemDefinition | null;
   sources: UnlockSource[];
@@ -214,6 +216,9 @@ export interface RequiredItemEntry {
   key: string;
   itemName: string;
   shortName: string;
+  iconLink: string | null;
+  gridImageLink: string | null;
+  categories: string[];
   priority: PriorityItemDefinition | null;
   sources: RequiredItemSource[];
 }
@@ -239,6 +244,8 @@ export function buildUnlockIndex(tasks: TaskNode[]): UnlockIndexEntry[] {
           key,
           itemName: unlock.itemName,
           shortName: unlock.shortName,
+          iconLink: unlock.iconLink,
+          gridImageLink: unlock.gridImageLink,
           categories: [...unlock.categories],
           priority: matchPriorityItem(unlock.itemName),
           sources: [],
@@ -267,6 +274,8 @@ export function buildUnlockIndex(tasks: TaskNode[]): UnlockIndexEntry[] {
       key: `priority:${priority.id}`,
       itemName: priorityLabel(priority, 'en'),
       shortName: priority.label.ja,
+      iconLink: null,
+      gridImageLink: null,
       categories: [priority.category],
       priority,
       sources: [],
@@ -297,6 +306,9 @@ export function buildRequiredItemIndex(tasks: TaskNode[]): RequiredItemEntry[] {
           key,
           itemName: objective.item.name,
           shortName: objective.item.shortName,
+          iconLink: objective.item.iconLink,
+          gridImageLink: objective.item.gridImageLink,
+          categories: objective.item.categories,
           priority: matchPriorityItem(objective.item.name),
           sources: [],
         };
@@ -425,4 +437,83 @@ export function pickDefaultTask(graph: TaskGraph, completed: ReadonlySet<string>
     }
   }
   return graph.tasks[0] ?? null;
+}
+
+/** Shared status rule for the prerequisite column, follow-up column and roadmap. */
+export function getTaskStatus(
+  graph: TaskGraph,
+  task: TaskNode,
+  completed: ReadonlySet<string>,
+): TaskStatus {
+  if (completed.has(task.id)) return 'completed';
+  const prerequisites = graph.prerequisites.get(task.id) ?? [];
+  const ready = prerequisites.every((id) => completed.has(id) || !graph.byId.has(id));
+  return ready ? 'ready' : 'locked';
+}
+
+export interface RoadmapStep {
+  taskId: string;
+  name: string;
+  traderName: string;
+  mapName: string | null;
+  minPlayerLevel: number;
+  status: TaskStatus;
+  /** 1-based position in dependency order (prerequisites before dependants). */
+  order: number;
+  isTarget: boolean;
+}
+
+/**
+ * Full prerequisite chain including already-completed tasks, so the roadmap
+ * can show the whole plan (completed / next / locked) rather than only what is
+ * left to do. The first incomplete step in dependency order is "next".
+ */
+export function computeRoadmapRoute(
+  graph: TaskGraph,
+  targetId: string,
+  completed: ReadonlySet<string>,
+): RoadmapStep[] {
+  const ordered: string[] = [];
+  const visited = new Set<string>();
+  const visiting = new Set<string>();
+
+  const visit = (taskId: string): void => {
+    if (visited.has(taskId) || visiting.has(taskId)) return;
+    const node = graph.byId.get(taskId);
+    if (!node) return;
+    visiting.add(taskId);
+    for (const requirement of node.requirements) {
+      visit(requirement.taskId);
+    }
+    visiting.delete(taskId);
+    visited.add(taskId);
+    ordered.push(taskId);
+  };
+
+  visit(targetId);
+
+  let nextAssigned = false;
+  return ordered.map((taskId, index) => {
+    const node = graph.byId.get(taskId);
+    const isDone = completed.has(taskId);
+    let status: TaskStatus;
+    if (isDone) {
+      status = 'completed';
+    } else if (!nextAssigned) {
+      status = 'ready';
+      nextAssigned = true;
+    } else {
+      status = 'locked';
+    }
+    return {
+      taskId,
+      name: node?.name ?? taskId,
+      traderName: node?.trader?.name ?? '—',
+      mapName: node?.map?.name ?? null,
+      minPlayerLevel: node?.minPlayerLevel ?? 0,
+      status,
+      order: index + 1,
+      isTarget: taskId === targetId,
+    };
+  });
 }

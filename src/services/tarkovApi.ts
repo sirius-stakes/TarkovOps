@@ -2,6 +2,7 @@ import type {
   AmmoModel,
   CachedDataset,
   DataLoadResult,
+  ItemRef,
   Lang,
   ObjectiveModel,
   RawAmmo,
@@ -16,7 +17,9 @@ import { readCacheRecord, removeCacheRecord, writeCacheRecord } from './cacheSto
 
 export const API_ENDPOINT = 'https://api.tarkov.dev/graphql';
 export const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-const CACHE_KEY_PREFIX = 'tarkov_ops_dataset_v1';
+const CACHE_KEY_PREFIX = 'tarkov_ops_dataset_v2';
+const CACHE_VERSION = 2;
+const STATIC_DATA_BASE = `${import.meta.env?.BASE_URL ?? '/'}data`;
 const REQUEST_TIMEOUT_MS = 20_000;
 
 const PHASE1_QUERY = /* GraphQL */ `
@@ -54,11 +57,21 @@ const PHASE1_QUERY = /* GraphQL */ `
             id
             name
             shortName
+            iconLink
+            gridImageLink
+            categories {
+              name
+            }
           }
           items {
             id
             name
             shortName
+            iconLink
+            gridImageLink
+            categories {
+              name
+            }
           }
           count
           foundInRaid
@@ -70,6 +83,8 @@ const PHASE1_QUERY = /* GraphQL */ `
             id
             name
             shortName
+            iconLink
+            gridImageLink
             categories {
               name
             }
@@ -93,6 +108,11 @@ const PHASE1_QUERY = /* GraphQL */ `
         id
         name
         shortName
+        iconLink
+        gridImageLink
+        categories {
+          name
+        }
       }
       caliber
       penetrationPower
@@ -119,6 +139,27 @@ function asBoolean(value: unknown): boolean {
 
 function asArray(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
+}
+
+function normalizeCategories(value: unknown): string[] {
+  return asArray(value)
+    .map((entry) => (isRecord(entry) ? asString(entry.name) : null))
+    .filter((name): name is string => name !== null);
+}
+
+function normalizeItemRef(value: unknown): ItemRef | null {
+  if (!isRecord(value)) return null;
+  const id = asString(value.id);
+  const name = asString(value.name);
+  if (!id || !name) return null;
+  return {
+    id,
+    name,
+    shortName: asString(value.shortName) ?? name,
+    iconLink: asString(value.iconLink),
+    gridImageLink: asString(value.gridImageLink),
+    categories: normalizeCategories(value.categories),
+  };
 }
 
 function normalizeStatus(value: unknown): string | null {
@@ -153,25 +194,15 @@ function normalizeObjectives(value: unknown): ObjectiveModel[] {
     const id = asString(entry.id);
     if (!id) continue;
 
-    const legacyItem = isRecord(entry.item) ? entry.item : null;
-    const modernItem = asArray(entry.items).find(isRecord) ?? null;
-    const rawItem = legacyItem ?? modernItem;
-    const itemId = rawItem ? asString(rawItem.id) : null;
-    const itemName = rawItem ? asString(rawItem.name) : null;
+    const legacyItem = normalizeItemRef(entry.item);
+    const modernItem = normalizeItemRef(asArray(entry.items).find(isRecord));
 
     result.push({
       id,
       type: asString(entry.type) ?? 'unknown',
       description: asString(entry.description) ?? '',
       optional: asBoolean(entry.optional),
-      item:
-        itemId && itemName
-          ? {
-              id: itemId,
-              name: itemName,
-              shortName: asString(rawItem?.shortName) ?? itemName,
-            }
-          : null,
+      item: legacyItem ?? modernItem,
       count: asNumber(entry.count),
       foundInRaid: asBoolean(entry.foundInRaid),
     });
@@ -182,21 +213,18 @@ function normalizeObjectives(value: unknown): ObjectiveModel[] {
 function normalizeUnlocks(value: unknown): UnlockModel[] {
   const result: UnlockModel[] = [];
   for (const entry of asArray(value)) {
-    if (!isRecord(entry) || !isRecord(entry.item)) continue;
-    const itemId = asString(entry.item.id);
-    const itemName = asString(entry.item.name);
-    if (!itemId || !itemName) continue;
-
-    const categories = asArray(entry.item.categories)
-      .map((category) => (isRecord(category) ? asString(category.name) : null))
-      .filter((name): name is string => name !== null);
+    if (!isRecord(entry)) continue;
+    const item = normalizeItemRef(entry.item);
+    if (!item) continue;
 
     const trader = isRecord(entry.trader) ? entry.trader : null;
     result.push({
-      itemId,
-      itemName,
-      shortName: asString(entry.item.shortName) ?? itemName,
-      categories,
+      itemId: item.id,
+      itemName: item.name,
+      shortName: item.shortName,
+      iconLink: item.iconLink,
+      gridImageLink: item.gridImageLink,
+      categories: item.categories,
       traderName: asString(trader?.name) ?? '—',
       traderNormalized: asString(trader?.normalizedName) ?? '',
       level: asNumber(entry.level) ?? 1,
@@ -262,14 +290,16 @@ function normalizeTask(value: unknown): TaskNode | null {
 }
 
 function normalizeAmmo(value: unknown): AmmoModel | null {
-  if (!isRecord(value) || !isRecord(value.item)) return null;
-  const id = asString(value.item.id);
-  const name = asString(value.item.name);
-  if (!id || !name) return null;
+  if (!isRecord(value)) return null;
+  const item = normalizeItemRef(value.item);
+  if (!item) return null;
   return {
-    id,
-    name,
-    shortName: asString(value.item.shortName) ?? name,
+    id: item.id,
+    name: item.name,
+    shortName: item.shortName,
+    iconLink: item.iconLink,
+    gridImageLink: item.gridImageLink,
+    categories: item.categories,
     caliber: asString(value.caliber) ?? '—',
     penetrationPower: asNumber(value.penetrationPower),
     damage: asNumber(value.damage),
@@ -338,7 +368,7 @@ function cacheKey(lang: Lang): string {
 function isCachedDataset(value: unknown): value is CachedDataset {
   return (
     isRecord(value) &&
-    value.version === 1 &&
+    value.version === CACHE_VERSION &&
     typeof value.fetchedAt === 'number' &&
     Array.isArray(value.tasks) &&
     Array.isArray(value.ammo) &&
@@ -354,7 +384,7 @@ async function readCachedDataset(lang: Lang): Promise<CachedDataset | null> {
 
 async function writeCachedDataset(dataset: TaskDataset): Promise<void> {
   const record: CachedDataset = {
-    version: 1,
+    version: CACHE_VERSION,
     lang: dataset.lang,
     fetchedAt: dataset.fetchedAt,
     tasks: dataset.tasks,
@@ -494,12 +524,86 @@ export interface LoadOptions {
   force?: boolean;
 }
 
+interface StaticDataset {
+  dataset: TaskDataset;
+  generatedAt: number;
+}
+
+function staticDataUrl(lang: Lang, kind: 'tasks' | 'ammo'): string {
+  return `${STATIC_DATA_BASE}/${kind}-${lang}.json`;
+}
+
+async function fetchStaticPayload(url: string): Promise<unknown | null> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const response = await fetch(url, {
+      headers: { Accept: 'application/json' },
+      cache: 'no-cache',
+      signal: controller.signal,
+    });
+    if (!response.ok) return null;
+    return (await response.json()) as unknown;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function readStaticEntries(
+  payload: unknown,
+  key: 'tasks' | 'ammo',
+): { entries: unknown[]; generatedAt: number } | null {
+  if (Array.isArray(payload)) {
+    return { entries: payload, generatedAt: 0 };
+  }
+  if (!isRecord(payload) || !Array.isArray(payload[key])) return null;
+  const generatedAt =
+    typeof payload.generatedAt === 'number' && Number.isFinite(payload.generatedAt)
+      ? payload.generatedAt
+      : 0;
+  return { entries: payload[key] as unknown[], generatedAt };
+}
+
+/**
+ * Reads the pre-generated `public/data/*.json` bundle. These files are the
+ * normal boot path, so a missing or malformed file simply returns `null` and
+ * lets the caller fall through to cache / live data / bundled fallback.
+ */
+async function loadStaticDataset(lang: Lang): Promise<StaticDataset | null> {
+  const [tasksPayload, ammoPayload] = await Promise.all([
+    fetchStaticPayload(staticDataUrl(lang, 'tasks')),
+    fetchStaticPayload(staticDataUrl(lang, 'ammo')),
+  ]);
+
+  const tasksFile = readStaticEntries(tasksPayload, 'tasks');
+  if (!tasksFile || tasksFile.entries.length === 0) return null;
+
+  const ammoFile = readStaticEntries(ammoPayload, 'ammo');
+  const generatedAt = Math.max(tasksFile.generatedAt, ammoFile?.generatedAt ?? 0);
+
+  const dataset = normalizeDataset(
+    tasksFile.entries,
+    ammoFile?.entries ?? [],
+    lang,
+    'static',
+    generatedAt > 0 ? generatedAt : Date.now(),
+  );
+  if (dataset.tasks.length === 0) return null;
+  return { dataset, generatedAt: dataset.fetchedAt };
+}
+
 /**
  * Loads the phase 1 dataset for a language.
  *
- * - Valid cache (< 24h) is returned without any network request.
- * - Manual sync bypasses the TTL.
- * - Network failure falls back to stale cache, then to bundled static data.
+ * Normal boot order:
+ * 1. Fresh local cache (< 24h) when no sync was requested.
+ * 2. Pre-generated static JSON in `public/data/` (first-run / cache-less).
+ * 3. Live tarkov.dev fetch (stale cache or missing static bundle).
+ *
+ * Failure always degrades safely: stale cache -> static JSON -> bundled data.
+ * Manual sync forces the network step and still falls back the same way.
  */
 export async function loadTarkovData(lang: Lang, options: LoadOptions = {}): Promise<DataLoadResult> {
   const cached = await readCachedDataset(lang);
@@ -518,6 +622,14 @@ export async function loadTarkovData(lang: Lang, options: LoadOptions = {}): Pro
       cacheState: 'fresh',
       error: null,
     };
+  }
+
+  // First run: prefer the bundled static JSON so no API call is required.
+  if (!options.force && !cached) {
+    const staticDataset = await loadStaticDataset(lang);
+    if (staticDataset) {
+      return { dataset: staticDataset.dataset, cacheState: 'static', error: null };
+    }
   }
 
   try {
@@ -552,6 +664,16 @@ export async function loadTarkovData(lang: Lang, options: LoadOptions = {}): Pro
         error: message,
       };
     }
+
+    const staticDataset = await loadStaticDataset(lang);
+    if (staticDataset) {
+      return {
+        dataset: { ...staticDataset.dataset, warnings: [message] },
+        cacheState: 'static',
+        error: message,
+      };
+    }
+
     return {
       dataset: buildFallbackDataset(lang, message),
       cacheState: 'missing',

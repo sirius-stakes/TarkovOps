@@ -131,7 +131,7 @@ export function TraderSettingsDrawer({
               'flex w-full items-center gap-3 border px-2.5 py-2.5 text-left transition-colors',
               fleaMarketUnlocked
                 ? 'border-ok/40 bg-ok/5'
-                : 'border-line bg-panel2/50 hover:border-[#3a4557]',
+                : 'border-line bg-panel2/50 hover:border-[#48513f]',
             )}
           >
             <ShieldCheck className={classNames('h-4 w-4', fleaMarketUnlocked ? 'text-ok' : 'text-muted')} />

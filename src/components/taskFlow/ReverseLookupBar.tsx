@@ -4,7 +4,7 @@ import {
   CheckCircle2,
   Circle,
   Info,
-  Package,
+  Lock,
   Route,
   Search,
   Star,
@@ -17,12 +17,14 @@ import {
   buildRequiredItemIndex,
   buildUnlockIndex,
   computePrerequisiteRoute,
+  getTaskStatus,
   searchRequiredItems,
   searchTasks,
   searchUnlockEntries,
 } from '../../services/taskGraphService';
 import { PRIORITY_ITEMS, priorityLabel } from '../../data/priorityItems';
 import { classNames, text } from '../../utils/format';
+import { ItemIcon } from '../common/ItemIcon';
 
 type LookupMode = 'unlock' | 'required' | 'task';
 
@@ -218,18 +220,17 @@ export function ReverseLookupBar({
                       : 'border-line bg-panel2/40 hover:border-amber/40 hover:bg-panel2',
                   )}
                 >
-                  <span
-                    className={classNames(
-                      'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border',
-                      entry.priority
-                        ? 'border-amber/40 bg-amber/10 text-amber'
-                        : 'border-line bg-base text-muted',
-                    )}
-                  >
-                    {entry.priority ? <Star className="h-3 w-3" /> : <Package className="h-3 w-3" />}
-                  </span>
+                  <ItemIcon
+                    iconLink={entry.iconLink}
+                    gridImageLink={entry.gridImageLink}
+                    name={entry.itemName}
+                    categories={entry.categories}
+                    size="sm"
+                    className="mt-0.5"
+                  />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
+                      {entry.priority && <Star className="h-2.5 w-2.5 shrink-0 text-amber" />}
                       <span className="truncate text-xs font-medium text-ink">{name}</span>
                       <span className="shrink-0 font-mono text-[9px] text-muted/50">
                         {entry.shortName}
@@ -271,11 +272,17 @@ export function ReverseLookupBar({
                       : 'border-line bg-panel2/40 hover:border-amber/40 hover:bg-panel2',
                   )}
                 >
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border border-line bg-base text-muted">
-                    <Package className="h-3 w-3" />
-                  </span>
+                  <ItemIcon
+                    iconLink={entry.iconLink}
+                    gridImageLink={entry.gridImageLink}
+                    name={entry.itemName}
+                    categories={entry.categories}
+                    size="sm"
+                    className="mt-0.5"
+                  />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
+                      {entry.priority && <Star className="h-2.5 w-2.5 shrink-0 text-amber" />}
                       <span className="truncate text-xs font-medium text-ink">{name}</span>
                       {firstSource?.foundInRaid && (
                         <span className="chip border-danger/40 bg-danger/10 text-danger">FiR</span>
@@ -296,7 +303,7 @@ export function ReverseLookupBar({
           {mode === 'task' &&
             taskResults.map(({ task, matchedOn }) => {
               const selected = target?.key === `task:${task.id}`;
-              const completed = completedSet.has(task.id);
+              const taskStatus = getTaskStatus(graph, task, completedSet);
               return (
                 <button
                   key={task.id}
@@ -318,13 +325,21 @@ export function ReverseLookupBar({
                 >
                   <span
                     className={classNames(
-                      'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border',
-                      completed
-                        ? 'border-ok/40 bg-ok/10 text-ok'
-                        : 'border-line bg-base text-muted',
+                      'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center border',
+                      taskStatus === 'completed'
+                        ? 'status-completed'
+                        : taskStatus === 'ready'
+                          ? 'status-ready'
+                          : 'status-locked',
                     )}
                   >
-                    {completed ? <CheckCircle2 className="h-3 w-3" /> : <Target className="h-3 w-3" />}
+                    {taskStatus === 'completed' ? (
+                      <CheckCircle2 className="h-3 w-3" />
+                    ) : taskStatus === 'ready' ? (
+                      <Target className="h-3 w-3" />
+                    ) : (
+                      <Lock className="h-3 w-3" />
+                    )}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-xs font-medium text-ink">{task.name}</span>
@@ -391,14 +406,23 @@ export function ReverseLookupBar({
               </div>
             ) : (
               <div className="flex gap-1.5 overflow-x-auto p-2">
-                {route.steps.map((step) => (
+                {route.steps.map((step, stepIndex) => {
+                  const stepStatus = step.completed
+                    ? 'completed'
+                    : stepIndex === 0
+                      ? 'ready'
+                      : 'locked';
+                  const stepReady = stepStatus === 'ready';
+                  return (
                   <div
                     key={step.taskId}
                     className={classNames(
                       'flex min-w-[180px] max-w-[240px] shrink-0 items-stretch border',
-                      step.completed
-                        ? 'border-ok/30 bg-ok/5'
-                        : 'border-line bg-panel2/60',
+                      stepStatus === 'completed'
+                        ? 'border-ok/35 bg-ok/[0.05]'
+                        : stepReady
+                          ? 'border-amber/45 bg-amber/[0.06]'
+                          : 'border-locked/40 bg-locked/[0.05]',
                     )}
                   >
                     <button
@@ -410,9 +434,11 @@ export function ReverseLookupBar({
                       <span
                         className={classNames(
                           'mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center font-mono text-[9px]',
-                          step.completed
+                          stepStatus === 'completed'
                             ? 'bg-ok/20 text-ok'
-                            : 'bg-amber/20 text-amber-soft',
+                            : stepReady
+                              ? 'bg-amber/20 text-amber-soft'
+                              : 'bg-locked/20 text-muted',
                         )}
                       >
                         {step.order !== null ? String(step.order).padStart(2, '0') : '✓'}
@@ -434,15 +460,18 @@ export function ReverseLookupBar({
                       }
                       className={classNames(
                         'flex w-8 shrink-0 items-center justify-center border-l transition-colors',
-                        step.completed
+                        stepStatus === 'completed'
                           ? 'border-ok/30 text-ok hover:bg-ok/10'
-                          : 'border-line text-muted hover:bg-amber/10 hover:text-amber',
+                          : stepReady
+                            ? 'border-amber/30 text-amber hover:bg-amber/10'
+                            : 'border-locked/30 text-muted hover:bg-locked/10',
                       )}
                     >
                       {step.completed ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />}
                     </button>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
