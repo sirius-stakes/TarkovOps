@@ -1,13 +1,13 @@
 {
   "version": 2,
   "lang": "ja",
-  "generatedAt": 1796918273346,
+  "generatedAt": 1796922228081,
   "source": "https://json.tarkov.dev/regular/items",
   "ammo": [
     {
       "item": {
         "id": "5fd20ff893a8961fc660a954",
-        "name": ".300 AAC Blackout AP",
+        "name": ".300 Blackout AP",
         "shortName": "AP",
         "iconLink": "https://assets.tarkov.dev/5fd20ff893a8961fc660a954-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/5fd20ff893a8961fc660a954-grid-image.webp"
@@ -102,6 +102,18 @@
     },
     {
       "item": {
+        "id": "5fc382a9d724d907e2077dab",
+        "name": ".338 Lapua Magnum AP",
+        "shortName": "AP",
+        "iconLink": "https://assets.tarkov.dev/5fc382a9d724d907e2077dab-icon.webp",
+        "gridImageLink": "https://assets.tarkov.dev/5fc382a9d724d907e2077dab-grid-image.webp"
+      },
+      "caliber": "Caliber86x70",
+      "penetrationPower": 79,
+      "damage": 115
+    },
+    {
+      "item": {
         "id": "5fc275cf85fd526b824a571a",
         "name": ".338 Lapua Magnum FMJ",
         "shortName": "FMJ",
@@ -138,18 +150,6 @@
     },
     {
       "item": {
-        "id": "5fc382a9d724d907e2077dab",
-        "name": ".338 ラプアマグナム AP",
-        "shortName": "AP",
-        "iconLink": "https://assets.tarkov.dev/5fc382a9d724d907e2077dab-icon.webp",
-        "gridImageLink": "https://assets.tarkov.dev/5fc382a9d724d907e2077dab-grid-image.webp"
-      },
-      "caliber": "Caliber86x70",
-      "penetrationPower": 79,
-      "damage": 115
-    },
-    {
-      "item": {
         "id": "62330b3ed4dc74626d570b95",
         "name": ".357 Magnum FMJ",
         "shortName": "FMJ",
@@ -163,7 +163,7 @@
     {
       "item": {
         "id": "62330bfadc5883093563729b",
-        "name": ".357 Magnum Hollow Point",
+        "name": ".357 Magnum HP",
         "shortName": "HP",
         "iconLink": "https://assets.tarkov.dev/62330bfadc5883093563729b-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/62330bfadc5883093563729b-grid-image.webp"
@@ -187,7 +187,7 @@
     {
       "item": {
         "id": "62330c40bdd19b369e1e53d1",
-        "name": ".357 Magnum Soft Point",
+        "name": ".357 Magnum SP",
         "shortName": "SP",
         "iconLink": "https://assets.tarkov.dev/62330c40bdd19b369e1e53d1-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/62330c40bdd19b369e1e53d1-grid-image.webp"
@@ -330,6 +330,18 @@
     },
     {
       "item": {
+        "id": "6a60f36fb3d057447a095aee",
+        "name": ".50 AE FMJ Bull",
+        "shortName": "FMJ B",
+        "iconLink": "https://assets.tarkov.dev/6a60f36fb3d057447a095aee-icon.webp",
+        "gridImageLink": "https://assets.tarkov.dev/6a60f36fb3d057447a095aee-grid-image.webp"
+      },
+      "caliber": "Caliber127x33",
+      "penetrationPower": 57,
+      "damage": 113
+    },
+    {
+      "item": {
         "id": "66a0d1f88486c69fce00fdf6",
         "name": ".50 AE Hawk JSP",
         "shortName": "Hawk JSP",
@@ -403,7 +415,7 @@
     {
       "item": {
         "id": "5cadf6ddae9215051e1c23b2",
-        "name": "12.7x55 mm PS12",
+        "name": "12.7x55mm PS12",
         "shortName": "PS12",
         "iconLink": "https://assets.tarkov.dev/5cadf6ddae9215051e1c23b2-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/5cadf6ddae9215051e1c23b2-grid-image.webp"
@@ -415,7 +427,7 @@
     {
       "item": {
         "id": "5cadf6e5ae921500113bb973",
-        "name": "12.7x55 mm PS12A",
+        "name": "12.7x55mm PS12A",
         "shortName": "PS12A",
         "iconLink": "https://assets.tarkov.dev/5cadf6e5ae921500113bb973-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/5cadf6e5ae921500113bb973-grid-image.webp"
@@ -438,32 +450,8 @@
     },
     {
       "item": {
-        "id": "5d6e6891a4b9361bd473feea",
-        "name": "12/70 \"Poleva-3\" スラグ",
-        "shortName": "Poleva-3",
-        "iconLink": "https://assets.tarkov.dev/5d6e6891a4b9361bd473feea-icon.webp",
-        "gridImageLink": "https://assets.tarkov.dev/5d6e6891a4b9361bd473feea-grid-image.webp"
-      },
-      "caliber": "Caliber12g",
-      "penetrationPower": 17,
-      "damage": 140
-    },
-    {
-      "item": {
-        "id": "5d6e689ca4b9361bc8618956",
-        "name": "12/70 \"Poleva-6u\" スラグ",
-        "shortName": "Poleva-6u",
-        "iconLink": "https://assets.tarkov.dev/5d6e689ca4b9361bc8618956-icon.webp",
-        "gridImageLink": "https://assets.tarkov.dev/5d6e689ca4b9361bc8618956-grid-image.webp"
-      },
-      "caliber": "Caliber12g",
-      "penetrationPower": 20,
-      "damage": 150
-    },
-    {
-      "item": {
         "id": "5d6e6772a4b936088465b17c",
-        "name": "12/70 5.25mm バックショット",
+        "name": "12/70 5.25mm buckshot",
         "shortName": "5.25mm",
         "iconLink": "https://assets.tarkov.dev/5d6e6772a4b936088465b17c-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/5d6e6772a4b936088465b17c-grid-image.webp"
@@ -475,7 +463,7 @@
     {
       "item": {
         "id": "5d6e67fba4b9361bc73bc779",
-        "name": "12/70 6.5mm Express バックショット",
+        "name": "12/70 6.5mm Express buckshot",
         "shortName": "Express",
         "iconLink": "https://assets.tarkov.dev/5d6e67fba4b9361bc73bc779-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/5d6e67fba4b9361bc73bc779-grid-image.webp"
@@ -487,7 +475,7 @@
     {
       "item": {
         "id": "560d5e524bdc2d25448b4571",
-        "name": "12/70 7mm バックショット",
+        "name": "12/70 7mm buckshot",
         "shortName": "7mm",
         "iconLink": "https://assets.tarkov.dev/560d5e524bdc2d25448b4571-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/560d5e524bdc2d25448b4571-grid-image.webp"
@@ -499,7 +487,7 @@
     {
       "item": {
         "id": "5d6e6806a4b936088465b17e",
-        "name": "12/70 8.5mm Magnum バックショット",
+        "name": "12/70 8.5mm Magnum buckshot",
         "shortName": "Magnum",
         "iconLink": "https://assets.tarkov.dev/5d6e6806a4b936088465b17e-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/5d6e6806a4b936088465b17e-grid-image.webp"
@@ -511,7 +499,7 @@
     {
       "item": {
         "id": "5d6e68a8a4b9360b6c0d54e2",
-        "name": "12/70 AP-20 アーマーピアッシング スラグ",
+        "name": "12/70 AP-20 armor-piercing slug",
         "shortName": "AP-20",
         "iconLink": "https://assets.tarkov.dev/5d6e68a8a4b9360b6c0d54e2-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/5d6e68a8a4b9360b6c0d54e2-grid-image.webp"
@@ -534,6 +522,30 @@
     },
     {
       "item": {
+        "id": "5d6e68dea4b9361bcc29e659",
+        "name": "12/70 Dual Sabot slug",
+        "shortName": "DualSabot",
+        "iconLink": "https://assets.tarkov.dev/5d6e68dea4b9361bcc29e659-icon.webp",
+        "gridImageLink": "https://assets.tarkov.dev/5d6e68dea4b9361bcc29e659-grid-image.webp"
+      },
+      "caliber": "Caliber12g",
+      "penetrationPower": 17,
+      "damage": 85
+    },
+    {
+      "item": {
+        "id": "5d6e6911a4b9361bd5780d52",
+        "name": "12/70 flechette",
+        "shortName": "Flechette",
+        "iconLink": "https://assets.tarkov.dev/5d6e6911a4b9361bd5780d52-icon.webp",
+        "gridImageLink": "https://assets.tarkov.dev/5d6e6911a4b9361bd5780d52-grid-image.webp"
+      },
+      "caliber": "Caliber12g",
+      "penetrationPower": 31,
+      "damage": 25
+    },
+    {
+      "item": {
         "id": "5d6e68e6a4b9361c140bcfe0",
         "name": "12/70 FTX Custom Lite slug",
         "shortName": "FTX",
@@ -548,7 +560,7 @@
       "item": {
         "id": "5d6e6869a4b9361c140bcfde",
         "name": "12/70 Grizzly 40 slug",
-        "shortName": "Grizzly",
+        "shortName": "Grizzly 40",
         "iconLink": "https://assets.tarkov.dev/5d6e6869a4b9361c140bcfde-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/5d6e6869a4b9361c140bcfde-grid-image.webp"
       },
@@ -594,6 +606,30 @@
     },
     {
       "item": {
+        "id": "5d6e6891a4b9361bd473feea",
+        "name": "12/70 Poleva-3 slug",
+        "shortName": "Poleva-3",
+        "iconLink": "https://assets.tarkov.dev/5d6e6891a4b9361bd473feea-icon.webp",
+        "gridImageLink": "https://assets.tarkov.dev/5d6e6891a4b9361bd473feea-grid-image.webp"
+      },
+      "caliber": "Caliber12g",
+      "penetrationPower": 17,
+      "damage": 140
+    },
+    {
+      "item": {
+        "id": "5d6e689ca4b9361bc8618956",
+        "name": "12/70 Poleva-6u slug",
+        "shortName": "Poleva-6u",
+        "iconLink": "https://assets.tarkov.dev/5d6e689ca4b9361bc8618956-icon.webp",
+        "gridImageLink": "https://assets.tarkov.dev/5d6e689ca4b9361bc8618956-grid-image.webp"
+      },
+      "caliber": "Caliber12g",
+      "penetrationPower": 20,
+      "damage": 150
+    },
+    {
+      "item": {
         "id": "5c0d591486f7744c505b416f",
         "name": "12/70 RIP",
         "shortName": "RIP",
@@ -618,32 +654,8 @@
     },
     {
       "item": {
-        "id": "5d6e68dea4b9361bcc29e659",
-        "name": "12/70 デュアルサボットスラグ",
-        "shortName": "DualSabot",
-        "iconLink": "https://assets.tarkov.dev/5d6e68dea4b9361bcc29e659-icon.webp",
-        "gridImageLink": "https://assets.tarkov.dev/5d6e68dea4b9361bcc29e659-grid-image.webp"
-      },
-      "caliber": "Caliber12g",
-      "penetrationPower": 17,
-      "damage": 85
-    },
-    {
-      "item": {
-        "id": "5d6e6911a4b9361bd5780d52",
-        "name": "12/70 フレシェット",
-        "shortName": "Flechette",
-        "iconLink": "https://assets.tarkov.dev/5d6e6911a4b9361bd5780d52-icon.webp",
-        "gridImageLink": "https://assets.tarkov.dev/5d6e6911a4b9361bd5780d52-grid-image.webp"
-      },
-      "caliber": "Caliber12g",
-      "penetrationPower": 31,
-      "damage": 25
-    },
-    {
-      "item": {
         "id": "5d6e695fa4b936359b35d852",
-        "name": "20/70 5.6mm バックショット",
+        "name": "20/70 5.6mm buckshot",
         "shortName": "5.6mm",
         "iconLink": "https://assets.tarkov.dev/5d6e695fa4b936359b35d852-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/5d6e695fa4b936359b35d852-grid-image.webp"
@@ -655,7 +667,7 @@
     {
       "item": {
         "id": "5d6e69b9a4b9361bc8618958",
-        "name": "20/70 6.2mm バックショット",
+        "name": "20/70 6.2mm buckshot",
         "shortName": "6.2mm",
         "iconLink": "https://assets.tarkov.dev/5d6e69b9a4b9361bc8618958-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/5d6e69b9a4b9361bc8618958-grid-image.webp"
@@ -667,7 +679,7 @@
     {
       "item": {
         "id": "5d6e69c7a4b9360b6c0d54e4",
-        "name": "20/70 7.3mm バックショット",
+        "name": "20/70 7.3mm buckshot",
         "shortName": "7.3mm",
         "iconLink": "https://assets.tarkov.dev/5d6e69c7a4b9360b6c0d54e4-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/5d6e69c7a4b9360b6c0d54e4-grid-image.webp"
@@ -703,7 +715,7 @@
     {
       "item": {
         "id": "5d6e6a5fa4b93614ec501745",
-        "name": "20/70 Devastator スラグ",
+        "name": "20/70 Devastator slug",
         "shortName": "Devastator",
         "iconLink": "https://assets.tarkov.dev/5d6e6a5fa4b93614ec501745-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/5d6e6a5fa4b93614ec501745-grid-image.webp"
@@ -751,7 +763,7 @@
     {
       "item": {
         "id": "5d6e6a05a4b93618084f58d0",
-        "name": "20/70 Star スラグ",
+        "name": "20/70 Star slug",
         "shortName": "Star",
         "iconLink": "https://assets.tarkov.dev/5d6e6a05a4b93618084f58d0-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/5d6e6a05a4b93618084f58d0-grid-image.webp"
@@ -835,7 +847,7 @@
     {
       "item": {
         "id": "635267f063651329f75a4ee8",
-        "name": "26x75mm フレアカートリッジ (Acid Green)",
+        "name": "26x75mm flare cartridge (Acid Green)",
         "shortName": "AG",
         "iconLink": "https://assets.tarkov.dev/635267f063651329f75a4ee8-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/635267f063651329f75a4ee8-grid-image.webp"
@@ -847,7 +859,7 @@
     {
       "item": {
         "id": "62389aaba63f32501b1b444f",
-        "name": "26x75mm フレアカートリッジ (Green)",
+        "name": "26x75mm flare cartridge (Green)",
         "shortName": "Green",
         "iconLink": "https://assets.tarkov.dev/62389aaba63f32501b1b444f-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/62389aaba63f32501b1b444f-grid-image.webp"
@@ -859,7 +871,7 @@
     {
       "item": {
         "id": "62389ba9a63f32501b1b4451",
-        "name": "26x75mm フレアカートリッジ (Red)",
+        "name": "26x75mm flare cartridge (Red)",
         "shortName": "Red",
         "iconLink": "https://assets.tarkov.dev/62389ba9a63f32501b1b4451-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/62389ba9a63f32501b1b4451-grid-image.webp"
@@ -871,7 +883,7 @@
     {
       "item": {
         "id": "62389bc9423ed1685422dc57",
-        "name": "26x75mm フレアカートリッジ (White)",
+        "name": "26x75mm flare cartridge (White)",
         "shortName": "Flare",
         "iconLink": "https://assets.tarkov.dev/62389bc9423ed1685422dc57-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/62389bc9423ed1685422dc57-grid-image.webp"
@@ -883,7 +895,7 @@
     {
       "item": {
         "id": "62389be94d5d474bf712e709",
-        "name": "26x75mm フレアカートリッジ (Yellow)",
+        "name": "26x75mm flare cartridge (Yellow)",
         "shortName": "Yellow",
         "iconLink": "https://assets.tarkov.dev/62389be94d5d474bf712e709-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/62389be94d5d474bf712e709-grid-image.webp"
@@ -955,7 +967,7 @@
     {
       "item": {
         "id": "5656eb674bdc2d35148b457c",
-        "name": "40mm VOG-25 グレネード",
+        "name": "40mm VOG-25 grenade",
         "shortName": "VOG-25",
         "iconLink": "https://assets.tarkov.dev/5656eb674bdc2d35148b457c-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/5656eb674bdc2d35148b457c-grid-image.webp"
@@ -1027,7 +1039,7 @@
     {
       "item": {
         "id": "5ede475339ee016e8c534742",
-        "name": "40x46mm M576（MP-APERS）グレネード",
+        "name": "40x46mm M576 (MP-APERS) grenade",
         "shortName": "M576",
         "iconLink": "https://assets.tarkov.dev/5ede475339ee016e8c534742-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/5ede475339ee016e8c534742-grid-image.webp"
@@ -1458,18 +1470,6 @@
     },
     {
       "item": {
-        "id": "6a60f36fb3d057447a095aee",
-        "name": "50 AE FMJ Bull",
-        "shortName": "FMJ B",
-        "iconLink": "https://assets.tarkov.dev/6a60f36fb3d057447a095aee-icon.webp",
-        "gridImageLink": "https://assets.tarkov.dev/6a60f36fb3d057447a095aee-grid-image.webp"
-      },
-      "caliber": "Caliber127x33",
-      "penetrationPower": 57,
-      "damage": 113
-    },
-    {
-      "item": {
         "id": "6529302b8c26af6326029fb7",
         "name": "6.8x51mm SIG FMJ",
         "shortName": "FMJ",
@@ -1580,7 +1580,7 @@
       "item": {
         "id": "5736026a245977644601dc61",
         "name": "7.62x25mm TT P gl",
-        "shortName": "P gl",
+        "shortName": "P",
         "iconLink": "https://assets.tarkov.dev/5736026a245977644601dc61-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/5736026a245977644601dc61-grid-image.webp"
       },
@@ -1592,7 +1592,7 @@
       "item": {
         "id": "573603562459776430731618",
         "name": "7.62x25mm TT Pst gzh",
-        "shortName": "Pst gzh",
+        "shortName": "Pst",
         "iconLink": "https://assets.tarkov.dev/573603562459776430731618-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/573603562459776430731618-grid-image.webp"
       },
@@ -1604,7 +1604,7 @@
       "item": {
         "id": "573603c924597764442bd9cb",
         "name": "7.62x25mm TT PT gzh",
-        "shortName": "PT gzh",
+        "shortName": "PT",
         "iconLink": "https://assets.tarkov.dev/573603c924597764442bd9cb-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/573603c924597764442bd9cb-grid-image.webp"
       },
@@ -1890,6 +1890,18 @@
     },
     {
       "item": {
+        "id": "560d61e84bdc2da74d8b4571",
+        "name": "7.62x54mm R SNB gzh",
+        "shortName": "SNB",
+        "iconLink": "https://assets.tarkov.dev/560d61e84bdc2da74d8b4571-icon.webp",
+        "gridImageLink": "https://assets.tarkov.dev/560d61e84bdc2da74d8b4571-grid-image.webp"
+      },
+      "caliber": "Caliber762x54R",
+      "penetrationPower": 62,
+      "damage": 75
+    },
+    {
+      "item": {
         "id": "64b8f7b5389d7ffd620ccba2",
         "name": "7.62x54mm R SP BT",
         "shortName": "SP BT",
@@ -1902,20 +1914,8 @@
     },
     {
       "item": {
-        "id": "560d61e84bdc2da74d8b4571",
-        "name": "7.62x54R SNB",
-        "shortName": "SNB",
-        "iconLink": "https://assets.tarkov.dev/560d61e84bdc2da74d8b4571-icon.webp",
-        "gridImageLink": "https://assets.tarkov.dev/560d61e84bdc2da74d8b4571-grid-image.webp"
-      },
-      "caliber": "Caliber762x54R",
-      "penetrationPower": 62,
-      "damage": 75
-    },
-    {
-      "item": {
         "id": "5e023cf8186a883be655e54f",
-        "name": "7.62x54R T-46M",
+        "name": "7.62x54mm R T-46M gzh",
         "shortName": "T-46M",
         "iconLink": "https://assets.tarkov.dev/5e023cf8186a883be655e54f-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/5e023cf8186a883be655e54f-grid-image.webp"
@@ -1962,18 +1962,6 @@
     },
     {
       "item": {
-        "id": "573720e02459776143012541",
-        "name": "9x18 mm PM RG028 gzh",
-        "shortName": "RG028 gzh",
-        "iconLink": "https://assets.tarkov.dev/573720e02459776143012541-icon.webp",
-        "gridImageLink": "https://assets.tarkov.dev/573720e02459776143012541-grid-image.webp"
-      },
-      "caliber": "Caliber9x18PM",
-      "penetrationPower": 13,
-      "damage": 65
-    },
-    {
-      "item": {
         "id": "573718ba2459775a75491131",
         "name": "9x18mm PM BZhT gzh",
         "shortName": "BZhT",
@@ -2012,7 +2000,7 @@
       "item": {
         "id": "57371b192459775a9f58a5e0",
         "name": "9x18mm PM PPe gzh",
-        "shortName": "PPe gzh",
+        "shortName": "PPe",
         "iconLink": "https://assets.tarkov.dev/57371b192459775a9f58a5e0-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/57371b192459775a9f58a5e0-grid-image.webp"
       },
@@ -2024,7 +2012,7 @@
       "item": {
         "id": "57371e4124597760ff7b25f1",
         "name": "9x18mm PM PPT gzh",
-        "shortName": "PPT gzh",
+        "shortName": "PPT",
         "iconLink": "https://assets.tarkov.dev/57371e4124597760ff7b25f1-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/57371e4124597760ff7b25f1-grid-image.webp"
       },
@@ -2036,7 +2024,7 @@
       "item": {
         "id": "57371eb62459776125652ac1",
         "name": "9x18mm PM PRS gs",
-        "shortName": "PRS gs",
+        "shortName": "PRS",
         "iconLink": "https://assets.tarkov.dev/57371eb62459776125652ac1-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/57371eb62459776125652ac1-grid-image.webp"
       },
@@ -2048,7 +2036,7 @@
       "item": {
         "id": "57371f2b24597761224311f1",
         "name": "9x18mm PM PS gs PPO",
-        "shortName": "PS gs PPO",
+        "shortName": "PS PPO",
         "iconLink": "https://assets.tarkov.dev/57371f2b24597761224311f1-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/57371f2b24597761224311f1-grid-image.webp"
       },
@@ -2060,7 +2048,7 @@
       "item": {
         "id": "57371f8d24597761006c6a81",
         "name": "9x18mm PM PSO gzh",
-        "shortName": "PSO gzh",
+        "shortName": "PSO",
         "iconLink": "https://assets.tarkov.dev/57371f8d24597761006c6a81-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/57371f8d24597761006c6a81-grid-image.webp"
       },
@@ -2072,7 +2060,7 @@
       "item": {
         "id": "5737201124597760fc4431f1",
         "name": "9x18mm PM Pst gzh",
-        "shortName": "Pst gzh",
+        "shortName": "Pst",
         "iconLink": "https://assets.tarkov.dev/5737201124597760fc4431f1-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/5737201124597760fc4431f1-grid-image.webp"
       },
@@ -2094,9 +2082,21 @@
     },
     {
       "item": {
+        "id": "573720e02459776143012541",
+        "name": "9x18mm PM RG028 gzh",
+        "shortName": "RG028",
+        "iconLink": "https://assets.tarkov.dev/573720e02459776143012541-icon.webp",
+        "gridImageLink": "https://assets.tarkov.dev/573720e02459776143012541-grid-image.webp"
+      },
+      "caliber": "Caliber9x18PM",
+      "penetrationPower": 13,
+      "damage": 65
+    },
+    {
+      "item": {
         "id": "57372140245977611f70ee91",
         "name": "9x18mm PM SP7 gzh",
-        "shortName": "SP7 gzh",
+        "shortName": "SP7",
         "iconLink": "https://assets.tarkov.dev/57372140245977611f70ee91-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/57372140245977611f70ee91-grid-image.webp"
       },
@@ -2108,7 +2108,7 @@
       "item": {
         "id": "5737218f245977612125ba51",
         "name": "9x18mm PM SP8 gzh",
-        "shortName": "SP8 gzh",
+        "shortName": "SP8",
         "iconLink": "https://assets.tarkov.dev/5737218f245977612125ba51-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/5737218f245977612125ba51-grid-image.webp"
       },
@@ -2192,7 +2192,7 @@
       "item": {
         "id": "58864a4f2459770fcc257101",
         "name": "9x19mm PSO gzh",
-        "shortName": "PSO gzh",
+        "shortName": "PSO",
         "iconLink": "https://assets.tarkov.dev/58864a4f2459770fcc257101-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/58864a4f2459770fcc257101-grid-image.webp"
       },
@@ -2204,7 +2204,7 @@
       "item": {
         "id": "56d59d3ad2720bdb418b4577",
         "name": "9x19mm Pst gzh",
-        "shortName": "Pst gzh",
+        "shortName": "Pst",
         "iconLink": "https://assets.tarkov.dev/56d59d3ad2720bdb418b4577-icon.webp",
         "gridImageLink": "https://assets.tarkov.dev/56d59d3ad2720bdb418b4577-grid-image.webp"
       },

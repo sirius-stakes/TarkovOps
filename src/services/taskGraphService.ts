@@ -1,7 +1,6 @@
 import {
   PRIORITY_ITEMS,
-  matchPriorityItem,
-  priorityLabel,
+  matchPriorityItemRef,
   type PriorityItemDefinition,
 } from '../data/priorityItems';
 import type { Lang, TaskNode, TaskStatus } from '../types/tarkov';
@@ -172,7 +171,12 @@ export function collectDownstreamTaskIds(graph: TaskGraph, taskId: string, maxDe
 }
 
 export interface DownstreamPriorityItem {
+  itemId: string;
   itemName: string;
+  shortName: string;
+  iconLink: string | null;
+  gridImageLink: string | null;
+  categories: string[];
   priority: PriorityItemDefinition;
   depth: number;
   viaTaskName: string;
@@ -199,11 +203,16 @@ export function findDownstreamPriorityItems(
         const child = graph.byId.get(childId);
         if (!child) continue;
         for (const unlock of child.unlocks) {
-          const priority = matchPriorityItem(unlock.itemName);
+          const priority = matchPriorityItemRef(unlock.itemId, unlock.itemName);
           if (!priority || seenItems.has(priority.id)) continue;
           seenItems.add(priority.id);
           results.push({
+            itemId: unlock.itemId,
             itemName: unlock.itemName,
+            shortName: unlock.shortName,
+            iconLink: unlock.iconLink,
+            gridImageLink: unlock.gridImageLink,
+            categories: unlock.categories,
             priority,
             depth,
             viaTaskName: child.name,
@@ -264,8 +273,8 @@ function normalizedKey(name: string): string {
 
 /**
  * Builds the reverse lookup index for `finishRewards.offerUnlock`.
- * Priority keywords without a live match are kept as "no data" entries so the
- * operator can still see what to look for.
+ * Only real unlock rewards from the current dataset are included; no dummy
+ * placeholders are fabricated for hand-maintained priority definitions.
  */
 export function buildUnlockIndex(tasks: TaskNode[]): UnlockIndexEntry[] {
   const byKey = new Map<string, UnlockIndexEntry>();
@@ -283,7 +292,7 @@ export function buildUnlockIndex(tasks: TaskNode[]): UnlockIndexEntry[] {
           iconLink: unlock.iconLink,
           gridImageLink: unlock.gridImageLink,
           categories: [...unlock.categories],
-          priority: matchPriorityItem(unlock.itemName),
+          priority: matchPriorityItemRef(unlock.itemId, unlock.itemName),
           sources: [],
         };
         byKey.set(key, entry);
@@ -300,25 +309,6 @@ export function buildUnlockIndex(tasks: TaskNode[]): UnlockIndexEntry[] {
   }
 
   const entries = Array.from(byKey.values());
-  for (const priority of PRIORITY_ITEMS) {
-    // Intel items (LEDX, GPU, …) are task requirements rather than trader
-    // purchase unlocks; they belong in the REQUIRED ITEMS lookup instead.
-    if (priority.category === 'intel') continue;
-    const matched = entries.some((entry) => entry.priority?.id === priority.id);
-    if (matched) continue;
-    entries.push({
-      key: `priority:${priority.id}`,
-      itemId: null,
-      itemName: priorityLabel(priority, 'en'),
-      shortName: priority.label.ja,
-      iconLink: null,
-      gridImageLink: null,
-      categories: [priority.category],
-      priority,
-      sources: [],
-    });
-  }
-
   const priorityOrder = new Map(PRIORITY_ITEMS.map((item, index) => [item.id, index]));
   entries.sort((a, b) => {
     const aPriority = a.priority ? priorityOrder.get(a.priority.id) ?? 999 : 999;
@@ -347,7 +337,7 @@ export function buildRequiredItemIndex(tasks: TaskNode[]): RequiredItemEntry[] {
           iconLink: objective.item.iconLink,
           gridImageLink: objective.item.gridImageLink,
           categories: objective.item.categories,
-          priority: matchPriorityItem(objective.item.name),
+          priority: matchPriorityItemRef(objective.item.id, objective.item.name),
           sources: [],
         };
         byKey.set(key, entry);
@@ -392,8 +382,7 @@ export function searchUnlockEntries(
         entry.itemName,
         entry.shortName,
         entry.categories.join(' '),
-        entry.priority?.label.ja ?? '',
-        entry.priority?.label.en ?? '',
+        entry.priority?.id ?? '',
         entry.sources.map((source) => source.taskName).join(' '),
       ].join(' '),
       query,
@@ -411,8 +400,7 @@ export function searchRequiredItems(
       [
         entry.itemName,
         entry.shortName,
-        entry.priority?.label.ja ?? '',
-        entry.priority?.label.en ?? '',
+        entry.priority?.id ?? '',
         entry.sources.map((source) => source.taskName).join(' '),
       ].join(' '),
       query,

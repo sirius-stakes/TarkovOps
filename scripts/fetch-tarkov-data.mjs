@@ -469,19 +469,22 @@ async function main() {
   const generatedAt = Date.now();
   const failures = [];
 
+  // Item names are kept in English for every language; only task/trader/map
+  // text is localized per language.
+  const itemsEnTranslation = await fetchJson('items_en');
+  const itemNames = buildItemNames(itemsEnTranslation?.data ?? {});
+
   for (const lang of langs) {
     console.log(`[fetch-data] ${lang.toUpperCase()} 生成中…`);
     try {
-      const [tasksTranslation, itemsTranslation, tradersTranslation, mapsTranslation] =
-        await Promise.all([
-          fetchJson(`tasks_${lang}`),
-          fetchJson(`items_${lang}`),
-          fetchJson(`traders_${lang}`),
-          fetchJson(`maps_${lang}`),
-        ]);
+      const [tasksTranslation, tradersTranslation, mapsTranslation] = await Promise.all([
+        fetchJson(`tasks_${lang}`),
+        fetchJson(`traders_${lang}`),
+        fetchJson(`maps_${lang}`),
+      ]);
 
       const taskNames = tasksTranslation?.data ?? {};
-      const names = buildItemNames(itemsTranslation?.data ?? {});
+      const names = itemNames;
       const traders = buildTraders(rawTraders, tradersTranslation?.data ?? {});
       const maps = buildMaps(rawMaps, mapsTranslation?.data ?? {});
 

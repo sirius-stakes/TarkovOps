@@ -627,11 +627,13 @@ function readStaticEntries(
  * lets the caller fall through to cache / live data / bundled fallback.
  */
 async function loadStaticDataset(lang: Lang, bust = false): Promise<StaticDataset | null> {
+  // Item and ammo names are kept in English for both languages so that the
+  // in-game item names are displayed unchanged regardless of UI language.
   const [tasksPayload, itemsPayload, bartersPayload, ammoPayload] = await Promise.all([
     fetchStaticPayload(staticDataUrl(lang, 'tasks', bust)),
-    fetchStaticPayload(staticDataUrl(lang, 'items', bust)),
+    fetchStaticPayload(staticDataUrl('en', 'items', bust)),
     fetchStaticPayload(staticDataUrl(lang, 'barters', bust)),
-    fetchStaticPayload(staticDataUrl(lang, 'ammo', bust)),
+    fetchStaticPayload(staticDataUrl('en', 'ammo', bust)),
   ]);
 
   const tasksFile = readStaticEntries(tasksPayload, 'tasks');

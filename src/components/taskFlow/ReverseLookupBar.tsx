@@ -22,7 +22,6 @@ import {
   searchTasks,
   searchUnlockEntries,
 } from '../../services/taskGraphService';
-import { PRIORITY_ITEMS, priorityLabel } from '../../data/priorityItems';
 import { classNames, text } from '../../utils/format';
 import { ItemIcon } from '../common/ItemIcon';
 
@@ -50,14 +49,14 @@ const MODE_LABELS: Record<LookupMode, { ja: string; en: string; placeholderJa: s
   unlock: {
     ja: '解放アイテム',
     en: 'UNLOCK ITEMS',
-    placeholderJa: '例: 弾薬ケース / M856A1 / 弾薬',
-    placeholderEn: 'e.g. ammunition case / M856A1 / ammo',
+    placeholderJa: '例: Ammunition case / M856A1 / ammo',
+    placeholderEn: 'e.g. Ammunition case / M856A1 / ammo',
   },
   required: {
     ja: '要求アイテム',
     en: 'REQUIRED ITEMS',
-    placeholderJa: '例: セキュアフラッシュドライブ / ハンドガード',
-    placeholderEn: 'e.g. secure flash drive / handguard',
+    placeholderJa: '例: Secure Flash drive / handguard',
+    placeholderEn: 'e.g. Secure Flash drive / handguard',
   },
   task: {
     ja: 'タスク検索',
@@ -66,12 +65,6 @@ const MODE_LABELS: Record<LookupMode, { ja: string; en: string; placeholderJa: s
     placeholderEn: 'task name / trader / map',
   },
 };
-
-function displayEntryName(itemName: string, priorityId: string | undefined, lang: Lang): string {
-  if (!priorityId) return itemName;
-  const priority = PRIORITY_ITEMS.find((item) => item.id === priorityId);
-  return priority ? priorityLabel(priority, lang) : itemName;
-}
 
 export function ReverseLookupBar({
   tasks,
@@ -231,7 +224,7 @@ export function ReverseLookupBar({
           {mode === 'unlock' &&
             unlockResults.map((entry) => {
               const selected = target?.key === `unlock:${entry.key}`;
-              const name = displayEntryName(entry.itemName, entry.priority?.id, lang);
+              const name = entry.itemName;
               const firstSource = entry.sources[0];
               const itemId = entry.itemId;
               const favorite = itemId ? favoriteItemSet.has(itemId) : false;
@@ -309,7 +302,7 @@ export function ReverseLookupBar({
           {mode === 'required' &&
             requiredResults.map((entry) => {
               const selected = target?.key === `required:${entry.key}`;
-              const name = displayEntryName(entry.itemName, entry.priority?.id, lang);
+              const name = entry.itemName;
               const firstSource = entry.sources[0];
               const favorite = favoriteItemSet.has(entry.itemId);
               return (

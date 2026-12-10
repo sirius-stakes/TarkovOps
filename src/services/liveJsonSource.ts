@@ -96,11 +96,13 @@ export interface LiveJsonPayload {
 }
 
 export async function fetchLiveJsonDataset(lang: Lang): Promise<LiveJsonPayload> {
-  const [tasksEnvelope, tasksTranslation, itemsTranslation, tradersTranslation, mapsTranslation, bartersEnvelope] =
+  // Item names are kept in English for both UI languages; only task, trader
+  // and map text is localized.
+  const [tasksEnvelope, tasksTranslation, itemsEnTranslation, tradersTranslation, mapsTranslation, bartersEnvelope] =
     await Promise.all([
       fetchJson('tasks'),
       fetchJson(`tasks_${lang}`),
-      fetchJson(`items_${lang}`),
+      fetchJson('items_en'),
       fetchJson(`traders_${lang}`),
       fetchJson(`maps_${lang}`),
       fetchJson('barters'),
@@ -116,7 +118,7 @@ export async function fetchLiveJsonDataset(lang: Lang): Promise<LiveJsonPayload>
   const rawTasks = tasksEnvelope.data.tasks;
   const rawBarters = bartersEnvelope.data as unknown[];
   const taskNames = asTranslationMap(tasksTranslation.data);
-  const itemNames = asTranslationMap(itemsTranslation.data);
+  const itemNames = asTranslationMap(itemsEnTranslation.data);
   const traderNames = asTranslationMap(tradersTranslation.data);
   const mapNames = asTranslationMap(mapsTranslation.data);
 

@@ -25,7 +25,7 @@ import {
   getTaskStatus,
   pickDefaultTask,
 } from '../../services/taskGraphService';
-import { matchPriorityItem, priorityLabel } from '../../data/priorityItems';
+import { matchPriorityItemRef } from '../../data/priorityItems';
 import { classNames, text } from '../../utils/format';
 import { ReverseLookupBar } from './ReverseLookupBar';
 import { TaskCard, TaskListRow } from './TaskCard';
@@ -46,7 +46,9 @@ interface TaskFlowViewProps {
 }
 
 function hasPriorityUnlock(task: TaskNode): boolean {
-  return task.unlocks.some((unlock) => matchPriorityItem(unlock.itemName) !== null);
+  return task.unlocks.some(
+    (unlock) => matchPriorityItemRef(unlock.itemId, unlock.itemName) !== null,
+  );
 }
 
 export function TaskFlowView({
@@ -356,7 +358,10 @@ export function TaskFlowView({
                     >
                       <div className="flex items-center gap-1.5 text-[11px] text-amber-soft">
                         <ArrowRight className="h-2.5 w-2.5 shrink-0" />
-                        <span className="truncate">{priorityLabel(signal.priority, lang)}</span>
+                        <span className="truncate">{signal.itemName}</span>
+                        <span className="shrink-0 font-mono text-[9px] text-muted/60">
+                          {signal.shortName}
+                        </span>
                       </div>
                       <div className="mt-0.5 truncate font-mono text-[9px] text-muted/70">
                         {text(
@@ -371,7 +376,10 @@ export function TaskFlowView({
               </div>
             )}
 
-            {focusTask && focusTask.unlocks.some((unlock) => matchPriorityItem(unlock.itemName)) && (
+            {focusTask &&
+              focusTask.unlocks.some(
+                (unlock) => matchPriorityItemRef(unlock.itemId, unlock.itemName),
+              ) && (
               <div className="border-t border-line px-3 py-2">
                 <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-ok">
                   <CheckCircle2 className="h-3 w-3" />
