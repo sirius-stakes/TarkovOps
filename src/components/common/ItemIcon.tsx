@@ -15,6 +15,7 @@ import {
 import { classNames } from '../../utils/format';
 
 interface ItemIconProps {
+  itemId?: string | null;
   iconLink?: string | null;
   gridImageLink?: string | null;
   name: string;
@@ -67,7 +68,10 @@ function pickFallbackIcon(categories: string[] | null | undefined, name: string)
  * Item thumbnail in an EFT-style dark inventory slot. Falls back to a category
  * glyph when the CDN image is missing, blocked, or fails to load.
  */
+const FALLBACK_ICON_BASE = 'https://assets.tarkov.dev';
+
 export function ItemIcon({
+  itemId,
   iconLink,
   gridImageLink,
   name,
@@ -76,15 +80,20 @@ export function ItemIcon({
   wide = false,
   className,
 }: ItemIconProps) {
-  const sources = useMemo(
-    () => [iconLink, gridImageLink].filter((src): src is string => Boolean(src)),
-    [iconLink, gridImageLink],
-  );
+  const sources = useMemo(() => {
+    const list: string[] = [];
+    if (iconLink) list.push(iconLink);
+    if (gridImageLink) list.push(gridImageLink);
+    if (itemId && list.length === 0) {
+      list.push(`${FALLBACK_ICON_BASE}/${itemId}-icon.webp`);
+    }
+    return list;
+  }, [iconLink, gridImageLink, itemId]);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     setAttempt(0);
-  }, [iconLink, gridImageLink]);
+  }, [iconLink, gridImageLink, itemId]);
 
   const src = sources[attempt] ?? null;
   const FallbackIcon = pickFallbackIcon(categories, name);

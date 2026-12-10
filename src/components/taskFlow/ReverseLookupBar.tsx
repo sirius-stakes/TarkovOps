@@ -258,6 +258,7 @@ export function ReverseLookupBar({
                     className="flex min-w-0 flex-1 items-start gap-2 px-2.5 py-2 text-left"
                   >
                     <ItemIcon
+                      itemId={itemId}
                       iconLink={entry.iconLink}
                       gridImageLink={entry.gridImageLink}
                       name={entry.itemName}
@@ -334,6 +335,7 @@ export function ReverseLookupBar({
                     className="flex min-w-0 flex-1 items-start gap-2 px-2.5 py-2 text-left"
                   >
                     <ItemIcon
+                      itemId={entry.itemId}
                       iconLink={entry.iconLink}
                       gridImageLink={entry.gridImageLink}
                       name={entry.itemName}

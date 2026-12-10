@@ -308,6 +308,7 @@ export function TaskCard({
                   >
                     {item ? (
                       <ItemIcon
+                        itemId={item.id}
                         iconLink={item.iconLink}
                         gridImageLink={item.gridImageLink}
                         name={item.name}
@@ -459,6 +460,7 @@ export function TaskCard({
                     )}
                   >
                     <ItemIcon
+                      itemId={unlock.itemId}
                       iconLink={unlock.iconLink}
                       gridImageLink={unlock.gridImageLink}
                       name={unlock.itemName}

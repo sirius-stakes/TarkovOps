@@ -27,7 +27,6 @@ import {
   Minus,
   Package,
   Plus,
-  RotateCcw,
   Route,
   Search,
   Star,
@@ -108,8 +107,9 @@ const STATUS_META: Record<
   },
 };
 
-const ZOOM_STEPS = [0.7, 0.85, 1, 1.15, 1.3];
+const ZOOM_STEPS = [0.72, 0.86, 1, 1.14, 1.28];
 const DEFAULT_ZOOM_INDEX = 2;
+const STAGE_WIDTH = 196;
 const UNKNOWN_TRADER_KEY = '__unknown_trader__';
 
 interface RoadmapTaskEntry {
@@ -122,6 +122,7 @@ interface RoadmapTaskEntry {
   isTarget: boolean;
   onTargetRoute: boolean;
   onFavoriteRoute: boolean;
+  downstreamCount: number;
 }
 
 interface RoadmapTraderGroup {
@@ -137,14 +138,6 @@ interface RoadmapStage {
   completed: number;
   matched: number;
   hasTarget: boolean;
-}
-
-interface Connection {
-  fromId: string;
-  toId: string;
-  from: { x: number; y: number };
-  to: { x: number; y: number };
-  kind: 'normal' | 'target' | 'favorite';
 }
 
 function collectRouteIds(graph: TaskGraph, startIds: Iterable<string>): Set<string> {
@@ -229,7 +222,7 @@ function RoadmapTaskNode({
     <div
       data-roadmap-task={task.id}
       className={classNames(
-        'relative flex border transition-colors',
+        'group relative flex border transition-colors',
         meta.shell,
         entry.isTarget && 'outline outline-1 outline-offset-1 outline-amber/60',
         !entry.isTarget && entry.onTargetRoute && 'ring-1 ring-amber/40',
@@ -294,6 +287,39 @@ function RoadmapTaskNode({
             )}
           </span>
         </span>
+
+        <span className="flex items-center gap-1.5 pt-0.5">
+          <span
+            className={classNames(
+              'inline-flex items-center gap-0.5 font-mono text-[8px]',
+              task.requirements.length > 0 ? 'text-muted/60' : 'text-muted/30',
+            )}
+            title={text(lang, `前提 ${task.requirements.length}`, `${task.requirements.length} prerequisite(s)`)}
+          >
+            <GitBranch className="h-2 w-2" />
+            {task.requirements.length}
+          </span>
+          <span className="text-muted/20">→</span>
+          <span
+            className={classNames(
+              'inline-flex items-center gap-0.5 font-mono text-[8px]',
+              entry.downstreamCount > 0 ? 'text-muted/60' : 'text-muted/30',
+            )}
+            title={text(lang, `派生 ${entry.downstreamCount}`, `${entry.downstreamCount} unlock(s)`)}
+          >
+            <Unlock className="h-2 w-2" />
+            {entry.downstreamCount}
+          </span>
+          {entry.itemObjectiveCount > 0 && (
+            <span
+              className="ml-auto inline-flex items-center gap-0.5 font-mono text-[8px] text-muted/50"
+              title={text(lang, `要求品 ${entry.itemObjectiveCount}`, `${entry.itemObjectiveCount} item objective(s)`)}
+            >
+              <Package className="h-2 w-2" />
+              {entry.itemObjectiveCount}
+            </span>
+          )}
+        </span>
       </button>
 
       <button
@@ -341,12 +367,12 @@ function RoadmapTraderGroup({
   const hasTarget = group.tasks.some((entry) => entry.isTarget);
 
   return (
-    <div>
+    <div className="border-b border-line/30 last:border-b-0">
       <button
         type="button"
         onClick={() => onToggleGroup(groupKey)}
         aria-expanded={!collapsed}
-        className="flex w-full items-center gap-1 border-b border-line/40 bg-panel/35 px-1 py-1 text-left transition-colors hover:bg-panel2/50"
+        className="flex w-full items-center gap-1 bg-panel/35 px-1 py-1 text-left transition-colors hover:bg-panel2/50"
       >
         <ChevronRight
           className={classNames(
@@ -355,7 +381,7 @@ function RoadmapTraderGroup({
           )}
           aria-hidden="true"
         />
-        <span className="min-w-0 flex-1 truncate font-mono text-[9px] uppercase tracking-wider text-muted/75">
+        <span className="min-w-0 flex-1 truncate font-mono text-[9px] tracking-wide text-muted/80">
           {group.label}
         </span>
         {hasTarget && (
@@ -424,12 +450,13 @@ function RoadmapStageColumn({
   return (
     <section
       data-roadmap-stage={stage.depth}
-      className="relative flex w-[184px] shrink-0 flex-col"
+      className="relative flex shrink-0 flex-col"
+      style={{ width: STAGE_WIDTH }}
       aria-label={text(lang, `第${stage.depth + 1}段階`, `Stage ${stage.depth + 1}`)}
     >
-      <header className="sticky top-0 z-10 border border-line bg-panel px-2 py-1.5">
+      <header className="sticky top-0 z-10 border border-line bg-panel px-2 py-1.5 shadow-sm">
         <div className="flex items-baseline gap-1.5">
-          <span className="font-mono text-[8px] uppercase tracking-widest2 text-muted/50">STAGE</span>
+          <span className="font-mono text-[8px] tracking-widest text-muted/55">STAGE</span>
           <span className="font-mono text-sm leading-none text-ink">
             {String(stage.depth + 1).padStart(2, '0')}
           </span>
@@ -448,22 +475,15 @@ function RoadmapStageColumn({
         </div>
         <div
           className={classNames(
-            'mt-0.5 text-right font-mono text-[8px] uppercase tracking-wider',
-            filtered ? 'text-amber-soft/80' : 'text-transparent',
+            'mt-0.5 text-right font-mono text-[8px] tracking-wide',
+            filtered ? 'text-amber-soft/90' : 'text-transparent',
           )}
         >
           {text(lang, `一致 ${stage.matched}`, `${stage.matched} MATCH`)}
         </div>
-
-        {!isLast && (
-          <ChevronRight
-            className="absolute -right-[13px] top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-line"
-            aria-hidden="true"
-          />
-        )}
       </header>
 
-      <div className="mt-1.5 border-l border-line/50 pl-1.5">
+      <div className="mt-1.5 border-l border-line/40 pl-1.5">
         {stage.groups.map((group) => {
           const groupKey = `${stage.depth}:${group.key}`;
           return (
@@ -482,6 +502,15 @@ function RoadmapStageColumn({
           );
         })}
       </div>
+
+      {!isLast && (
+        <div
+          className="pointer-events-none absolute right-0 top-12 flex h-6 w-5 items-center justify-center text-muted/25"
+          aria-hidden="true"
+        >
+          <ChevronRight className="h-3.5 w-3.5" />
+        </div>
+      )}
     </section>
   );
 }
@@ -503,7 +532,6 @@ export function TaskRoadmapView({
   const [query, setQuery] = useState('');
   const [zoomIndex, setZoomIndex] = useState(DEFAULT_ZOOM_INDEX);
   const [collapsedGroups, setCollapsedGroups] = useState<ReadonlySet<string>>(() => new Set());
-  const [connections, setConnections] = useState<Connection[]>([]);
   const scale = ZOOM_STEPS[zoomIndex] ?? 1;
 
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -543,9 +571,6 @@ export function TaskRoadmapView({
     return index;
   }, [graph.tasks]);
 
-  // Every task is bucketed by its longest prerequisite chain (stage), then
-  // grouped by trader and sorted by level. Search/filter state only dims
-  // entries, so the dependency structure never reflows while typing.
   const { stages, totalMatches, targetLocation } = useMemo(() => {
     const depths = computeDependencyDepths(graph);
     const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -579,6 +604,7 @@ export function TaskRoadmapView({
       if (depth > maxDepth) maxDepth = depth;
       const dimmed = !matchesFilter(task) || !matchesSearch(task);
       if (!dimmed) matched += 1;
+      const downstreamCount = graph.unlocks.get(task.id)?.length ?? 0;
       const list = buckets.get(depth);
       const entry: RoadmapTaskEntry = {
         task,
@@ -592,6 +618,7 @@ export function TaskRoadmapView({
         isTarget: task.id === target.id,
         onTargetRoute: targetRouteIds.has(task.id),
         onFavoriteRoute: !targetRouteIds.has(task.id) && favoriteRouteIds.has(task.id),
+        downstreamCount,
       };
       if (list) list.push(entry);
       else buckets.set(depth, [entry]);
@@ -661,56 +688,6 @@ export function TaskRoadmapView({
     targetRouteIds,
     favoriteRouteIds,
   ]);
-
-  // Compute SVG connector geometry between prerequisite and dependent nodes.
-  // Connectors are drawn inside the zoomed content container using unzoomed
-  // offset coordinates; CSS zoom scales them together with the nodes.
-  useEffect(() => {
-    const content = contentRef.current;
-    if (!content) return;
-
-    const compute = () => {
-      const positions = new Map<string, { x: number; y: number }>();
-      for (const node of content.querySelectorAll<HTMLElement>('[data-roadmap-task]')) {
-        const taskId = node.dataset.roadmapTask;
-        if (!taskId) continue;
-        positions.set(taskId, {
-          x: node.offsetLeft + node.offsetWidth / 2,
-          y: node.offsetTop + node.offsetHeight / 2,
-        });
-      }
-
-      const next: Connection[] = [];
-      for (const [taskId, to] of positions) {
-        const task = graph.byId.get(taskId);
-        if (!task) continue;
-        for (const req of task.requirements) {
-          const from = positions.get(req.taskId);
-          if (!from) continue;
-          let kind: Connection['kind'] = 'normal';
-          const onTargetRoute = targetRouteIds.has(req.taskId) && targetRouteIds.has(taskId);
-          const onFavoriteRoute =
-            !onTargetRoute && favoriteRouteIds.has(req.taskId) && favoriteRouteIds.has(taskId);
-          if (onTargetRoute) kind = 'target';
-          else if (onFavoriteRoute) kind = 'favorite';
-          next.push({ fromId: req.taskId, toId: taskId, from, to, kind });
-        }
-      }
-      setConnections(next);
-    };
-
-    const frame = requestAnimationFrame(compute);
-    const resizeObserver = new ResizeObserver(() => requestAnimationFrame(compute));
-    resizeObserver.observe(content);
-    for (const stage of content.querySelectorAll<HTMLElement>('[data-roadmap-stage]')) {
-      resizeObserver.observe(stage);
-    }
-
-    return () => {
-      cancelAnimationFrame(frame);
-      resizeObserver.disconnect();
-    };
-  }, [graph, stages, scale, collapsedGroups, targetRouteIds, favoriteRouteIds]);
 
   const overall = useMemo(() => {
     let completed = 0;
@@ -836,16 +813,9 @@ export function TaskRoadmapView({
   // only starts after a small threshold so ordinary node clicks still fire.
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== 'mouse' || event.button !== 0) return;
-    if ((event.target as HTMLElement).closest('input, textarea, select, option')) return;
+    if ((event.target as HTMLElement).closest('input, textarea, select, option, button')) return;
     const viewport = viewportRef.current;
     if (!viewport) return;
-
-    if (event.target === viewport) {
-      const rect = viewport.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-      if (x > viewport.clientWidth || y > viewport.clientHeight) return;
-    }
 
     dragRef.current = {
       pointerId: event.pointerId,
@@ -945,11 +915,9 @@ export function TaskRoadmapView({
       <header className="border-b border-line px-3 py-2.5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest2 text-muted">
+            <div className="flex items-center gap-2 font-mono text-[10px] tracking-widest text-muted">
               <Route className="h-3.5 w-3.5 text-amber" />
               {text(lang, 'シーケンスロードマップ', 'SEQUENCE ROADMAP')}
-              <span className="text-muted/40">/</span>
-              <span className="text-muted/60">{text(lang, '全タスク', 'ALL TASKS')}</span>
             </div>
             <h2 className="mt-1 font-display text-lg font-semibold tracking-wide sm:text-xl">
               {text(lang, '依存段階マップ', 'DEPENDENCY STAGE MAP')}
@@ -991,7 +959,7 @@ export function TaskRoadmapView({
           </span>
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9px] uppercase tracking-wider text-muted/65">
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9px] tracking-wide text-muted/65">
           <span className="inline-flex items-center gap-1">
             <span className="h-2 w-2 bg-ok" /> {text(lang, '完了', 'COMPLETED')}
           </span>
@@ -1006,13 +974,6 @@ export function TaskRoadmapView({
           </span>
           <span className="inline-flex items-center gap-1">
             <Flag className="h-2.5 w-2.5 text-amber" /> {text(lang, '選択中', 'FOCUS')}
-          </span>
-          <span className="inline-flex items-center gap-1 text-muted/45">
-            <GitBranch className="h-2.5 w-2.5" /> {text(lang, '前提数', 'PREREQS')}
-            <span className="text-muted/25">/</span>
-            <Unlock className="h-2.5 w-2.5" /> {text(lang, '解放数', 'UNLOCKS')}
-            <span className="text-muted/25">/</span>
-            <Package className="h-2.5 w-2.5" /> {text(lang, '要求品', 'ITEMS')}
           </span>
         </div>
       </header>
@@ -1154,7 +1115,7 @@ export function TaskRoadmapView({
       {(queryActive || filterActive) && (
         <div
           className={classNames(
-            'flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-1.5 font-mono text-[9px] uppercase tracking-wider',
+            'flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-1.5 font-mono text-[9px] tracking-wide',
             totalMatches === 0 ? 'bg-amber/5 text-amber-soft' : 'bg-base/30 text-muted/60',
           )}
         >
@@ -1192,33 +1153,11 @@ export function TaskRoadmapView({
             )}
           </div>
         ) : (
-          <div ref={contentRef} className="relative inline-flex items-stretch gap-4 p-3" style={{ zoom: scale }}>
-            <svg
-              className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-              aria-hidden="true"
-            >
-              {connections.map((connection) => {
-                const { from, to, kind } = connection;
-                const midX = (from.x + to.x) / 2;
-                const d = `M ${from.x} ${from.y} C ${midX} ${from.y}, ${midX} ${to.y}, ${to.x} ${to.y}`;
-                const stroke =
-                  kind === 'target'
-                    ? 'rgb(var(--tw-amber) / 0.75)'
-                    : kind === 'favorite'
-                      ? 'rgb(var(--tw-amber) / 0.45)'
-                      : 'rgb(var(--tw-muted) / 0.25)';
-                const width = kind === 'target' ? 2.5 : kind === 'favorite' ? 2 : 1;
-                return (
-                  <path
-                    key={`${connection.fromId}-${connection.toId}`}
-                    d={d}
-                    fill="none"
-                    stroke={stroke}
-                    strokeWidth={width}
-                  />
-                );
-              })}
-            </svg>
+          <div
+            ref={contentRef}
+            className="relative inline-flex items-stretch gap-3 p-3"
+            style={{ zoom: scale }}
+          >
             {stages.map((stage, index) => (
               <RoadmapStageColumn
                 key={stage.depth}
@@ -1253,7 +1192,7 @@ export function TaskRoadmapView({
               <span className="truncate text-sm font-medium text-ink">{target.name}</span>
               <span
                 className={classNames(
-                  'shrink-0 border px-1 py-px font-mono text-[8px] uppercase tracking-wider',
+                  'shrink-0 border px-1 py-px font-mono text-[8px] tracking-wide',
                   targetMeta.badge,
                 )}
               >
@@ -1261,7 +1200,7 @@ export function TaskRoadmapView({
               </span>
               {targetFavorite && <Star className="h-3 w-3 shrink-0 fill-amber text-amber" />}
             </div>
-            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[9px] uppercase tracking-wider text-muted/65">
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[9px] tracking-wide text-muted/65">
               <span className="inline-flex items-center gap-1">
                 <UserRound className="h-2.5 w-2.5" />
                 {target.trader?.name ?? '—'}
@@ -1282,7 +1221,7 @@ export function TaskRoadmapView({
                 {text(lang, `解放 ${target.unlocks.length}`, `${target.unlocks.length} UNLOCK`)}
               </span>
               <span className="inline-flex items-center gap-1">
-                <Package className="h-2.5 w-2.5" />
+                <Coins className="h-2.5 w-2.5" />
                 {text(lang, `要求品 ${targetItemCount}`, `${targetItemCount} ITEMS`)}
               </span>
             </div>
@@ -1315,7 +1254,7 @@ export function TaskRoadmapView({
             >
               {targetStatus === 'completed' ? (
                 <>
-                  <RotateCcw className="h-3 w-3" />
+                  <CheckCircle2 className="h-3 w-3" />
                   {text(lang, '未完了に戻す', 'MARK INCOMPLETE')}
                 </>
               ) : (
@@ -1336,7 +1275,7 @@ export function TaskRoadmapView({
           </div>
         </div>
 
-        <div className="border-t border-line/60 px-3 py-1 font-mono text-[9px] uppercase tracking-wider text-muted/45">
+        <div className="border-t border-line/60 px-3 py-1 font-mono text-[9px] tracking-wide text-muted/45">
           {text(
             lang,
             '背景をドラッグ / スワイプで移動 · ノードを選択で中央フォーカス · トレーダー行をクリックで折りたたみ',
