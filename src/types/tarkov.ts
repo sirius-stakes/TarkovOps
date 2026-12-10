@@ -15,6 +15,9 @@ export interface RawItemRef {
   id: string;
   name: string;
   shortName?: string | null;
+  /** Localized alias kept for search; the displayed name stays the source name. */
+  localizedName?: string | null;
+  localizedShortName?: string | null;
   iconLink?: string | null;
   gridImageLink?: string | null;
   categories?: RawItemCategory[] | string[] | null;
@@ -42,17 +45,42 @@ export interface RawItemCategory {
   name: string;
 }
 
+export interface RawObjectiveZone {
+  id?: string | null;
+  map?: RawMap | string | null;
+}
+
+export interface RawPossibleLocation {
+  map?: RawMap | string | null;
+  positions?: unknown[] | null;
+}
+
 export interface RawTaskObjective {
   id: string;
   type: string;
   description?: string | null;
   optional?: boolean | null;
   /** Deprecated embedded-object field kept for fallback compatibility. */
-  item?: RawItemRef | null;
+  item?: RawItemRef | string | null;
   /** Alternative embedded items (legacy shape). */
   items?: RawItemRef[] | string[] | null;
   /** Slim static shape: item IDs resolved against the dataset item index. */
   itemIds?: string[] | null;
+  /** Keys required to reach the objective item (static shape). */
+  requiredKeyIds?: string[] | null;
+  /** Raw key lists from json.tarkov.dev (`requiredKeys` can be nested). */
+  requiredKeys?: unknown[] | null;
+  questItem?: RawItemRef | string | null;
+  markerItem?: RawItemRef | string | null;
+  containsAll?: RawItemRef[] | string[] | null;
+  usingWeapon?: unknown[] | null;
+  usingWeaponMods?: unknown[] | null;
+  wearing?: unknown[] | null;
+  notWearing?: unknown[] | null;
+  /** Maps where this objective takes place (raw ids or resolved refs). */
+  maps?: Array<RawMap | string> | null;
+  zones?: RawObjectiveZone[] | null;
+  possibleLocations?: RawPossibleLocation[] | null;
   count?: number | null;
   foundInRaid?: boolean | null;
 }
@@ -101,6 +129,8 @@ export interface RawItem {
   id: string;
   name: string;
   shortName?: string | null;
+  localizedName?: string | null;
+  localizedShortName?: string | null;
   iconLink?: string | null;
   gridImageLink?: string | null;
   types?: string[] | null;
@@ -136,8 +166,12 @@ export interface RawBarter {
 
 export interface ItemRef {
   id: string;
+  /** Source name shown in the UI (English / upstream original). */
   name: string;
   shortName: string;
+  /** Localized alias used only for search. */
+  localizedName: string;
+  localizedShortName: string;
   iconLink: string | null;
   gridImageLink: string | null;
   categories: string[];
@@ -179,6 +213,22 @@ export interface TraderRef {
   normalizedName: string;
 }
 
+export interface MapRef {
+  id: string;
+  name: string;
+  normalizedName: string;
+}
+
+export interface ObjectiveZoneModel {
+  id: string;
+  map: MapRef | null;
+}
+
+export interface ObjectiveVisitPoint {
+  map: MapRef | null;
+  positionCount: number;
+}
+
 export interface ObjectiveModel {
   id: string;
   type: string;
@@ -188,6 +238,14 @@ export interface ObjectiveModel {
   item: ItemRef | null;
   /** Every alternative accepted by the objective, when known. */
   items: ItemRef[];
+  /** Keys needed to open or reach the objective item. */
+  requiredKeys: ItemRef[];
+  /** Maps referenced by the objective (zones / possible locations). */
+  maps: MapRef[];
+  /** Named mission zones, e.g. dorms second floor. */
+  zones: ObjectiveZoneModel[];
+  /** Loose item spawn points (coordinates stay out of the UI for now). */
+  possibleLocations: ObjectiveVisitPoint[];
   count: number | null;
   foundInRaid: boolean;
 }
@@ -196,6 +254,8 @@ export interface UnlockModel {
   itemId: string;
   itemName: string;
   shortName: string;
+  localizedName: string;
+  localizedShortName: string;
   iconLink: string | null;
   gridImageLink: string | null;
   categories: string[];
@@ -217,7 +277,7 @@ export interface TaskNode {
   kappaRequired: boolean;
   lightkeeperRequired: boolean;
   trader: TraderRef | null;
-  map: { id: string; name: string; normalizedName: string } | null;
+  map: MapRef | null;
   requirements: TaskRequirementLink[];
   objectives: ObjectiveModel[];
   unlocks: UnlockModel[];
@@ -254,7 +314,7 @@ export interface TaskDataset {
 
 /** Cache record persisted for 24h per language. */
 export interface CachedDataset {
-  version: 3;
+  version: 4;
   lang: Lang;
   fetchedAt: number;
   tasks: TaskNode[];

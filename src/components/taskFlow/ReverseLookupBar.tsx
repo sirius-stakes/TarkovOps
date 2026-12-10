@@ -276,7 +276,11 @@ export function ReverseLookupBar({
                       <span className="mt-0.5 block truncate font-mono text-[9px] uppercase tracking-wide text-muted/70">
                         {firstSource
                           ? `${firstSource.taskName} · ${firstSource.traderName} LL${firstSource.level}`
-                          : text(lang, 'タスクデータなし', 'NO TASK DATA')}
+                          : text(
+                              lang,
+                              '対象タスクなし（直接購入・物々交換・別入手経路）',
+                              'No task source (purchase, barter, or other route)',
+                            )}
                         {entry.sources.length > 1 && ` +${entry.sources.length - 1}`}
                       </span>
                     </span>
@@ -348,7 +352,11 @@ export function ReverseLookupBar({
                       <span className="mt-0.5 block truncate font-mono text-[9px] uppercase tracking-wide text-muted/70">
                         {firstSource
                           ? `${firstSource.taskName}${firstSource.count ? ` ×${firstSource.count}` : ''}`
-                          : text(lang, 'タスクデータなし', 'NO TASK DATA')}
+                          : text(
+                              lang,
+                              '対象タスクなし（直接購入・物々交換・別入手経路）',
+                              'No task source (purchase, barter, or other route)',
+                            )}
                         {entry.sources.length > 1 && ` +${entry.sources.length - 1}`}
                       </span>
                     </span>
@@ -456,7 +464,7 @@ export function ReverseLookupBar({
                 <span>
                   {route
                     ? text(lang, `残り ${route.incompleteCount} タスク`, `${route.incompleteCount} TASKS LEFT`)
-                    : text(lang, 'データなし', 'NO DATA')}
+                    : text(lang, 'ルートなし', 'NO ROUTE')}
                 </span>
                 <button
                   type="button"

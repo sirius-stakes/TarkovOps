@@ -7,7 +7,10 @@ import type {
   ItemModel,
   ItemRef,
   Lang,
+  MapRef,
   ObjectiveModel,
+  ObjectiveVisitPoint,
+  ObjectiveZoneModel,
   TaskDataset,
   TaskNode,
   TaskRequirementLink,
@@ -20,8 +23,8 @@ import { fetchLiveJsonDataset } from './liveJsonSource';
 /** json.tarkov.dev is the primary upstream. GraphQL is no longer used. */
 export const API_ENDPOINT = 'https://json.tarkov.dev';
 export const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-const CACHE_KEY_PREFIX = 'tarkov_ops_dataset_v3';
-const CACHE_VERSION = 3;
+const CACHE_KEY_PREFIX = 'tarkov_ops_dataset_v4';
+const CACHE_VERSION = 4;
 const STATIC_DATA_BASE = `${import.meta.env?.BASE_URL ?? '/'}data`;
 const REQUEST_TIMEOUT_MS = 20_000;
 const ICON_BASE = 'https://assets.tarkov.dev';
@@ -64,11 +67,21 @@ function fallbackIcon(itemId: string): string {
   return `${ICON_BASE}/${itemId}-icon.webp`;
 }
 
+function buildIconLinks(id: string, iconLink: string | null, gridImageLink: string | null) {
+  return {
+    iconLink: iconLink ?? fallbackIcon(id),
+    gridImageLink: gridImageLink ?? `${ICON_BASE}/${id}-grid-image.webp`,
+  };
+}
+
 function normalizeItemModel(value: unknown): ItemModel | null {
   if (!isRecord(value)) return null;
   const id = asString(value.id);
   if (!id) return null;
   const name = asString(value.name) ?? id;
+  const shortName = asString(value.shortName) ?? name;
+  const localizedName = asString(value.localizedName) ?? name;
+  const localizedShortName = asString(value.localizedShortName) ?? shortName;
   const types = asArray(value.types)
     .map((entry) => (typeof entry === 'string' ? entry : null))
     .filter((entry): entry is string => entry !== null);
@@ -87,12 +100,14 @@ function normalizeItemModel(value: unknown): ItemModel | null {
       minTraderLevel: asNumber(entry.minTraderLevel) ?? 1,
     });
   }
+  const icons = buildIconLinks(id, asString(value.iconLink), asString(value.gridImageLink));
   return {
     id,
     name,
-    shortName: asString(value.shortName) ?? name,
-    iconLink: asString(value.iconLink) ?? fallbackIcon(id),
-    gridImageLink: asString(value.gridImageLink) ?? `${ICON_BASE}/${id}-grid-image.webp`,
+    shortName,
+    localizedName,
+    localizedShortName,
+    ...icons,
     categories: types.length > 0 ? types : normalizeCategories(value.categories),
     types,
     cashOffers,
@@ -104,13 +119,16 @@ function normalizeItemRef(value: unknown): ItemRef | null {
   const id = asString(value.id);
   if (!id) return null;
   const name = asString(value.name) ?? id;
+  const shortName = asString(value.shortName) ?? name;
   const categories = normalizeCategories(value.categories);
+  const icons = buildIconLinks(id, asString(value.iconLink), asString(value.gridImageLink));
   return {
     id,
     name,
-    shortName: asString(value.shortName) ?? name,
-    iconLink: asString(value.iconLink) ?? fallbackIcon(id),
-    gridImageLink: asString(value.gridImageLink) ?? `${ICON_BASE}/${id}-grid-image.webp`,
+    shortName,
+    localizedName: asString(value.localizedName) ?? name,
+    localizedShortName: asString(value.localizedShortName) ?? shortName,
+    ...icons,
     categories,
   };
 }
@@ -120,6 +138,8 @@ function itemRefFromModel(item: ItemModel): ItemRef {
     id: item.id,
     name: item.name,
     shortName: item.shortName,
+    localizedName: item.localizedName,
+    localizedShortName: item.localizedShortName,
     iconLink: item.iconLink,
     gridImageLink: item.gridImageLink,
     categories: item.categories,
@@ -131,6 +151,8 @@ function placeholderItemRef(id: string): ItemRef {
     id,
     name: id,
     shortName: id,
+    localizedName: id,
+    localizedShortName: id,
     iconLink: fallbackIcon(id),
     gridImageLink: `${ICON_BASE}/${id}-grid-image.webp`,
     categories: [],
@@ -222,6 +244,23 @@ function resolveObjectiveItems(
   return resolved;
 }
 
+function normalizeMap(value: unknown): MapRef | null {
+  if (!isRecord(value)) return null;
+  const id = asString(value.id);
+  const name = asString(value.name);
+  if (!id || !name) return null;
+  return {
+    id,
+    name,
+    normalizedName: asString(value.normalizedName) ?? name,
+  };
+}
+
+function resolveMap(value: unknown): MapRef | null {
+  if (typeof value === 'string') return null;
+  return normalizeMap(value);
+}
+
 function normalizeObjectives(
   value: unknown,
   itemById: Map<string, ItemRef>,
@@ -233,6 +272,55 @@ function normalizeObjectives(
     if (!id) continue;
 
     const items = resolveObjectiveItems(entry, itemById);
+
+    const maps: MapRef[] = [];
+    const seenMapIds = new Set<string>();
+    const pushMap = (map: MapRef | null) => {
+      if (!map || seenMapIds.has(map.id)) return;
+      seenMapIds.add(map.id);
+      maps.push(map);
+    };
+    for (const raw of asArray(entry.maps)) {
+      pushMap(resolveMap(raw));
+    }
+
+    const requiredKeys: ItemRef[] = [];
+    const seenKeyIds = new Set<string>();
+    const pushKey = (key: ItemRef | null) => {
+      if (!key || seenKeyIds.has(key.id)) return;
+      seenKeyIds.add(key.id);
+      requiredKeys.push(key);
+    };
+    for (const raw of asArray(entry.requiredKeyIds)) {
+      if (typeof raw !== 'string') continue;
+      pushKey(itemById.get(raw) ?? placeholderItemRef(raw));
+    }
+    for (const raw of asArray(entry.requiredKeys)) {
+      if (typeof raw === 'string') {
+        pushKey(itemById.get(raw) ?? placeholderItemRef(raw));
+      } else if (isRecord(raw)) {
+        const keyId = asString(raw.id);
+        if (keyId) pushKey(itemById.get(keyId) ?? placeholderItemRef(keyId));
+        else pushKey(normalizeItemRef(raw));
+      }
+    }
+
+    const zones: ObjectiveZoneModel[] = [];
+    for (const raw of asArray(entry.zones)) {
+      if (!isRecord(raw)) continue;
+      const zoneId = asString(raw.id) ?? '';
+      pushMap(resolveMap(raw.map));
+      zones.push({ id: zoneId, map: resolveMap(raw.map) });
+    }
+
+    const possibleLocations: ObjectiveVisitPoint[] = [];
+    for (const raw of asArray(entry.possibleLocations)) {
+      if (!isRecord(raw)) continue;
+      pushMap(resolveMap(raw.map));
+      const positions = Array.isArray(raw.positions) ? raw.positions : [];
+      possibleLocations.push({ map: resolveMap(raw.map), positionCount: positions.length });
+    }
+
     result.push({
       id,
       type: asString(entry.type) ?? 'unknown',
@@ -240,6 +328,10 @@ function normalizeObjectives(
       optional: asBoolean(entry.optional),
       item: items[0] ?? null,
       items,
+      requiredKeys,
+      maps,
+      zones,
+      possibleLocations,
       count: asNumber(entry.count),
       foundInRaid: asBoolean(entry.foundInRaid),
     });
@@ -264,6 +356,8 @@ function normalizeUnlocks(
       itemId: item.id,
       itemName: item.name,
       shortName: item.shortName,
+      localizedName: item.localizedName,
+      localizedShortName: item.localizedShortName,
       iconLink: item.iconLink,
       gridImageLink: item.gridImageLink,
       categories: item.categories,

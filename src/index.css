@@ -39,8 +39,9 @@
     --tw-line: 211 204 189;
     --tw-ink: 30 32 28;
     --tw-muted: 110 107 97;
-    --tw-amber: 212 150 59;
-    --tw-amber-soft: 150 98 20;
+    /* Rust amber for UI accents; darker soft variant for text on warm paper. */
+    --tw-amber: 180 83 9;
+    --tw-amber-soft: 154 52 18;
     --tw-danger: 166 71 47;
     --tw-info: 86 107 80;
     --tw-ok: 93 138 78;

@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { ListFilter, Star } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ListFilter, Search, Star, X } from 'lucide-react';
 import type { Lang, TaskNode } from '../../types/tarkov';
 import { getTaskStatus, type TaskGraph } from '../../services/taskGraphService';
 import { classNames, text } from '../../utils/format';
@@ -14,6 +14,35 @@ const FILTER_LABELS: Record<TaskFilter, { ja: string; en: string }> = {
   completed: { ja: '完了', en: 'COMPLETED' },
   favorites: { ja: 'お気に入り', en: 'FAVORITES' },
 };
+
+function buildTaskSearchHaystack(task: TaskNode): string {
+  const parts: string[] = [
+    task.name,
+    task.trader?.name ?? '',
+    task.map?.name ?? '',
+    task.map?.normalizedName ?? '',
+  ];
+  for (const objective of task.objectives) {
+    parts.push(objective.description);
+    for (const item of objective.items) {
+      parts.push(item.name, item.shortName, item.localizedName, item.localizedShortName);
+    }
+  }
+  for (const unlock of task.unlocks) {
+    parts.push(unlock.itemName, unlock.shortName, unlock.localizedName, unlock.localizedShortName);
+  }
+  return parts.join(' ').toLowerCase();
+}
+
+function matchesTaskQuery(task: TaskNode, query: string): boolean {
+  const tokens = query
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((token) => token.length > 0);
+  if (tokens.length === 0) return true;
+  const haystack = buildTaskSearchHaystack(task);
+  return tokens.every((token) => haystack.includes(token));
+}
 
 interface TaskFilterBarProps {
   tasks: TaskNode[];
@@ -40,6 +69,7 @@ export function TaskFilterBar({
   onFocusTask,
   onToggleFavoriteTask,
 }: TaskFilterBarProps) {
+  const [query, setQuery] = useState('');
   const rows = useMemo(
     () =>
       tasks.map((task) => ({
@@ -50,6 +80,11 @@ export function TaskFilterBar({
     [tasks, graph, completedSet, favoriteTaskSet],
   );
 
+  const visibleRows = useMemo(
+    () => rows.filter(({ task }) => matchesTaskQuery(task, query)),
+    [rows, query],
+  );
+
   return (
     <section className="panel">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
@@ -57,7 +92,7 @@ export function TaskFilterBar({
           <ListFilter className="h-3.5 w-3.5 text-amber" />
           <span className="kicker text-ink/80">{text(lang, 'タスク一覧', 'TASK INDEX')}</span>
           <span className="font-mono text-[10px] text-muted/60">
-            {rows.length} {text(lang, '件', 'TASKS')}
+            {visibleRows.length} / {rows.length} {text(lang, '件', 'TASKS')}
           </span>
         </div>
 
@@ -90,19 +125,49 @@ export function TaskFilterBar({
         </div>
       </div>
 
-      {rows.length === 0 ? (
+      <div className="border-b border-line bg-panel2/30 px-3 py-2">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted/60" />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={text(
+              lang,
+              'タスク名・トレーダー・マップ・アイテム名で検索',
+              'Search task, trader, map or item names',
+            )}
+            aria-label={text(lang, 'タスク検索', 'Task search')}
+            className="input w-full py-1.5 pl-8 pr-8 text-xs"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              aria-label={text(lang, '検索をクリア', 'Clear search')}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted/60 hover:text-ink"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {visibleRows.length === 0 ? (
         <div className="px-3 py-4 text-xs text-muted">
-          {filter === 'favorites'
-            ? text(
-                lang,
-                'お気に入りのタスクはまだありません。タスク詳細の★から追加できます。',
-                'No favorite tasks yet. Add one from the ★ button in the task detail.',
-              )
-            : text(lang, '条件に一致するタスクがありません。', 'No tasks match this filter.')}
+          {query.trim()
+            ? text(lang, '検索に一致するタスクがありません。', 'No tasks match your search.')
+            : filter === 'favorites'
+              ? text(
+                  lang,
+                  'お気に入りのタスクはまだありません。タスク詳細の★から追加できます。',
+                  'No favorite tasks yet. Add one from the ★ button in the task detail.',
+                )
+              : text(lang, '条件に一致するタスクがありません。', 'No tasks match this filter.')}
         </div>
       ) : (
         <div className="grid max-h-44 gap-1 overflow-y-auto p-2 sm:grid-cols-2 xl:grid-cols-3">
-          {rows.map(({ task, status, favorite }) => (
+          {visibleRows.map(({ task, status, favorite }) => (
             <div
               key={task.id}
               className={classNames(

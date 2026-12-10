@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   ArrowLeftRight,
   ArrowUpRight,
@@ -5,6 +6,7 @@ import {
   Circle,
   Coins,
   HelpCircle,
+  Info,
   Lock,
   MapPin,
   RotateCcw,
@@ -12,12 +14,14 @@ import {
   Star,
   Target,
   UserRound,
+  X,
   type LucideIcon,
 } from 'lucide-react';
 import type {
   BarterOfferModel,
   ItemModel,
   Lang,
+  MapRef,
   TaskNode,
   TaskStatus,
 } from '../../types/tarkov';
@@ -124,6 +128,37 @@ function describeAcquisition(
   };
 }
 
+interface VisitLocation {
+  map: MapRef;
+  labels: string[];
+  objectiveCount: number;
+}
+
+function collectVisitLocations(task: TaskNode): VisitLocation[] {
+  const byMapId = new Map<string, VisitLocation>();
+  const add = (map: MapRef | null, label?: string) => {
+    if (!map) return;
+    let entry = byMapId.get(map.id);
+    if (!entry) {
+      entry = { map, labels: [], objectiveCount: 0 };
+      byMapId.set(map.id, entry);
+    }
+    entry.objectiveCount += 1;
+    if (label && !entry.labels.includes(label)) entry.labels.push(label);
+  };
+
+  if (task.map) add(task.map);
+  for (const objective of task.objectives) {
+    for (const map of objective.maps) add(map);
+    for (const zone of objective.zones) add(zone.map, zone.id);
+    for (const location of objective.possibleLocations) {
+      add(location.map);
+    }
+  }
+
+  return Array.from(byMapId.values()).sort((a, b) => a.map.name.localeCompare(b.map.name));
+}
+
 function FavoriteItemButton({
   active,
   lang,
@@ -174,6 +209,8 @@ export function TaskCard({
   const meta = STATUS_META[status];
   const StatusIcon = meta.icon;
   const completed = status === 'completed';
+  const [previewMapId, setPreviewMapId] = useState<string | null>(null);
+  const visitLocations = collectVisitLocations(task);
 
   return (
     <article
@@ -320,6 +357,70 @@ export function TaskCard({
             </ul>
           )}
         </div>
+
+        {visitLocations.length > 0 && (
+          <div className="mt-4">
+            <div className="divider-label mb-2">
+              {text(lang, '対象マップ・訪問場所', 'TARGET MAPS & VISIT POINTS')}{' '}
+              <span className="text-muted/50">{visitLocations.length}</span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {visitLocations.map((location) => {
+                const isSelected = previewMapId === location.map.id;
+                return (
+                  <button
+                    key={location.map.id}
+                    type="button"
+                    onClick={() => setPreviewMapId(location.map.id)}
+                    className={classNames(
+                      'chip inline-flex items-center gap-1.5 transition-colors',
+                      isSelected
+                        ? 'border-amber/60 bg-amber/10 text-amber-soft'
+                        : 'border-info/35 text-ink/80 hover:border-amber/50 hover:text-amber-soft',
+                    )}
+                    title={text(
+                      lang,
+                      `${location.map.name}：スポーン情報連携は未実装`,
+                      `${location.map.name}: spawn intel integration not deployed`,
+                    )}
+                  >
+                    <MapPin className="h-2.5 w-2.5" />
+                    <span>{location.map.name}</span>
+                    {location.labels.length > 0 && (
+                      <span className="text-muted/60">
+                        ({location.labels.slice(0, 2).join(', ')})
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            {previewMapId && (
+              <div className="mt-2 flex items-start gap-2 border border-line bg-panel2/40 px-2.5 py-2">
+                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-info" />
+                <div className="min-w-0 flex-1 text-xs leading-relaxed text-muted">
+                  <span className="text-ink/80">
+                    {visitLocations.find((loc) => loc.map.id === previewMapId)?.map.name ??
+                      previewMapId}
+                  </span>
+                  {text(
+                    lang,
+                    ' のスポーン・敵動線・警戒エリア表示はフェーズ [03] で実装予定です。マップIDを保持した選択導線として用意されています。',
+                    ' spawn points, threat lanes and alert zones are planned for phase [03]. This button keeps the map ID for future integration.',
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPreviewMapId(null)}
+                  aria-label={text(lang, '閉じる', 'Close')}
+                  className="shrink-0 text-muted hover:text-ink"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         <div className="mt-4">
           <div className="divider-label mb-2">
