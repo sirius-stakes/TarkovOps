@@ -203,6 +203,26 @@
   .status-locked {
     @apply border-locked/55 bg-locked/10 text-muted;
   }
+
+  /* Tactical map canvas for the full-task sequence roadmap. */
+  .roadmap-canvas {
+    background-image:
+      linear-gradient(rgb(var(--tw-grid) / 0.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--tw-grid) / 0.14) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-attachment: local;
+  }
+
+  .roadmap-pan {
+    cursor: grab;
+    overscroll-behavior: contain;
+  }
+
+  .roadmap-pan.is-panning,
+  .roadmap-pan.is-panning * {
+    cursor: grabbing !important;
+    user-select: none;
+  }
 }
 
 @layer utilities {

@@ -35,6 +35,38 @@ export function buildTaskGraph(tasks: TaskNode[]): TaskGraph {
   return { tasks, byId, prerequisites, unlocks };
 }
 
+/**
+ * Longest prerequisite chain reaching each task: 0 for entry tasks, 1 for a
+ * task whose deepest prerequisite is an entry task, and so on. Used by the
+ * sequence roadmap to place tasks in left-to-right dependency stages.
+ *
+ * Cycles in upstream data are tolerated: a back-edge contributes 0 so the
+ * traversal always terminates.
+ */
+export function computeDependencyDepths(graph: TaskGraph): Map<string, number> {
+  const depths = new Map<string, number>();
+  const visiting = new Set<string>();
+
+  const visit = (taskId: string): number => {
+    const cached = depths.get(taskId);
+    if (cached !== undefined) return cached;
+    if (visiting.has(taskId)) return 0;
+
+    visiting.add(taskId);
+    let deepest = 0;
+    for (const prerequisiteId of graph.prerequisites.get(taskId) ?? []) {
+      if (!graph.byId.has(prerequisiteId)) continue;
+      deepest = Math.max(deepest, visit(prerequisiteId) + 1);
+    }
+    visiting.delete(taskId);
+    depths.set(taskId, deepest);
+    return deepest;
+  };
+
+  for (const task of graph.tasks) visit(task.id);
+  return depths;
+}
+
 export interface RouteStep {
   taskId: string;
   name: string;

@@ -387,8 +387,15 @@ export function TaskFlowView({
           target={focusTask}
           lang={lang}
           completedSet={completedSet}
+          favoriteTaskSet={favoriteTaskSet}
+          activeFilter={filter}
           onFocusTask={setFocusId}
           onToggleTask={onToggleTask}
+          onToggleFavoriteTask={onToggleFavoriteTask}
+          onOpenDetails={(taskId) => {
+            setFocusId(taskId);
+            setFlowView('columns');
+          }}
         />
       ) : (
         <div className="panel flex min-h-[280px] flex-col items-center justify-center gap-2 p-6 text-center">
