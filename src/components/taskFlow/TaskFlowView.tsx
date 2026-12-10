@@ -388,6 +388,8 @@ export function TaskFlowView({
           lang={lang}
           completedSet={completedSet}
           favoriteTaskSet={favoriteTaskSet}
+          itemsById={itemsById}
+          bartersByOfferedId={bartersByOfferedId}
           activeFilter={filter}
           onFocusTask={setFocusId}
           onToggleTask={onToggleTask}

@@ -10,12 +10,14 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import {
+  ArrowLeftRight,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
   ChevronDown,
   Circle,
+  Coins,
   Crosshair,
   Flag,
   GitBranch,
@@ -34,7 +36,13 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
-import type { Lang, TaskNode, TaskStatus } from '../../types/tarkov';
+import type {
+  BarterOfferModel,
+  ItemModel,
+  Lang,
+  TaskNode,
+  TaskStatus,
+} from '../../types/tarkov';
 import {
   computeDependencyDepths,
   getTaskStatus,
@@ -50,6 +58,8 @@ interface TaskRoadmapViewProps {
   lang: Lang;
   completedSet: ReadonlySet<string>;
   favoriteTaskSet: ReadonlySet<string>;
+  itemsById: ReadonlyMap<string, ItemModel>;
+  bartersByOfferedId: ReadonlyMap<string, BarterOfferModel[]>;
   activeFilter: TaskFilter;
   onFocusTask: (taskId: string) => void;
   onToggleTask: (taskId: string) => void;
@@ -110,6 +120,8 @@ interface RoadmapTaskEntry {
   itemObjectiveCount: number;
   dimmed: boolean;
   isTarget: boolean;
+  onTargetRoute: boolean;
+  onFavoriteRoute: boolean;
 }
 
 interface RoadmapTraderGroup {
@@ -127,6 +139,66 @@ interface RoadmapStage {
   hasTarget: boolean;
 }
 
+interface Connection {
+  fromId: string;
+  toId: string;
+  from: { x: number; y: number };
+  to: { x: number; y: number };
+  kind: 'normal' | 'target' | 'favorite';
+}
+
+function collectRouteIds(graph: TaskGraph, startIds: Iterable<string>): Set<string> {
+  const ids = new Set<string>();
+  const visitUp = (taskId: string) => {
+    if (ids.has(taskId)) return;
+    ids.add(taskId);
+    const task = graph.byId.get(taskId);
+    if (!task) return;
+    for (const req of task.requirements) visitUp(req.taskId);
+  };
+  const visitDown = (taskId: string) => {
+    if (ids.has(taskId)) return;
+    ids.add(taskId);
+    for (const childId of graph.unlocks.get(taskId) ?? []) visitDown(childId);
+  };
+  for (const id of startIds) {
+    visitUp(id);
+    visitDown(id);
+  }
+  return ids;
+}
+
+function collectTargetPrerequisiteIds(graph: TaskGraph, targetId: string): Set<string> {
+  const ids = new Set<string>();
+  const visit = (taskId: string) => {
+    if (ids.has(taskId)) return;
+    ids.add(taskId);
+    const task = graph.byId.get(taskId);
+    if (!task) return;
+    for (const req of task.requirements) visit(req.taskId);
+  };
+  visit(targetId);
+  return ids;
+}
+
+function unlockAcquisitionBadges(
+  task: TaskNode,
+  itemsById: ReadonlyMap<string, ItemModel>,
+  bartersByOfferedId: ReadonlyMap<string, BarterOfferModel[]>,
+): { hasCash: boolean; hasBarter: boolean } {
+  let hasCash = false;
+  let hasBarter = false;
+  for (const unlock of task.unlocks) {
+    if (!hasCash) {
+      const item = itemsById.get(unlock.itemId);
+      if (item && item.cashOffers.length > 0) hasCash = true;
+    }
+    if (!hasBarter && (bartersByOfferedId.get(unlock.itemId) ?? []).length > 0) hasBarter = true;
+    if (hasCash && hasBarter) break;
+  }
+  return { hasCash, hasBarter };
+}
+
 function preferredScrollBehavior(): ScrollBehavior {
   if (typeof window === 'undefined') return 'auto';
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
@@ -135,11 +207,15 @@ function preferredScrollBehavior(): ScrollBehavior {
 function RoadmapTaskNode({
   entry,
   lang,
+  itemsById,
+  bartersByOfferedId,
   onFocusTask,
   onToggleFavoriteTask,
 }: {
   entry: RoadmapTaskEntry;
   lang: Lang;
+  itemsById: ReadonlyMap<string, ItemModel>;
+  bartersByOfferedId: ReadonlyMap<string, BarterOfferModel[]>;
   onFocusTask: (taskId: string) => void;
   onToggleFavoriteTask: (taskId: string) => void;
 }) {
@@ -147,6 +223,7 @@ function RoadmapTaskNode({
   const meta = STATUS_META[status];
   const StatusIcon = meta.icon;
   const statusLabel = text(lang, meta.ja, meta.en);
+  const { hasCash, hasBarter } = unlockAcquisitionBadges(task, itemsById, bartersByOfferedId);
 
   return (
     <div
@@ -155,6 +232,8 @@ function RoadmapTaskNode({
         'relative flex border transition-colors',
         meta.shell,
         entry.isTarget && 'outline outline-1 outline-offset-1 outline-amber/60',
+        !entry.isTarget && entry.onTargetRoute && 'ring-1 ring-amber/40',
+        !entry.isTarget && !entry.onTargetRoute && entry.onFavoriteRoute && 'ring-1 ring-amber/25',
         entry.dimmed && 'opacity-30',
       )}
     >
@@ -184,42 +263,35 @@ function RoadmapTaskNode({
           )}
         </span>
 
-        <span className="flex items-center gap-1 font-mono text-[9px] uppercase tracking-wide text-muted/65">
-          <UserRound className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-          <span className="min-w-0 flex-1 truncate">{task.trader?.name ?? '—'}</span>
-          <span className="shrink-0 text-muted/45">L{task.minPlayerLevel}</span>
-        </span>
-
-        <span className="flex items-center justify-between gap-1 font-mono text-[8px] tracking-wide">
-          <span className="flex items-center gap-1.5 text-muted/55">
-            <span
-              className="inline-flex items-center gap-0.5"
-              title={text(lang, `前提 ${task.requirements.length} 件`, `${task.requirements.length} prerequisites`)}
-            >
-              <GitBranch className="h-2.5 w-2.5" aria-hidden="true" />
-              {task.requirements.length}
-            </span>
-            <span
-              className="inline-flex items-center gap-0.5"
-              title={text(lang, `解放報酬 ${task.unlocks.length} 件`, `${task.unlocks.length} unlocks`)}
-            >
-              <Unlock className="h-2.5 w-2.5" aria-hidden="true" />
-              {task.unlocks.length}
-            </span>
-            <span
-              className="inline-flex items-center gap-0.5"
-              title={text(
-                lang,
-                `要求アイテム ${entry.itemObjectiveCount} 種`,
-                `${entry.itemObjectiveCount} item requirements`,
-              )}
-            >
-              <Package className="h-2.5 w-2.5" aria-hidden="true" />
-              {entry.itemObjectiveCount}
-            </span>
+        <span className="flex items-center justify-between gap-1 font-mono text-[9px] uppercase tracking-wide text-muted/65">
+          <span className="flex min-w-0 items-center gap-1">
+            {task.map ? (
+              <>
+                <MapPin className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{task.map.name}</span>
+              </>
+            ) : (
+              <UserRound className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+            )}
+            <span className="shrink-0 text-muted/45">L{task.minPlayerLevel}</span>
           </span>
-          <span className={classNames('shrink-0 border px-1 py-px uppercase', meta.badge)}>
-            {statusLabel}
+          <span className="flex shrink-0 items-center gap-1">
+            {hasCash && (
+              <span
+                title={text(lang, '現金購入あり', 'Cash purchase available')}
+                aria-label={text(lang, '現金購入あり', 'Cash purchase available')}
+              >
+                <Coins className="h-2.5 w-2.5 text-ok" aria-hidden="true" />
+              </span>
+            )}
+            {hasBarter && (
+              <span
+                title={text(lang, '物々交換あり', 'Barter available')}
+                aria-label={text(lang, '物々交換あり', 'Barter available')}
+              >
+                <ArrowLeftRight className="h-2.5 w-2.5 text-amber" aria-hidden="true" />
+              </span>
+            )}
           </span>
         </span>
       </button>
@@ -249,6 +321,8 @@ function RoadmapTraderGroup({
   groupKey,
   collapsed,
   lang,
+  itemsById,
+  bartersByOfferedId,
   onToggleGroup,
   onFocusTask,
   onToggleFavoriteTask,
@@ -257,6 +331,8 @@ function RoadmapTraderGroup({
   groupKey: string;
   collapsed: boolean;
   lang: Lang;
+  itemsById: ReadonlyMap<string, ItemModel>;
+  bartersByOfferedId: ReadonlyMap<string, BarterOfferModel[]>;
   onToggleGroup: (key: string) => void;
   onFocusTask: (taskId: string) => void;
   onToggleFavoriteTask: (taskId: string) => void;
@@ -309,6 +385,8 @@ function RoadmapTraderGroup({
               key={entry.task.id}
               entry={entry}
               lang={lang}
+              itemsById={itemsById}
+              bartersByOfferedId={bartersByOfferedId}
               onFocusTask={onFocusTask}
               onToggleFavoriteTask={onToggleFavoriteTask}
             />
@@ -323,6 +401,8 @@ function RoadmapStageColumn({
   stage,
   isLast,
   lang,
+  itemsById,
+  bartersByOfferedId,
   collapsedGroups,
   onToggleGroup,
   onFocusTask,
@@ -331,6 +411,8 @@ function RoadmapStageColumn({
   stage: RoadmapStage;
   isLast: boolean;
   lang: Lang;
+  itemsById: ReadonlyMap<string, ItemModel>;
+  bartersByOfferedId: ReadonlyMap<string, BarterOfferModel[]>;
   collapsedGroups: ReadonlySet<string>;
   onToggleGroup: (key: string) => void;
   onFocusTask: (taskId: string) => void;
@@ -391,6 +473,8 @@ function RoadmapStageColumn({
               groupKey={groupKey}
               collapsed={collapsedGroups.has(groupKey)}
               lang={lang}
+              itemsById={itemsById}
+              bartersByOfferedId={bartersByOfferedId}
               onToggleGroup={onToggleGroup}
               onFocusTask={onFocusTask}
               onToggleFavoriteTask={onToggleFavoriteTask}
@@ -408,6 +492,8 @@ export function TaskRoadmapView({
   lang,
   completedSet,
   favoriteTaskSet,
+  itemsById,
+  bartersByOfferedId,
   activeFilter,
   onFocusTask,
   onToggleTask,
@@ -417,9 +503,11 @@ export function TaskRoadmapView({
   const [query, setQuery] = useState('');
   const [zoomIndex, setZoomIndex] = useState(DEFAULT_ZOOM_INDEX);
   const [collapsedGroups, setCollapsedGroups] = useState<ReadonlySet<string>>(() => new Set());
+  const [connections, setConnections] = useState<Connection[]>([]);
   const scale = ZOOM_STEPS[zoomIndex] ?? 1;
 
   const viewportRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const zoomAnchorRef = useRef<{ x: number; y: number } | null>(null);
   const dragRef = useRef<{
     pointerId: number;
@@ -430,6 +518,15 @@ export function TaskRoadmapView({
     active: boolean;
   } | null>(null);
   const suppressClickRef = useRef(false);
+
+  const targetRouteIds = useMemo(
+    () => collectTargetPrerequisiteIds(graph, target.id),
+    [graph, target.id],
+  );
+  const favoriteRouteIds = useMemo(
+    () => collectRouteIds(graph, favoriteTaskSet),
+    [graph, favoriteTaskSet],
+  );
 
   const searchIndex = useMemo(() => {
     const index = new Map<string, string>();
@@ -493,6 +590,8 @@ export function TaskRoadmapView({
         ).length,
         dimmed,
         isTarget: task.id === target.id,
+        onTargetRoute: targetRouteIds.has(task.id),
+        onFavoriteRoute: !targetRouteIds.has(task.id) && favoriteRouteIds.has(task.id),
       };
       if (list) list.push(entry);
       else buckets.set(depth, [entry]);
@@ -550,7 +649,68 @@ export function TaskRoadmapView({
     }
 
     return { stages: nextStages, totalMatches: matched, targetLocation: location };
-  }, [graph, completedSet, favoriteTaskSet, activeFilter, query, target.id, lang, searchIndex]);
+  }, [
+    graph,
+    completedSet,
+    favoriteTaskSet,
+    activeFilter,
+    query,
+    target.id,
+    lang,
+    searchIndex,
+    targetRouteIds,
+    favoriteRouteIds,
+  ]);
+
+  // Compute SVG connector geometry between prerequisite and dependent nodes.
+  // Connectors are drawn inside the zoomed content container using unzoomed
+  // offset coordinates; CSS zoom scales them together with the nodes.
+  useEffect(() => {
+    const content = contentRef.current;
+    if (!content) return;
+
+    const compute = () => {
+      const positions = new Map<string, { x: number; y: number }>();
+      for (const node of content.querySelectorAll<HTMLElement>('[data-roadmap-task]')) {
+        const taskId = node.dataset.roadmapTask;
+        if (!taskId) continue;
+        positions.set(taskId, {
+          x: node.offsetLeft + node.offsetWidth / 2,
+          y: node.offsetTop + node.offsetHeight / 2,
+        });
+      }
+
+      const next: Connection[] = [];
+      for (const [taskId, to] of positions) {
+        const task = graph.byId.get(taskId);
+        if (!task) continue;
+        for (const req of task.requirements) {
+          const from = positions.get(req.taskId);
+          if (!from) continue;
+          let kind: Connection['kind'] = 'normal';
+          const onTargetRoute = targetRouteIds.has(req.taskId) && targetRouteIds.has(taskId);
+          const onFavoriteRoute =
+            !onTargetRoute && favoriteRouteIds.has(req.taskId) && favoriteRouteIds.has(taskId);
+          if (onTargetRoute) kind = 'target';
+          else if (onFavoriteRoute) kind = 'favorite';
+          next.push({ fromId: req.taskId, toId: taskId, from, to, kind });
+        }
+      }
+      setConnections(next);
+    };
+
+    const frame = requestAnimationFrame(compute);
+    const resizeObserver = new ResizeObserver(() => requestAnimationFrame(compute));
+    resizeObserver.observe(content);
+    for (const stage of content.querySelectorAll<HTMLElement>('[data-roadmap-stage]')) {
+      resizeObserver.observe(stage);
+    }
+
+    return () => {
+      cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+    };
+  }, [graph, stages, scale, collapsedGroups, targetRouteIds, favoriteRouteIds]);
 
   const overall = useMemo(() => {
     let completed = 0;
@@ -1032,13 +1192,41 @@ export function TaskRoadmapView({
             )}
           </div>
         ) : (
-          <div className="inline-flex items-stretch gap-4 p-3" style={{ zoom: scale }}>
+          <div ref={contentRef} className="relative inline-flex items-stretch gap-4 p-3" style={{ zoom: scale }}>
+            <svg
+              className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+              aria-hidden="true"
+            >
+              {connections.map((connection) => {
+                const { from, to, kind } = connection;
+                const midX = (from.x + to.x) / 2;
+                const d = `M ${from.x} ${from.y} C ${midX} ${from.y}, ${midX} ${to.y}, ${to.x} ${to.y}`;
+                const stroke =
+                  kind === 'target'
+                    ? 'rgb(var(--tw-amber) / 0.75)'
+                    : kind === 'favorite'
+                      ? 'rgb(var(--tw-amber) / 0.45)'
+                      : 'rgb(var(--tw-muted) / 0.25)';
+                const width = kind === 'target' ? 2.5 : kind === 'favorite' ? 2 : 1;
+                return (
+                  <path
+                    key={`${connection.fromId}-${connection.toId}`}
+                    d={d}
+                    fill="none"
+                    stroke={stroke}
+                    strokeWidth={width}
+                  />
+                );
+              })}
+            </svg>
             {stages.map((stage, index) => (
               <RoadmapStageColumn
                 key={stage.depth}
                 stage={stage}
                 isLast={index === stages.length - 1}
                 lang={lang}
+                itemsById={itemsById}
+                bartersByOfferedId={bartersByOfferedId}
                 collapsedGroups={collapsedGroups}
                 onToggleGroup={toggleGroup}
                 onFocusTask={onFocusTask}
