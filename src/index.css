@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    @apply bg-base font-sans text-ink antialiased;
+    background-image:
+      linear-gradient(rgba(38, 46, 61, 0.16) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(38, 46, 61, 0.16) 1px, transparent 1px);
+    background-size: 56px 56px;
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    @apply bg-amber/30 text-ink;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #2f3a4c #0b0d10;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: #2f3a4c;
+    border-radius: 4px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background-color: #0b0d10;
+  }
+
+  :focus-visible {
+    outline: 1px solid #d97706;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-sm border border-line bg-panel;
+  }
+
+  .kicker {
+    @apply font-mono text-[10px] uppercase tracking-widest2 text-muted;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-sm border border-line bg-panel2 px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-muted transition-colors hover:border-[#3a4557] hover:text-ink disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-amber {
+    @apply border-amber/50 bg-amber/10 text-amber-soft hover:border-amber hover:bg-amber/20 hover:text-amber-soft;
+  }
+
+  .btn-ok {
+    @apply border-ok/50 bg-ok/10 text-ok hover:border-ok hover:bg-ok/20;
+  }
+
+  .btn-danger {
+    @apply border-danger/50 bg-danger/10 text-danger hover:border-danger hover:bg-danger/20;
+  }
+
+  .input {
+    @apply w-full rounded-sm border border-line bg-panel2 px-3 py-2 font-mono text-sm text-ink placeholder:text-muted/60 focus:border-amber/60 focus:outline-none;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-sm border border-line bg-panel2 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted;
+  }
+
+  .divider-label {
+    @apply flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest2 text-muted;
+  }
+
+  .divider-label::after {
+    content: '';
+    @apply h-px flex-1 bg-line;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
