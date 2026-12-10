@@ -82,7 +82,7 @@ export function DataSyncModal({
       >
         <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
           <div>
-            <div className="kicker text-amber/80">DATA PIPELINE // TARKOV.DEV</div>
+            <div className="kicker text-amber/80">DATA PIPELINE // JSON.TARKOV.DEV</div>
             <h2 id="sync-modal-title" className="mt-1 flex items-center gap-2 font-display text-lg font-semibold tracking-wide">
               <Database className="h-4 w-4 text-amber" />
               {text(lang, 'データ同期ステータス', 'Data Sync Status')}
@@ -96,7 +96,7 @@ export function DataSyncModal({
         <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
           <div className="grid grid-cols-2 gap-2">
             <div className="border border-line bg-panel2/60 p-2.5">
-              <div className="kicker">SOURCE</div>
+              <div className="kicker">{text(lang, '取得元', 'SOURCE')}</div>
               <div className="mt-1 flex items-center gap-1.5 font-mono text-xs text-ink">
                 <span
                   className={classNames(
@@ -116,7 +116,7 @@ export function DataSyncModal({
               </div>
             </div>
             <div className="border border-line bg-panel2/60 p-2.5">
-              <div className="kicker">LAST UPDATE</div>
+              <div className="kicker">{text(lang, '最終更新', 'LAST UPDATE')}</div>
               <div className="mt-1 flex items-center gap-1.5 font-mono text-xs text-ink">
                 <Clock className="h-3 w-3 text-muted" />
                 {formatDateTime(dataset?.source === 'fallback' ? null : (dataset?.fetchedAt ?? null), lang)}
@@ -126,13 +126,15 @@ export function DataSyncModal({
               </div>
             </div>
             <div className="border border-line bg-panel2/60 p-2.5">
-              <div className="kicker">TASKS / AMMO</div>
+              <div className="kicker">{text(lang, 'タスク / アイテム / 交換', 'TASKS / ITEMS / BARTERS')}</div>
               <div className="mt-1 font-mono text-xs text-ink">
-                {dataset ? `${dataset.tasks.length} / ${dataset.ammo.length}` : '—'}
+                {dataset
+                  ? `${dataset.tasks.length} / ${dataset.items.length} / ${dataset.barters.length}`
+                  : '—'}
               </div>
             </div>
             <div className="border border-line bg-panel2/60 p-2.5">
-              <div className="kicker">CACHE TTL</div>
+              <div className="kicker">{text(lang, 'キャッシュ保持', 'CACHE TTL')}</div>
               <div className="mt-1 font-mono text-xs text-ink">{CACHE_TTL_MS / 3_600_000} H</div>
             </div>
           </div>
@@ -145,12 +147,12 @@ export function DataSyncModal({
             <p className="mt-1.5 text-xs leading-relaxed text-muted">
               {text(
                 lang,
-                '通常起動は public/data の静的JSON、24時間以内キャッシュの順で読み込みます。ライブ取得はキャッシュ期限切れまたは手動Sync時のみです。',
-                'Normal boot reads bundled public/data JSON, then a cache younger than 24h. Live data is fetched only after cache expiry or a manual sync.',
+                '通常起動は24時間以内キャッシュ、public/data の静的JSON、期限切れキャッシュの順で読み込みます。ライブ取得はデータが無い場合か手動Sync時のみです。',
+                'Normal boot reads a cache younger than 24h, then bundled public/data JSON, then stale cache. Live data is fetched only when no data exists or on a manual sync.',
               )}
             </p>
             <div className="mt-1 font-mono text-[9px] uppercase tracking-wider text-muted/55">
-              tasks-{'{ja,en}'}.json / ammo-{'{ja,en}'}.json · npm run fetch-data
+              tasks / items / barters / ammo {'{ja,en}'}.json · npm run fetch-data
             </div>
           </div>
 
@@ -161,7 +163,9 @@ export function DataSyncModal({
                 <div key={code} className="border border-line px-2.5 py-2">
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-[10px] uppercase tracking-wider text-muted">
-                      {code === 'ja' ? 'JP CACHE' : 'EN CACHE'}
+                      {code === 'ja'
+                        ? text(lang, '日本語キャッシュ', 'JP CACHE')
+                        : text(lang, '英語キャッシュ', 'EN CACHE')}
                     </span>
                     {summary?.exists ? (
                       <CheckCircle2 className={classNames('h-3.5 w-3.5', summary.expired ? 'text-amber' : 'text-ok')} />
@@ -200,7 +204,7 @@ export function DataSyncModal({
 
           {dataset && dataset.warnings.length > 0 && (
             <div className="space-y-1">
-              <div className="kicker">WARNINGS ({dataset.warnings.length})</div>
+              <div className="kicker">{text(lang, '警告', 'WARNINGS')} ({dataset.warnings.length})</div>
               <ul className="max-h-24 space-y-1 overflow-y-auto border border-line bg-base/40 p-2">
                 {dataset.warnings.map((warning, index) => (
                   <li key={`${index}-${warning.slice(0, 12)}`} className="font-mono text-[10px] leading-relaxed text-muted/80">

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { Lang } from '../types/tarkov';
+import type { Lang, ThemeMode } from '../types/tarkov';
 import {
   PROFILE_STORAGE_KEY,
   buildProfileExport,
@@ -20,6 +20,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function toggleId(list: string[], id: string): string[] {
+  return list.includes(id) ? list.filter((entry) => entry !== id) : [...list, id];
+}
+
 export function useUserProfile() {
   const [profile, setProfile] = useState<UserProfile>(() => loadStoredProfile());
 
@@ -35,9 +39,28 @@ export function useUserProfile() {
     () => new Set(profile.completedTaskIds),
     [profile.completedTaskIds],
   );
+  const favoriteTaskSet = useMemo(
+    () => new Set(profile.favoriteTaskIds),
+    [profile.favoriteTaskIds],
+  );
+  const favoriteItemSet = useMemo(
+    () => new Set(profile.favoriteItemIds),
+    [profile.favoriteItemIds],
+  );
 
   const setLang = useCallback((lang: Lang) => {
     setProfile((current) => (current.lang === lang ? current : { ...current, lang }));
+  }, []);
+
+  const setTheme = useCallback((theme: ThemeMode) => {
+    setProfile((current) => (current.theme === theme ? current : { ...current, theme }));
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setProfile((current) => ({
+      ...current,
+      theme: current.theme === 'dark' ? 'light' : 'dark',
+    }));
   }, []);
 
   const setTraderLevel = useCallback((trader: keyof TraderLevels, level: TraderLevel) => {
@@ -74,6 +97,20 @@ export function useUserProfile() {
           : current.completedTaskIds.filter((id) => id !== taskId),
       };
     });
+  }, []);
+
+  const toggleFavoriteTask = useCallback((taskId: string) => {
+    setProfile((current) => ({
+      ...current,
+      favoriteTaskIds: toggleId(current.favoriteTaskIds, taskId),
+    }));
+  }, []);
+
+  const toggleFavoriteItem = useCallback((itemId: string) => {
+    setProfile((current) => ({
+      ...current,
+      favoriteItemIds: toggleId(current.favoriteItemIds, itemId),
+    }));
   }, []);
 
   const exportProfile = useCallback(() => {
@@ -125,11 +162,17 @@ export function useUserProfile() {
   return {
     profile,
     completedSet,
+    favoriteTaskSet,
+    favoriteItemSet,
     setLang,
+    setTheme,
+    toggleTheme,
     setTraderLevel,
     setFleaMarketUnlocked,
     toggleTask,
     setTaskCompleted,
+    toggleFavoriteTask,
+    toggleFavoriteItem,
     exportProfile,
     importProfileFromFile,
     resetProfile,

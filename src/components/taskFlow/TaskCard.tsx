@@ -1,7 +1,10 @@
 import {
+  ArrowLeftRight,
   ArrowUpRight,
   CheckCircle2,
   Circle,
+  Coins,
+  HelpCircle,
   Lock,
   MapPin,
   RotateCcw,
@@ -11,7 +14,13 @@ import {
   UserRound,
   type LucideIcon,
 } from 'lucide-react';
-import type { Lang, TaskNode, TaskStatus } from '../../types/tarkov';
+import type {
+  BarterOfferModel,
+  ItemModel,
+  Lang,
+  TaskNode,
+  TaskStatus,
+} from '../../types/tarkov';
 import { matchPriorityItem } from '../../data/priorityItems';
 import { classNames, text } from '../../utils/format';
 import { ItemIcon } from '../common/ItemIcon';
@@ -21,7 +30,13 @@ interface TaskCardProps {
   task: TaskNode;
   lang: Lang;
   status: TaskStatus;
+  favorite: boolean;
+  favoriteItemSet: ReadonlySet<string>;
+  itemsById: ReadonlyMap<string, ItemModel>;
+  bartersByOfferedId: ReadonlyMap<string, BarterOfferModel[]>;
   onToggle: () => void;
+  onToggleFavorite: () => void;
+  onToggleFavoriteItem: (itemId: string) => void;
 }
 
 const STATUS_META: Record<
@@ -51,7 +66,111 @@ const STATUS_META: Record<
   },
 };
 
-export function TaskCard({ task, lang, status, onToggle }: TaskCardProps) {
+function formatPrice(value: number, lang: Lang): string {
+  return value.toLocaleString(lang === 'ja' ? 'ja-JP' : 'en-US');
+}
+
+interface Acquisition {
+  kind: 'cash' | 'barter' | 'unknown';
+  summary: string;
+}
+
+/**
+ * Resolves how an unlock reward is acquired. Cash offers win over barters, and
+ * an unknown result is reported explicitly rather than guessed.
+ */
+function describeAcquisition(
+  itemId: string,
+  itemsById: ReadonlyMap<string, ItemModel>,
+  bartersByOfferedId: ReadonlyMap<string, BarterOfferModel[]>,
+  lang: Lang,
+): Acquisition {
+  const item = itemsById.get(itemId);
+  const offers = item?.cashOffers ?? [];
+  if (offers.length > 0) {
+    const best = offers.reduce((current, candidate) => {
+      const currentPrice = current.price ?? Number.POSITIVE_INFINITY;
+      const candidatePrice = candidate.price ?? Number.POSITIVE_INFINITY;
+      return candidatePrice < currentPrice ? candidate : current;
+    });
+    const price =
+      best.price === null
+        ? text(lang, '価格不明', 'PRICE UNKNOWN')
+        : `${formatPrice(best.price, lang)} ${best.currency}`;
+    return { kind: 'cash', summary: `${best.traderName} · ${price}` };
+  }
+
+  const barters = (bartersByOfferedId.get(itemId) ?? [])
+    .slice()
+    .sort((a, b) => a.level - b.level);
+  if (barters.length > 0) {
+    const best = barters[0];
+    const parts = best.requiredItems.map((requirement) => {
+      const required = itemsById.get(requirement.itemId);
+      const name = required?.shortName ?? required?.name ?? requirement.itemId;
+      return `${name} ×${requirement.count}`;
+    });
+    const more = barters.length > 1 ? ` +${barters.length - 1}` : '';
+    return { kind: 'barter', summary: `${best.traderName} · ${parts.join(' / ')}${more}` };
+  }
+
+  return {
+    kind: 'unknown',
+    summary: text(
+      lang,
+      '交換条件はゲーム内/データ要確認',
+      'CHECK IN-GAME / DATA PENDING',
+    ),
+  };
+}
+
+function FavoriteItemButton({
+  active,
+  lang,
+  onClick,
+  className,
+}: {
+  active: boolean;
+  lang: Lang;
+  onClick: () => void;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      aria-label={
+        active
+          ? text(lang, 'お気に入りから外す', 'Remove from favorites')
+          : text(lang, 'お気に入りに追加', 'Add to favorites')
+      }
+      title={active ? text(lang, 'お気に入り解除', 'Unfavorite') : text(lang, 'お気に入り', 'Favorite')}
+      className={classNames(
+        'flex shrink-0 items-center justify-center border transition-colors',
+        active
+          ? 'border-amber/40 text-amber hover:bg-amber/10'
+          : 'border-line/70 text-muted/50 hover:border-amber/40 hover:text-amber',
+        className,
+      )}
+    >
+      <Star className={classNames('h-3 w-3', active && 'fill-amber')} />
+    </button>
+  );
+}
+
+export function TaskCard({
+  task,
+  lang,
+  status,
+  favorite,
+  favoriteItemSet,
+  itemsById,
+  bartersByOfferedId,
+  onToggle,
+  onToggleFavorite,
+  onToggleFavoriteItem,
+}: TaskCardProps) {
   const meta = STATUS_META[status];
   const StatusIcon = meta.icon;
   const completed = status === 'completed';
@@ -73,7 +192,7 @@ export function TaskCard({ task, lang, status, onToggle }: TaskCardProps) {
           <div className="min-w-0">
             <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest2 text-muted">
               <Target className="h-3 w-3 text-amber" />
-              ACTIVE NODE
+              {text(lang, '選択中のタスク', 'ACTIVE NODE')}
               <span className="text-muted/40">/</span>
               <span className="truncate text-muted/60">{task.id}</span>
             </div>
@@ -81,15 +200,23 @@ export function TaskCard({ task, lang, status, onToggle }: TaskCardProps) {
               {task.name}
             </h2>
           </div>
-          <span
-            className={classNames(
-              'inline-flex shrink-0 items-center gap-1.5 border px-2 py-1 font-mono text-[10px] uppercase tracking-wider',
-              meta.badge,
-            )}
-          >
-            <StatusIcon className="h-3 w-3" />
-            {text(lang, meta.ja, meta.en)}
-          </span>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <FavoriteItemButton
+              active={favorite}
+              lang={lang}
+              onClick={onToggleFavorite}
+              className="h-8 w-8"
+            />
+            <span
+              className={classNames(
+                'inline-flex items-center gap-1.5 border px-2 py-1 font-mono text-[10px] uppercase tracking-wider',
+                meta.badge,
+              )}
+            >
+              <StatusIcon className="h-3 w-3" />
+              {text(lang, meta.ja, meta.en)}
+            </span>
+          </div>
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
@@ -124,7 +251,8 @@ export function TaskCard({ task, lang, status, onToggle }: TaskCardProps) {
 
         <div className="mt-4">
           <div className="divider-label mb-2">
-            OBJECTIVES <span className="text-muted/50">{task.objectives.length}</span>
+            {text(lang, '達成条件', 'OBJECTIVES')}{' '}
+            <span className="text-muted/50">{task.objectives.length}</span>
           </div>
           {task.objectives.length === 0 ? (
             <p className="border border-dashed border-line px-3 py-3 text-xs text-muted">
@@ -133,18 +261,20 @@ export function TaskCard({ task, lang, status, onToggle }: TaskCardProps) {
           ) : (
             <ul className="space-y-1.5">
               {task.objectives.map((objective, index) => {
-                const label = objective.description || objective.item?.name || '—';
+                const item = objective.item;
+                const label = objective.description || item?.name || '—';
+                const favoriteItem = item ? favoriteItemSet.has(item.id) : false;
                 return (
                   <li
                     key={objective.id}
                     className="flex items-start gap-2.5 border border-line/70 bg-panel2/35 px-2.5 py-2"
                   >
-                    {objective.item ? (
+                    {item ? (
                       <ItemIcon
-                        iconLink={objective.item.iconLink}
-                        gridImageLink={objective.item.gridImageLink}
-                        name={objective.item.name}
-                        categories={objective.item.categories}
+                        iconLink={item.iconLink}
+                        gridImageLink={item.gridImageLink}
+                        name={item.name}
+                        categories={item.categories}
                         size="sm"
                       />
                     ) : (
@@ -156,10 +286,10 @@ export function TaskCard({ task, lang, status, onToggle }: TaskCardProps) {
                       <div className="flex items-start gap-1.5 text-xs leading-relaxed text-ink/90">
                         <span>{label}</span>
                       </div>
-                      {objective.item && (
+                      {item && (
                         <div className="mt-1 flex flex-wrap items-center gap-1.5">
                           <span className="chip border-amber/25 bg-amber/5 text-amber-soft">
-                            {objective.item.shortName}
+                            {item.shortName}
                           </span>
                           {objective.count !== null && (
                             <span className="font-mono text-[10px] text-muted">
@@ -172,6 +302,12 @@ export function TaskCard({ task, lang, status, onToggle }: TaskCardProps) {
                           {objective.optional && (
                             <span className="chip text-muted/70">{text(lang, '任意', 'OPTIONAL')}</span>
                           )}
+                          <FavoriteItemButton
+                            active={favoriteItem}
+                            lang={lang}
+                            onClick={() => onToggleFavoriteItem(item.id)}
+                            className="ml-auto h-6 w-6"
+                          />
                         </div>
                       )}
                     </div>
@@ -187,7 +323,8 @@ export function TaskCard({ task, lang, status, onToggle }: TaskCardProps) {
 
         <div className="mt-4">
           <div className="divider-label mb-2">
-            UNLOCK REWARDS <span className="text-muted/50">{task.unlocks.length}</span>
+            {text(lang, '解放報酬', 'UNLOCK REWARDS')}{' '}
+            <span className="text-muted/50">{task.unlocks.length}</span>
           </div>
           {task.unlocks.length === 0 ? (
             <p className="border border-dashed border-line px-3 py-3 text-xs text-muted">
@@ -197,11 +334,24 @@ export function TaskCard({ task, lang, status, onToggle }: TaskCardProps) {
             <ul className="space-y-1.5">
               {task.unlocks.map((unlock) => {
                 const priority = matchPriorityItem(unlock.itemName);
+                const acquisition = describeAcquisition(
+                  unlock.itemId,
+                  itemsById,
+                  bartersByOfferedId,
+                  lang,
+                );
+                const favoriteItem = favoriteItemSet.has(unlock.itemId);
+                const AcquisitionIcon =
+                  acquisition.kind === 'cash'
+                    ? Coins
+                    : acquisition.kind === 'barter'
+                      ? ArrowLeftRight
+                      : HelpCircle;
                 return (
                   <li
                     key={`${unlock.itemId}-${unlock.traderNormalized}-${unlock.level}`}
                     className={classNames(
-                      'flex items-center gap-2.5 border px-2.5 py-2',
+                      'flex items-start gap-2.5 border px-2.5 py-2',
                       priority
                         ? 'border-amber/40 bg-amber/5'
                         : 'border-line/70 bg-panel2/35',
@@ -227,8 +377,35 @@ export function TaskCard({ task, lang, status, onToggle }: TaskCardProps) {
                         {unlock.traderName} · LL{unlock.level}
                         {unlock.categories.length > 0 && ` · ${unlock.categories.join(' / ')}`}
                       </div>
+                      <div
+                        className={classNames(
+                          'mt-1 flex items-start gap-1 text-[10px] leading-relaxed',
+                          acquisition.kind === 'unknown' ? 'text-muted/70' : 'text-ink/75',
+                        )}
+                      >
+                        <AcquisitionIcon className="mt-0.5 h-3 w-3 shrink-0" />
+                        <span className="break-words">
+                          <span className="font-mono uppercase tracking-wide text-muted/70">
+                            {acquisition.kind === 'cash'
+                              ? text(lang, '現金購入', 'CASH')
+                              : acquisition.kind === 'barter'
+                                ? text(lang, '物々交換', 'BARTER')
+                                : text(lang, '要確認', 'UNKNOWN')}
+                          </span>
+                          {' · '}
+                          {acquisition.summary}
+                        </span>
+                      </div>
                     </div>
-                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted/50" />
+                    <div className="flex shrink-0 flex-col items-center gap-1">
+                      <FavoriteItemButton
+                        active={favoriteItem}
+                        lang={lang}
+                        onClick={() => onToggleFavoriteItem(unlock.itemId)}
+                        className="h-6 w-6"
+                      />
+                      <ArrowUpRight className="h-3.5 w-3.5 text-muted/50" />
+                    </div>
                   </li>
                 );
               })}
@@ -280,6 +457,7 @@ interface TaskListRowProps {
   lang: Lang;
   status: TaskStatus;
   priority?: boolean;
+  favorite?: boolean;
   onSelect: () => void;
 }
 
@@ -310,7 +488,7 @@ const ROW_STATUS_META: Record<
   },
 };
 
-export function TaskListRow({ task, lang, status, priority, onSelect }: TaskListRowProps) {
+export function TaskListRow({ task, lang, status, priority, favorite, onSelect }: TaskListRowProps) {
   const meta = ROW_STATUS_META[status];
   const StatusIcon = meta.icon;
 
@@ -335,6 +513,7 @@ export function TaskListRow({ task, lang, status, priority, onSelect }: TaskList
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
           <span className="truncate text-xs font-medium text-ink">{task.name}</span>
+          {favorite && <Star className="h-2.5 w-2.5 shrink-0 fill-amber text-amber" />}
           {priority && <Star className="h-2.5 w-2.5 shrink-0 text-amber" />}
         </span>
         <span className="mt-0.5 flex items-center gap-1 truncate font-mono text-[9px] uppercase tracking-wide text-muted/70">

@@ -1,12 +1,13 @@
 import type {
   AmmoModel,
+  BarterOfferModel,
   CachedDataset,
   DataLoadResult,
+  ItemCashOffer,
+  ItemModel,
   ItemRef,
   Lang,
   ObjectiveModel,
-  RawAmmo,
-  RawTask,
   TaskDataset,
   TaskNode,
   TaskRequirementLink,
@@ -14,112 +15,21 @@ import type {
 } from '../types/tarkov';
 import { buildFallbackAmmo, buildFallbackTasks } from '../data/fallbackData';
 import { readCacheRecord, removeCacheRecord, writeCacheRecord } from './cacheStorage';
+import { fetchLiveJsonDataset } from './liveJsonSource';
 
-export const API_ENDPOINT = 'https://api.tarkov.dev/graphql';
+/** json.tarkov.dev is the primary upstream. GraphQL is no longer used. */
+export const API_ENDPOINT = 'https://json.tarkov.dev';
 export const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-const CACHE_KEY_PREFIX = 'tarkov_ops_dataset_v2';
-const CACHE_VERSION = 2;
+const CACHE_KEY_PREFIX = 'tarkov_ops_dataset_v3';
+const CACHE_VERSION = 3;
 const STATIC_DATA_BASE = `${import.meta.env?.BASE_URL ?? '/'}data`;
 const REQUEST_TIMEOUT_MS = 20_000;
+const ICON_BASE = 'https://assets.tarkov.dev';
 
-const PHASE1_QUERY = /* GraphQL */ `
-  query TarkovOpsPhase1($lang: LanguageCode!) {
-    tasks(lang: $lang) {
-      id
-      name
-      minPlayerLevel
-      kappaRequired
-      lightkeeperRequired
-      trader {
-        id
-        name
-        normalizedName
-      }
-      map {
-        id
-        name
-        normalizedName
-      }
-      taskRequirements {
-        task {
-          id
-          name
-        }
-        status
-      }
-      objectives {
-        id
-        type
-        description
-        optional
-        ... on TaskObjectiveItem {
-          item {
-            id
-            name
-            shortName
-            iconLink
-            gridImageLink
-            categories {
-              name
-            }
-          }
-          items {
-            id
-            name
-            shortName
-            iconLink
-            gridImageLink
-            categories {
-              name
-            }
-          }
-          count
-          foundInRaid
-        }
-      }
-      finishRewards {
-        offerUnlock {
-          item {
-            id
-            name
-            shortName
-            iconLink
-            gridImageLink
-            categories {
-              name
-            }
-          }
-          trader {
-            name
-            normalizedName
-          }
-          level
-        }
-        traderStanding {
-          trader {
-            name
-          }
-          standing
-        }
-      }
-    }
-    ammo(lang: $lang) {
-      item {
-        id
-        name
-        shortName
-        iconLink
-        gridImageLink
-        categories {
-          name
-        }
-      }
-      caliber
-      penetrationPower
-      damage
-    }
-  }
-`;
+export interface LoadOptions {
+  /** Bypass the 24h cache and try json.tarkov.dev first (manual SYNC). */
+  force?: boolean;
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -143,22 +53,114 @@ function asArray(value: unknown): unknown[] {
 
 function normalizeCategories(value: unknown): string[] {
   return asArray(value)
-    .map((entry) => (isRecord(entry) ? asString(entry.name) : null))
+    .map((entry) => {
+      if (typeof entry === 'string') return entry;
+      return isRecord(entry) ? asString(entry.name) : null;
+    })
     .filter((name): name is string => name !== null);
+}
+
+function fallbackIcon(itemId: string): string {
+  return `${ICON_BASE}/${itemId}-icon.webp`;
+}
+
+function normalizeItemModel(value: unknown): ItemModel | null {
+  if (!isRecord(value)) return null;
+  const id = asString(value.id);
+  if (!id) return null;
+  const name = asString(value.name) ?? id;
+  const types = asArray(value.types)
+    .map((entry) => (typeof entry === 'string' ? entry : null))
+    .filter((entry): entry is string => entry !== null);
+  const cashOffers: ItemCashOffer[] = [];
+  for (const entry of asArray(value.cashOffers)) {
+    if (!isRecord(entry)) continue;
+    const traderId = asString(entry.traderId);
+    const traderName = asString(entry.traderName);
+    if (!traderId || !traderName) continue;
+    cashOffers.push({
+      traderId,
+      traderName,
+      traderNormalized: asString(entry.traderNormalized) ?? traderId,
+      price: asNumber(entry.price),
+      currency: asString(entry.currency) ?? 'RUB',
+      minTraderLevel: asNumber(entry.minTraderLevel) ?? 1,
+    });
+  }
+  return {
+    id,
+    name,
+    shortName: asString(value.shortName) ?? name,
+    iconLink: asString(value.iconLink) ?? fallbackIcon(id),
+    gridImageLink: asString(value.gridImageLink) ?? `${ICON_BASE}/${id}-grid-image.webp`,
+    categories: types.length > 0 ? types : normalizeCategories(value.categories),
+    types,
+    cashOffers,
+  };
 }
 
 function normalizeItemRef(value: unknown): ItemRef | null {
   if (!isRecord(value)) return null;
   const id = asString(value.id);
-  const name = asString(value.name);
-  if (!id || !name) return null;
+  if (!id) return null;
+  const name = asString(value.name) ?? id;
+  const categories = normalizeCategories(value.categories);
   return {
     id,
     name,
     shortName: asString(value.shortName) ?? name,
-    iconLink: asString(value.iconLink),
-    gridImageLink: asString(value.gridImageLink),
-    categories: normalizeCategories(value.categories),
+    iconLink: asString(value.iconLink) ?? fallbackIcon(id),
+    gridImageLink: asString(value.gridImageLink) ?? `${ICON_BASE}/${id}-grid-image.webp`,
+    categories,
+  };
+}
+
+function itemRefFromModel(item: ItemModel): ItemRef {
+  return {
+    id: item.id,
+    name: item.name,
+    shortName: item.shortName,
+    iconLink: item.iconLink,
+    gridImageLink: item.gridImageLink,
+    categories: item.categories,
+  };
+}
+
+function placeholderItemRef(id: string): ItemRef {
+  return {
+    id,
+    name: id,
+    shortName: id,
+    iconLink: fallbackIcon(id),
+    gridImageLink: `${ICON_BASE}/${id}-grid-image.webp`,
+    categories: [],
+  };
+}
+
+function normalizeBarter(value: unknown): BarterOfferModel | null {
+  if (!isRecord(value)) return null;
+  const id = asString(value.id);
+  const offeredItemId = asString(value.offeredItemId);
+  if (!id || !offeredItemId) return null;
+  const requiredItems = asArray(value.requiredItems)
+    .map((entry) => {
+      if (!isRecord(entry)) return null;
+      const itemId = asString(entry.itemId);
+      if (!itemId) return null;
+      return { itemId, count: asNumber(entry.count) ?? 1 };
+    })
+    .filter((entry): entry is { itemId: string; count: number } => entry !== null);
+  if (requiredItems.length === 0) return null;
+  const traderId = asString(value.traderId) ?? '';
+  return {
+    id,
+    traderId,
+    traderName: asString(value.traderName) ?? '—',
+    traderNormalized: asString(value.traderNormalized) ?? traderId,
+    level: asNumber(value.level) ?? 1,
+    requiredItems,
+    offeredItemId,
+    offeredCount: asNumber(value.offeredCount) ?? 1,
   };
 }
 
@@ -176,33 +178,68 @@ function normalizeRequirements(value: unknown): TaskRequirementLink[] {
   for (const entry of asArray(value)) {
     if (!isRecord(entry) || !isRecord(entry.task)) continue;
     const taskId = asString(entry.task.id);
-    const taskName = asString(entry.task.name);
     if (!taskId) continue;
     result.push({
       taskId,
-      taskName: taskName ?? taskId,
+      taskName: asString(entry.task.name) ?? taskId,
       status: normalizeStatus(entry.status),
     });
   }
   return result;
 }
 
-function normalizeObjectives(value: unknown): ObjectiveModel[] {
+function resolveObjectiveItems(
+  entry: Record<string, unknown>,
+  itemById: Map<string, ItemRef>,
+): ItemRef[] {
+  const resolved: ItemRef[] = [];
+  const seen = new Set<string>();
+
+  const push = (item: ItemRef | null) => {
+    if (!item || seen.has(item.id)) return;
+    seen.add(item.id);
+    resolved.push(item);
+  };
+
+  for (const raw of asArray(entry.items)) {
+    if (typeof raw === 'string') {
+      push(itemById.get(raw) ?? placeholderItemRef(raw));
+    } else {
+      push(normalizeItemRef(raw));
+    }
+  }
+  for (const raw of asArray(entry.itemIds)) {
+    if (typeof raw !== 'string') continue;
+    push(itemById.get(raw) ?? placeholderItemRef(raw));
+  }
+  for (const raw of asArray(entry.usingWeapon)) {
+    if (typeof raw !== 'string') continue;
+    push(itemById.get(raw) ?? placeholderItemRef(raw));
+  }
+  const legacyItem = normalizeItemRef(entry.item);
+  if (legacyItem && resolved.length === 0) push(legacyItem);
+
+  return resolved;
+}
+
+function normalizeObjectives(
+  value: unknown,
+  itemById: Map<string, ItemRef>,
+): ObjectiveModel[] {
   const result: ObjectiveModel[] = [];
   for (const entry of asArray(value)) {
     if (!isRecord(entry)) continue;
     const id = asString(entry.id);
     if (!id) continue;
 
-    const legacyItem = normalizeItemRef(entry.item);
-    const modernItem = normalizeItemRef(asArray(entry.items).find(isRecord));
-
+    const items = resolveObjectiveItems(entry, itemById);
     result.push({
       id,
       type: asString(entry.type) ?? 'unknown',
       description: asString(entry.description) ?? '',
       optional: asBoolean(entry.optional),
-      item: legacyItem ?? modernItem,
+      item: items[0] ?? null,
+      items,
       count: asNumber(entry.count),
       foundInRaid: asBoolean(entry.foundInRaid),
     });
@@ -210,12 +247,17 @@ function normalizeObjectives(value: unknown): ObjectiveModel[] {
   return result;
 }
 
-function normalizeUnlocks(value: unknown): UnlockModel[] {
+function normalizeUnlocks(
+  value: unknown,
+  itemById: Map<string, ItemRef>,
+): UnlockModel[] {
   const result: UnlockModel[] = [];
   for (const entry of asArray(value)) {
     if (!isRecord(entry)) continue;
-    const item = normalizeItemRef(entry.item);
-    if (!item) continue;
+    const embedded = normalizeItemRef(entry.item);
+    const itemId = asString(entry.itemId) ?? embedded?.id ?? null;
+    if (!itemId) continue;
+    const item = embedded ?? itemById.get(itemId) ?? placeholderItemRef(itemId);
 
     const trader = isRecord(entry.trader) ? entry.trader : null;
     result.push({
@@ -226,14 +268,14 @@ function normalizeUnlocks(value: unknown): UnlockModel[] {
       gridImageLink: item.gridImageLink,
       categories: item.categories,
       traderName: asString(trader?.name) ?? '—',
-      traderNormalized: asString(trader?.normalizedName) ?? '',
+      traderNormalized: asString(trader?.normalizedName) ?? asString(trader?.id) ?? '',
       level: asNumber(entry.level) ?? 1,
     });
   }
   return result;
 }
 
-function normalizeTask(value: unknown): TaskNode | null {
+function normalizeTask(value: unknown, itemById: Map<string, ItemRef>): TaskNode | null {
   if (!isRecord(value)) return null;
   const id = asString(value.id);
   const name = asString(value.name);
@@ -248,17 +290,18 @@ function normalizeTask(value: unknown): TaskNode | null {
   const mapName = mapRaw ? asString(mapRaw.name) : null;
 
   const rewards = isRecord(value.finishRewards) ? value.finishRewards : null;
-  const standing = rewards
-    ? asArray(rewards.traderStanding)
-        .map((entry) => {
-          if (!isRecord(entry) || !isRecord(entry.trader)) return null;
-          const traderNameRaw = asString(entry.trader.name);
-          const valueRaw = asNumber(entry.standing);
-          if (!traderNameRaw || valueRaw === null) return null;
-          return { traderName: traderNameRaw, standing: valueRaw };
-        })
-        .filter((entry): entry is { traderName: string; standing: number } => entry !== null)
-    : [];
+  const standingRaw = value.traderStanding ?? rewards?.traderStanding;
+  const standing = asArray(standingRaw)
+    .map((entry) => {
+      if (!isRecord(entry) || !isRecord(entry.trader)) return null;
+      const traderNameRaw = asString(entry.trader.name);
+      const valueRaw = asNumber(entry.standing);
+      if (!traderNameRaw || valueRaw === null) return null;
+      return { traderName: traderNameRaw, standing: valueRaw };
+    })
+    .filter((entry): entry is { traderName: string; standing: number } => entry !== null);
+
+  const unlocksRaw = value.unlocks ?? rewards?.offerUnlock;
 
   return {
     id,
@@ -283,15 +326,17 @@ function normalizeTask(value: unknown): TaskNode | null {
           }
         : null,
     requirements: normalizeRequirements(value.taskRequirements),
-    objectives: normalizeObjectives(value.objectives),
-    unlocks: rewards ? normalizeUnlocks(rewards.offerUnlock) : [],
+    objectives: normalizeObjectives(value.objectives, itemById),
+    unlocks: normalizeUnlocks(unlocksRaw, itemById),
     traderStanding: standing,
   };
 }
 
-function normalizeAmmo(value: unknown): AmmoModel | null {
+function normalizeAmmo(value: unknown, itemById: Map<string, ItemRef>): AmmoModel | null {
   if (!isRecord(value)) return null;
-  const item = normalizeItemRef(value.item);
+  const embedded = normalizeItemRef(value.item);
+  const id = embedded?.id ?? null;
+  const item = embedded ?? (id ? itemById.get(id) ?? null : null);
   if (!item) return null;
   return {
     id: item.id,
@@ -307,9 +352,9 @@ function normalizeAmmo(value: unknown): AmmoModel | null {
 }
 
 /**
- * Converts raw GraphQL payloads (or the bundled fallback) into normalized
- * models. Invalid individual nodes are skipped and reported as warnings
- * instead of failing the whole dataset.
+ * Converts raw payloads (bundled static JSON, live json.tarkov.dev data or the
+ * hand-curated fallback) into normalized models. Invalid individual nodes are
+ * skipped and reported as warnings instead of failing the whole dataset.
  */
 export function normalizeDataset(
   rawTasks: unknown,
@@ -318,11 +363,24 @@ export function normalizeDataset(
   source: TaskDataset['source'],
   fetchedAt: number,
   warnings: string[] = [],
+  extras: { items?: unknown; barters?: unknown } = {},
 ): TaskDataset {
+  const items: ItemModel[] = [];
+  const seenItemIds = new Set<string>();
+  for (const raw of asArray(extras.items)) {
+    const item = normalizeItemModel(raw);
+    if (!item || seenItemIds.has(item.id)) continue;
+    seenItemIds.add(item.id);
+    items.push(item);
+  }
+  const itemById = new Map<string, ItemRef>(
+    items.map((item) => [item.id, itemRefFromModel(item)]),
+  );
+
   const tasks: TaskNode[] = [];
   const seenTaskIds = new Set<string>();
   for (const rawTask of asArray(rawTasks)) {
-    const task = normalizeTask(rawTask);
+    const task = normalizeTask(rawTask, itemById);
     if (!task) {
       warnings.push('One task entry was skipped because required fields were missing.');
       continue;
@@ -333,10 +391,19 @@ export function normalizeDataset(
   }
   tasks.sort((a, b) => a.name.localeCompare(b.name, lang === 'ja' ? 'ja' : 'en'));
 
+  const barters: BarterOfferModel[] = [];
+  const seenBarterIds = new Set<string>();
+  for (const raw of asArray(extras.barters)) {
+    const barter = normalizeBarter(raw);
+    if (!barter || seenBarterIds.has(barter.id)) continue;
+    seenBarterIds.add(barter.id);
+    barters.push(barter);
+  }
+
   const ammo: AmmoModel[] = [];
   const seenAmmoIds = new Set<string>();
   for (const rawItem of asArray(rawAmmo)) {
-    const entry = normalizeAmmo(rawItem);
+    const entry = normalizeAmmo(rawItem, itemById);
     if (!entry) continue;
     if (seenAmmoIds.has(entry.id)) continue;
     seenAmmoIds.add(entry.id);
@@ -344,13 +411,13 @@ export function normalizeDataset(
   }
   ammo.sort((a, b) => a.name.localeCompare(b.name, lang === 'ja' ? 'ja' : 'en'));
 
-  return { tasks, ammo, source, fetchedAt, lang, warnings };
+  return { tasks, ammo, items, barters, source, fetchedAt, lang, warnings };
 }
 
 function buildFallbackDataset(lang: Lang, error: string): TaskDataset {
   const dataset = normalizeDataset(
-    buildFallbackTasks(lang) satisfies RawTask[],
-    buildFallbackAmmo(lang) satisfies RawAmmo[],
+    buildFallbackTasks(lang),
+    buildFallbackAmmo(lang),
     lang,
     'fallback',
     Date.now(),
@@ -372,6 +439,8 @@ function isCachedDataset(value: unknown): value is CachedDataset {
     typeof value.fetchedAt === 'number' &&
     Array.isArray(value.tasks) &&
     Array.isArray(value.ammo) &&
+    Array.isArray(value.items) &&
+    Array.isArray(value.barters) &&
     (value.lang === 'ja' || value.lang === 'en')
   );
 }
@@ -389,6 +458,8 @@ async function writeCachedDataset(dataset: TaskDataset): Promise<void> {
     fetchedAt: dataset.fetchedAt,
     tasks: dataset.tasks,
     ammo: dataset.ammo,
+    items: dataset.items,
+    barters: dataset.barters,
   };
   await writeCacheRecord(cacheKey(dataset.lang), record);
 }
@@ -397,33 +468,12 @@ export function isCacheFresh(fetchedAt: number, now = Date.now()): boolean {
   return now - fetchedAt < CACHE_TTL_MS && fetchedAt <= now + 60_000;
 }
 
-class ApiError extends Error {
-  status: number | null;
-
-  constructor(message: string, status: number | null) {
-    super(message);
-    this.name = 'ApiError';
-    this.status = status;
-  }
-}
-
 function describeError(error: unknown, lang: Lang): string {
   const ja = lang === 'ja';
-  const status = error instanceof ApiError ? error.status : null;
-  if (status === 429) {
-    return ja
-      ? 'tarkov.dev がレート制限中です。キャッシュがある場合はそのまま利用しています。'
-      : 'tarkov.dev is rate limiting requests. Cached data is used when available.';
-  }
-  if (status !== null) {
-    return ja
-      ? `tarkov.dev へ接続できませんでした（HTTP ${status}）。`
-      : `Could not reach tarkov.dev (HTTP ${status}).`;
-  }
   if (error instanceof DOMException && error.name === 'AbortError') {
     return ja
-      ? 'tarkov.dev への接続がタイムアウトしました。'
-      : 'The request to tarkov.dev timed out.';
+      ? 'json.tarkov.dev への接続がタイムアウトしました。'
+      : 'The request to json.tarkov.dev timed out.';
   }
   if (error instanceof TypeError) {
     return ja
@@ -434,103 +484,14 @@ function describeError(error: unknown, lang: Lang): string {
   return ja ? `データ取得に失敗しました: ${message}` : `Failed to load data: ${message}`;
 }
 
-type RemotePayload = { tasks: unknown; ammo: unknown; warnings: string[] };
-
-const inflightRequests = new Map<Lang, Promise<RemotePayload>>();
-
-async function requestTarkovDataInternal(lang: Lang): Promise<RemotePayload> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
-  let response: Response;
-  try {
-    response = await fetch(API_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify({
-        query: PHASE1_QUERY,
-        variables: { lang },
-        operationName: 'TarkovOpsPhase1',
-      }),
-      signal: controller.signal,
-    });
-  } finally {
-    clearTimeout(timeout);
-  }
-
-  if (!response.ok) {
-    throw new ApiError(`tarkov.dev responded with HTTP ${response.status}`, response.status);
-  }
-
-  let payload: unknown;
-  try {
-    payload = await response.json();
-  } catch {
-    throw new ApiError('tarkov.dev returned an invalid JSON response', response.status);
-  }
-
-  if (!isRecord(payload)) {
-    throw new ApiError('tarkov.dev returned an unexpected payload', response.status);
-  }
-
-  const warnings: string[] = [];
-  if (Array.isArray(payload.errors) && payload.errors.length > 0) {
-    for (const entry of payload.errors) {
-      if (isRecord(entry)) {
-        const message = asString(entry.message);
-        if (message) warnings.push(message);
-      }
-    }
-  }
-
-  const data = isRecord(payload.data) ? payload.data : null;
-  if (!data) {
-    const message = warnings[0] ?? `tarkov.dev responded with HTTP ${response.status}`;
-    throw new ApiError(message, response.status);
-  }
-
-  if (!Array.isArray(data.tasks)) {
-    throw new ApiError('Task data was missing from the tarkov.dev response', response.status);
-  }
-
-  return {
-    tasks: data.tasks,
-    ammo: Array.isArray(data.ammo) ? data.ammo : [],
-    warnings,
-  };
-}
-
-/**
- * Deduplicates concurrent requests for the same language. React StrictMode
- * mounts effects twice in development, and a manual sync can race with the
- * initial load; neither should produce duplicate API traffic.
- */
-function requestTarkovData(lang: Lang): Promise<RemotePayload> {
-  const existing = inflightRequests.get(lang);
-  if (existing) return existing;
-
-  const request = requestTarkovDataInternal(lang).finally(() => {
-    inflightRequests.delete(lang);
-  });
-  inflightRequests.set(lang, request);
-  return request;
-}
-
-export interface LoadOptions {
-  /** Manual sync: ignore a fresh cache and always hit the network. */
-  force?: boolean;
-}
-
 interface StaticDataset {
   dataset: TaskDataset;
   generatedAt: number;
 }
 
-function staticDataUrl(lang: Lang, kind: 'tasks' | 'ammo'): string {
-  return `${STATIC_DATA_BASE}/${kind}-${lang}.json`;
+function staticDataUrl(lang: Lang, kind: 'tasks' | 'items' | 'barters' | 'ammo', bust: boolean): string {
+  const suffix = bust ? `?v=${Date.now()}` : '';
+  return `${STATIC_DATA_BASE}/${kind}-${lang}.json${suffix}`;
 }
 
 async function fetchStaticPayload(url: string): Promise<unknown | null> {
@@ -553,7 +514,7 @@ async function fetchStaticPayload(url: string): Promise<unknown | null> {
 
 function readStaticEntries(
   payload: unknown,
-  key: 'tasks' | 'ammo',
+  key: 'tasks' | 'items' | 'barters' | 'ammo',
 ): { entries: unknown[]; generatedAt: number } | null {
   if (Array.isArray(payload)) {
     return { entries: payload, generatedAt: 0 };
@@ -571,17 +532,26 @@ function readStaticEntries(
  * normal boot path, so a missing or malformed file simply returns `null` and
  * lets the caller fall through to cache / live data / bundled fallback.
  */
-async function loadStaticDataset(lang: Lang): Promise<StaticDataset | null> {
-  const [tasksPayload, ammoPayload] = await Promise.all([
-    fetchStaticPayload(staticDataUrl(lang, 'tasks')),
-    fetchStaticPayload(staticDataUrl(lang, 'ammo')),
+async function loadStaticDataset(lang: Lang, bust = false): Promise<StaticDataset | null> {
+  const [tasksPayload, itemsPayload, bartersPayload, ammoPayload] = await Promise.all([
+    fetchStaticPayload(staticDataUrl(lang, 'tasks', bust)),
+    fetchStaticPayload(staticDataUrl(lang, 'items', bust)),
+    fetchStaticPayload(staticDataUrl(lang, 'barters', bust)),
+    fetchStaticPayload(staticDataUrl(lang, 'ammo', bust)),
   ]);
 
   const tasksFile = readStaticEntries(tasksPayload, 'tasks');
   if (!tasksFile || tasksFile.entries.length === 0) return null;
 
+  const itemsFile = readStaticEntries(itemsPayload, 'items');
+  const bartersFile = readStaticEntries(bartersPayload, 'barters');
   const ammoFile = readStaticEntries(ammoPayload, 'ammo');
-  const generatedAt = Math.max(tasksFile.generatedAt, ammoFile?.generatedAt ?? 0);
+  const generatedAt = Math.max(
+    tasksFile.generatedAt,
+    itemsFile?.generatedAt ?? 0,
+    bartersFile?.generatedAt ?? 0,
+    ammoFile?.generatedAt ?? 0,
+  );
 
   const dataset = normalizeDataset(
     tasksFile.entries,
@@ -589,9 +559,40 @@ async function loadStaticDataset(lang: Lang): Promise<StaticDataset | null> {
     lang,
     'static',
     generatedAt > 0 ? generatedAt : Date.now(),
+    [],
+    { items: itemsFile?.entries ?? [], barters: bartersFile?.entries ?? [] },
   );
   if (dataset.tasks.length === 0) return null;
   return { dataset, generatedAt: dataset.fetchedAt };
+}
+
+async function requestLiveDataset(lang: Lang): Promise<TaskDataset> {
+  const live = await fetchLiveJsonDataset(lang);
+  if (live.tasks.length === 0) {
+    throw new Error('json.tarkov.dev returned zero tasks.');
+  }
+  return normalizeDataset(
+    live.tasks,
+    live.ammo,
+    lang,
+    'network',
+    Date.now(),
+    live.warnings,
+    { items: live.items, barters: live.barters },
+  );
+}
+
+function cachedAsDataset(cached: CachedDataset, lang: Lang): TaskDataset {
+  return {
+    tasks: cached.tasks,
+    ammo: cached.ammo,
+    items: cached.items,
+    barters: cached.barters,
+    source: 'cache',
+    fetchedAt: cached.fetchedAt,
+    lang,
+    warnings: [],
+  };
 }
 
 /**
@@ -599,86 +600,70 @@ async function loadStaticDataset(lang: Lang): Promise<StaticDataset | null> {
  *
  * Normal boot order:
  * 1. Fresh local cache (< 24h) when no sync was requested.
- * 2. Pre-generated static JSON in `public/data/` (first-run / cache-less).
- * 3. Live tarkov.dev fetch (stale cache or missing static bundle).
+ * 2. Pre-generated static JSON in `public/data/` (primary boot source).
+ * 3. Stale cache when it is newer than the static bundle.
+ * 4. Live json.tarkov.dev (only if nothing else is available).
  *
- * Failure always degrades safely: stale cache -> static JSON -> bundled data.
- * Manual sync forces the network step and still falls back the same way.
+ * Manual sync tries json.tarkov.dev first, then a cache-busted static bundle,
+ * then stale cache, then the bundled fallback.
  */
 export async function loadTarkovData(lang: Lang, options: LoadOptions = {}): Promise<DataLoadResult> {
   const cached = await readCachedDataset(lang);
   const cacheIsFresh = cached !== null && isCacheFresh(cached.fetchedAt);
 
   if (!options.force && cached && cacheIsFresh) {
-    return {
-      dataset: {
-        tasks: cached.tasks,
-        ammo: cached.ammo,
-        source: 'cache',
-        fetchedAt: cached.fetchedAt,
-        lang,
-        warnings: [],
-      },
-      cacheState: 'fresh',
-      error: null,
-    };
+    return { dataset: cachedAsDataset(cached, lang), cacheState: 'fresh', error: null };
   }
 
-  // First run: prefer the bundled static JSON so no API call is required.
-  if (!options.force && !cached) {
-    const staticDataset = await loadStaticDataset(lang);
-    if (staticDataset) {
+  if (options.force) {
+    try {
+      const dataset = await requestLiveDataset(lang);
+      await writeCachedDataset(dataset);
+      return { dataset, cacheState: 'bypassed', error: null };
+    } catch (error) {
+      const message = describeError(error, lang);
+      const staticDataset = await loadStaticDataset(lang, true);
+      if (staticDataset) {
+        return { dataset: staticDataset.dataset, cacheState: 'static', error: message };
+      }
+      if (cached) {
+        return {
+          dataset: { ...cachedAsDataset(cached, lang), warnings: [message] },
+          cacheState: 'stale',
+          error: message,
+        };
+      }
+      return { dataset: buildFallbackDataset(lang, message), cacheState: 'missing', error: message };
+    }
+  }
+
+  const staticDataset = await loadStaticDataset(lang);
+  if (staticDataset) {
+    if (!cached || staticDataset.dataset.fetchedAt >= cached.fetchedAt) {
       return { dataset: staticDataset.dataset, cacheState: 'static', error: null };
     }
   }
 
+  if (cached) {
+    return { dataset: cachedAsDataset(cached, lang), cacheState: 'stale', error: null };
+  }
+
+  const liveError = null;
   try {
-    const remote = await requestTarkovData(lang);
-    const dataset = normalizeDataset(
-      remote.tasks,
-      remote.ammo,
-      lang,
-      'network',
-      Date.now(),
-      remote.warnings,
-    );
+    const dataset = await requestLiveDataset(lang);
     await writeCachedDataset(dataset);
-    return {
-      dataset,
-      cacheState: options.force ? 'bypassed' : cached ? 'stale' : 'missing',
-      error: null,
-    };
+    return { dataset, cacheState: 'missing', error: liveError };
   } catch (error) {
     const message = describeError(error, lang);
-    if (cached) {
+    const retryStatic = await loadStaticDataset(lang);
+    if (retryStatic) {
       return {
-        dataset: {
-          tasks: cached.tasks,
-          ammo: cached.ammo,
-          source: 'cache',
-          fetchedAt: cached.fetchedAt,
-          lang,
-          warnings: [message],
-        },
-        cacheState: 'stale',
-        error: message,
-      };
-    }
-
-    const staticDataset = await loadStaticDataset(lang);
-    if (staticDataset) {
-      return {
-        dataset: { ...staticDataset.dataset, warnings: [message] },
+        dataset: { ...retryStatic.dataset, warnings: [message] },
         cacheState: 'static',
         error: message,
       };
     }
-
-    return {
-      dataset: buildFallbackDataset(lang, message),
-      cacheState: 'missing',
-      error: message,
-    };
+    return { dataset: buildFallbackDataset(lang, message), cacheState: 'missing', error: message };
   }
 }
 

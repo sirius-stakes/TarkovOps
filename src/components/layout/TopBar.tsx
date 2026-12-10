@@ -3,10 +3,12 @@ import {
   Database,
   Download,
   Languages,
+  Moon,
   RefreshCw,
+  Sun,
   Users,
 } from 'lucide-react';
-import type { Lang, TaskDataset } from '../../types/tarkov';
+import type { Lang, TaskDataset, ThemeMode } from '../../types/tarkov';
 import type { TraderLevels } from '../../types/userState';
 import { TRADER_KEYS } from '../../types/userState';
 import { classNames, dataSourceLabel, formatAge, formatDateTime } from '../../utils/format';
@@ -40,6 +42,8 @@ interface TopBarProps {
   onOpenTraders: () => void;
   onOpenProfile: () => void;
   onLangChange: (lang: Lang) => void;
+  theme: ThemeMode;
+  onToggleTheme: () => void;
   traders: TraderLevels;
 }
 
@@ -56,6 +60,8 @@ export function TopBar({
   onOpenTraders,
   onOpenProfile,
   onLangChange,
+  theme,
+  onToggleTheme,
   traders,
 }: TopBarProps) {
   const busy = loading || syncing;
@@ -163,10 +169,10 @@ export function TopBar({
                 onClick={() => onTabChange(tab.id)}
                 aria-current={active ? 'page' : undefined}
                 className={classNames(
-                  'group flex shrink-0 items-center gap-2 px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider transition-colors sm:text-[11px]',
+                  'group flex shrink-0 items-center gap-2 border-b-2 px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider transition-colors sm:text-[11px]',
                   active
-                    ? 'bg-panel2 text-ink shadow-[inset_0_-2px_0_#D4963B]'
-                    : 'text-muted hover:bg-panel2/60 hover:text-ink',
+                    ? 'border-amber bg-panel2 text-ink'
+                    : 'border-transparent text-muted hover:bg-panel2/60 hover:text-ink',
                 )}
               >
                 <span className={active ? 'text-amber' : 'text-muted/50'}>[{tab.index}]</span>
@@ -219,6 +225,32 @@ export function TopBar({
               </button>
             ))}
           </div>
+
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            className="btn h-8 w-8 px-0 py-0"
+            aria-label={
+              theme === 'dark'
+                ? lang === 'ja'
+                  ? 'ライトテーマに切り替え'
+                  : 'Switch to light theme'
+                : lang === 'ja'
+                  ? 'ダークテーマに切り替え'
+                  : 'Switch to dark theme'
+            }
+            title={
+              theme === 'dark'
+                ? lang === 'ja'
+                  ? 'ライトテーマ'
+                  : 'Light theme'
+                : lang === 'ja'
+                  ? 'ダークテーマ'
+                  : 'Dark theme'
+            }
+          >
+            {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+          </button>
 
           <button
             type="button"

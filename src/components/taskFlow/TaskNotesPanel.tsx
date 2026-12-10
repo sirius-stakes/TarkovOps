@@ -52,7 +52,7 @@ export function TaskNotesPanel({ task, lang }: TaskNotesPanelProps) {
         <div className="flex items-center gap-1.5">
           <FileText className="h-3 w-3 text-amber" />
           <span className="font-mono text-[10px] uppercase tracking-widest2 text-ink/80">
-            NOTES / REQUIREMENTS
+            {text(lang, '追記メモ / 要件', 'NOTES / REQUIREMENTS')}
           </span>
         </div>
         <span className="font-mono text-[9px] uppercase tracking-wider text-muted/60">
@@ -65,7 +65,7 @@ export function TaskNotesPanel({ task, lang }: TaskNotesPanelProps) {
           <div>
             <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-amber/85">
               <ListChecks className="h-3 w-3" />
-              REQUIREMENTS
+              {text(lang, '要件', 'REQUIREMENTS')}
             </div>
             <NoteList items={requirements} lang={lang} tone="ready" />
           </div>
@@ -73,7 +73,7 @@ export function TaskNotesPanel({ task, lang }: TaskNotesPanelProps) {
         {hasNotes && (
           <div className={hasRequirements ? '' : 'sm:col-span-2'}>
             <div className="mb-1.5 font-mono text-[9px] uppercase tracking-wider text-muted/80">
-              NOTES
+              {text(lang, 'メモ', 'NOTES')}
             </div>
             <NoteList items={notes} lang={lang} tone="muted" />
           </div>

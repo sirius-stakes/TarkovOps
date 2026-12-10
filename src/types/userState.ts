@@ -1,4 +1,4 @@
-import type { Lang } from './tarkov';
+import type { Lang, ThemeMode } from './tarkov';
 
 export const PROFILE_STORAGE_KEY = 'tarkov_ops_profile_v1';
 
@@ -20,9 +20,12 @@ export type TraderLevel = 1 | 2 | 3 | 4;
 export interface UserProfile {
   version: 1;
   lang: Lang;
+  theme: ThemeMode;
   traders: TraderLevels;
   fleaMarketUnlocked: boolean;
   completedTaskIds: string[];
+  favoriteTaskIds: string[];
+  favoriteItemIds: string[];
   /** Reserved for phase 2 loadout persistence. */
   savedLoadouts: unknown[];
 }
@@ -61,9 +64,12 @@ export function createDefaultProfile(): UserProfile {
   return {
     version: 1,
     lang: 'ja',
+    theme: 'dark',
     traders: createDefaultTraders(),
     fleaMarketUnlocked: false,
     completedTaskIds: [],
+    favoriteTaskIds: [],
+    favoriteItemIds: [],
     savedLoadouts: [],
   };
 }
@@ -78,6 +84,15 @@ function toTraderLevel(value: unknown): TraderLevel {
   if (rounded < 1) return 1;
   if (rounded > 4) return 4;
   return rounded as TraderLevel;
+}
+
+function toStringIdList(value: unknown, limit: number): string[] {
+  if (!Array.isArray(value)) return [];
+  return Array.from(
+    new Set(
+      value.filter((id): id is string => typeof id === 'string' && id.trim().length > 0),
+    ),
+  ).slice(0, limit);
 }
 
 export type ProfileParseResult =
@@ -95,6 +110,7 @@ export function parseUserProfile(input: unknown): ProfileParseResult {
 
   const base = createDefaultProfile();
   const lang = input.lang === 'en' || input.lang === 'ja' ? input.lang : base.lang;
+  const theme: ThemeMode = input.theme === 'light' ? 'light' : 'dark';
 
   const tradersInput = isRecord(input.traders) ? input.traders : {};
   const traders = createDefaultTraders();
@@ -102,15 +118,9 @@ export function parseUserProfile(input: unknown): ProfileParseResult {
     traders[key] = toTraderLevel(tradersInput[key]);
   }
 
-  const completedTaskIds = Array.isArray(input.completedTaskIds)
-    ? Array.from(
-        new Set(
-          input.completedTaskIds.filter(
-            (id): id is string => typeof id === 'string' && id.trim().length > 0,
-          ),
-        ),
-      ).slice(0, 20000)
-    : [];
+  const completedTaskIds = toStringIdList(input.completedTaskIds, 20000);
+  const favoriteTaskIds = toStringIdList(input.favoriteTaskIds, 20000);
+  const favoriteItemIds = toStringIdList(input.favoriteItemIds, 20000);
 
   const savedLoadouts = Array.isArray(input.savedLoadouts) ? input.savedLoadouts : [];
 
@@ -119,9 +129,12 @@ export function parseUserProfile(input: unknown): ProfileParseResult {
     profile: {
       version: 1,
       lang,
+      theme,
       traders,
       fleaMarketUnlocked: input.fleaMarketUnlocked === true,
       completedTaskIds,
+      favoriteTaskIds,
+      favoriteItemIds,
       savedLoadouts,
     },
   };

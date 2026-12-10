@@ -25,20 +25,25 @@ export interface TaskNoteEntry {
 export const TASK_NOTES: TaskNoteEntry[] = [
   {
     taskIds: ['fallback-gunsmith-1'],
-    match: ['gunsmith - part 1', 'ガンスミス - パート1'],
+    match: [
+      'gunsmith - part 1',
+      'gunsmith part 1',
+      'ガンスミス - パート1',
+      'ガンスミス - part 1',
+    ],
     requirements: [
       {
-        ja: 'サンプル: 指定パーツ構成・必要トレーダーLL・FiR条件をここに追記します。',
-        en: 'Sample: record the required build parts, trader LL and FiR conditions here.',
+        ja: '指定された武器パーツ構成で納品します。必要パーツ・トレーダーLL・FiR条件はゲーム内またはWikiで確認してください。',
+        en: 'Hand in the specified weapon build. Confirm the exact parts, trader LL and FiR conditions in-game or on the Wiki.',
       },
     ],
     notes: [
       {
-        ja: 'Wikiの注意点や見落としやすいMOD要件を追記するための拡張枠です。',
-        en: 'Extension slot for Wiki caveats and easy-to-miss mod requirements.',
+        ja: 'この欄は手動メモ用です。データに無い細かいビルド指定や注意点を追記できます。',
+        en: 'This section is a manual notes slot for build details or caveats the dataset does not expose.',
       },
     ],
-    source: { ja: '手動メモ', en: 'Manual note' },
+    source: { ja: '手動メモ（随時追記）', en: 'Manual note (extend as needed)' },
   },
 ];
 

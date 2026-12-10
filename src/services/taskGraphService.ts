@@ -195,6 +195,8 @@ export interface UnlockSource {
 
 export interface UnlockIndexEntry {
   key: string;
+  /** Item id used for favorites / deep links; null for keyword-only placeholders. */
+  itemId: string | null;
   itemName: string;
   shortName: string;
   iconLink: string | null;
@@ -214,6 +216,7 @@ export interface RequiredItemSource {
 
 export interface RequiredItemEntry {
   key: string;
+  itemId: string;
   itemName: string;
   shortName: string;
   iconLink: string | null;
@@ -242,6 +245,7 @@ export function buildUnlockIndex(tasks: TaskNode[]): UnlockIndexEntry[] {
       if (!entry) {
         entry = {
           key,
+          itemId: unlock.itemId,
           itemName: unlock.itemName,
           shortName: unlock.shortName,
           iconLink: unlock.iconLink,
@@ -272,6 +276,7 @@ export function buildUnlockIndex(tasks: TaskNode[]): UnlockIndexEntry[] {
     if (matched) continue;
     entries.push({
       key: `priority:${priority.id}`,
+      itemId: null,
       itemName: priorityLabel(priority, 'en'),
       shortName: priority.label.ja,
       iconLink: null,
@@ -304,6 +309,7 @@ export function buildRequiredItemIndex(tasks: TaskNode[]): RequiredItemEntry[] {
       if (!entry) {
         entry = {
           key,
+          itemId: objective.item.id,
           itemName: objective.item.name,
           shortName: objective.item.shortName,
           iconLink: objective.item.iconLink,

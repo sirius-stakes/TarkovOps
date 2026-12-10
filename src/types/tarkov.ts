@@ -1,10 +1,14 @@
 export type Lang = 'ja' | 'en';
 
+export type ThemeMode = 'dark' | 'light';
+
 /** ------------------------------------------------------------------
- * Raw tarkov.dev GraphQL payload types.
- * These types describe only fields requested by this app. Every field
- * is nullable because the API can change / omit values; normalization
- * always goes through type guards in `tarkovApi.ts`.
+ * Raw json.tarkov.dev / legacy fallback payload types.
+ *
+ * `json.tarkov.dev` exposes IDs and translation keys; the fetch script
+ * resolves them into the hybrid shape below. The same guards in
+ * `tarkovApi.ts` still accept the older embedded-item shape used by the
+ * bundled fallback so both paths can coexist.
  * ------------------------------------------------------------------ */
 
 export interface RawItemRef {
@@ -13,7 +17,7 @@ export interface RawItemRef {
   shortName?: string | null;
   iconLink?: string | null;
   gridImageLink?: string | null;
-  categories?: RawItemCategory[] | null;
+  categories?: RawItemCategory[] | string[] | null;
 }
 
 export interface RawTrader {
@@ -30,7 +34,7 @@ export interface RawMap {
 
 export interface RawTaskRequirement {
   task: { id: string; name: string } | null;
-  /** tarkov.dev currently returns an array of statuses for this field. */
+  /** json.tarkov.dev returns an array of statuses for this field. */
   status?: string | string[] | null;
 }
 
@@ -43,16 +47,20 @@ export interface RawTaskObjective {
   type: string;
   description?: string | null;
   optional?: boolean | null;
-  /** Deprecated upstream field, still populated; `items` is the modern shape. */
+  /** Deprecated embedded-object field kept for fallback compatibility. */
   item?: RawItemRef | null;
-  items?: RawItemRef[] | null;
+  /** Alternative embedded items (legacy shape). */
+  items?: RawItemRef[] | string[] | null;
+  /** Slim static shape: item IDs resolved against the dataset item index. */
+  itemIds?: string[] | null;
   count?: number | null;
   foundInRaid?: boolean | null;
 }
 
 export interface RawOfferUnlock {
   item?: (RawItemRef & { categories?: RawItemCategory[] | null }) | null;
-  trader?: { name: string; normalizedName: string } | null;
+  itemId?: string | null;
+  trader?: { id?: string | null; name: string; normalizedName?: string | null } | null;
   level?: number | null;
 }
 
@@ -77,6 +85,9 @@ export interface RawTask {
   taskRequirements?: RawTaskRequirement[] | null;
   objectives?: RawTaskObjective[] | null;
   finishRewards?: RawTaskRewards | null;
+  /** Slim static shape: unlock rewards are stored separately. */
+  unlocks?: RawOfferUnlock[] | null;
+  traderStanding?: RawTraderStandingReward[] | null;
 }
 
 export interface RawAmmo {
@@ -84,6 +95,41 @@ export interface RawAmmo {
   caliber?: string | null;
   penetrationPower?: number | null;
   damage?: number | null;
+}
+
+export interface RawItem {
+  id: string;
+  name: string;
+  shortName?: string | null;
+  iconLink?: string | null;
+  gridImageLink?: string | null;
+  types?: string[] | null;
+  cashOffers?: RawItemOffer[] | null;
+}
+
+export interface RawItemOffer {
+  traderId?: string | null;
+  traderName?: string | null;
+  traderNormalized?: string | null;
+  price?: number | null;
+  currency?: string | null;
+  minTraderLevel?: number | null;
+}
+
+export interface RawBarterRequirement {
+  itemId: string;
+  count: number;
+}
+
+export interface RawBarter {
+  id: string;
+  traderId?: string | null;
+  traderName?: string | null;
+  traderNormalized?: string | null;
+  level?: number | null;
+  requiredItems?: RawBarterRequirement[] | null;
+  offeredItemId?: string | null;
+  offeredCount?: number | null;
 }
 
 /** Normalized models used inside the app. */
@@ -97,6 +143,36 @@ export interface ItemRef {
   categories: string[];
 }
 
+export interface ItemCashOffer {
+  traderId: string;
+  traderName: string;
+  traderNormalized: string;
+  price: number | null;
+  currency: string;
+  minTraderLevel: number;
+}
+
+export interface ItemModel extends ItemRef {
+  types: string[];
+  cashOffers: ItemCashOffer[];
+}
+
+export interface BarterRequirement {
+  itemId: string;
+  count: number;
+}
+
+export interface BarterOfferModel {
+  id: string;
+  traderId: string;
+  traderName: string;
+  traderNormalized: string;
+  level: number;
+  requiredItems: BarterRequirement[];
+  offeredItemId: string;
+  offeredCount: number;
+}
+
 export interface TraderRef {
   id: string;
   name: string;
@@ -108,7 +184,10 @@ export interface ObjectiveModel {
   type: string;
   description: string;
   optional: boolean;
+  /** Primary item (first alternative) kept for existing callers. */
   item: ItemRef | null;
+  /** Every alternative accepted by the objective, when known. */
+  items: ItemRef[];
   count: number | null;
   foundInRaid: boolean;
 }
@@ -165,6 +244,8 @@ export type TaskStatus = 'completed' | 'ready' | 'locked';
 export interface TaskDataset {
   tasks: TaskNode[];
   ammo: AmmoModel[];
+  items: ItemModel[];
+  barters: BarterOfferModel[];
   source: DataSource;
   fetchedAt: number;
   lang: Lang;
@@ -173,11 +254,13 @@ export interface TaskDataset {
 
 /** Cache record persisted for 24h per language. */
 export interface CachedDataset {
-  version: 2;
+  version: 3;
   lang: Lang;
   fetchedAt: number;
   tasks: TaskNode[];
   ammo: AmmoModel[];
+  items: ItemModel[];
+  barters: BarterOfferModel[];
 }
 
 export interface DataLoadResult {
@@ -193,6 +276,22 @@ export interface StaticTaskPayload {
   generatedAt: number;
   source: string;
   tasks: RawTask[];
+}
+
+export interface StaticItemPayload {
+  version: number;
+  lang: Lang;
+  generatedAt: number;
+  source: string;
+  items: RawItem[];
+}
+
+export interface StaticBarterPayload {
+  version: number;
+  lang: Lang;
+  generatedAt: number;
+  source: string;
+  barters: RawBarter[];
 }
 
 export interface StaticAmmoPayload {

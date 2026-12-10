@@ -40,8 +40,10 @@ interface ReverseLookupBarProps {
   graph: TaskGraph;
   lang: Lang;
   completedSet: ReadonlySet<string>;
+  favoriteItemSet: ReadonlySet<string>;
   onFocusTask: (taskId: string) => void;
   onToggleTask: (taskId: string) => void;
+  onToggleFavoriteItem: (itemId: string) => void;
 }
 
 const MODE_LABELS: Record<LookupMode, { ja: string; en: string; placeholderJa: string; placeholderEn: string }> = {
@@ -76,24 +78,31 @@ export function ReverseLookupBar({
   graph,
   lang,
   completedSet,
+  favoriteItemSet,
   onFocusTask,
   onToggleTask,
+  onToggleFavoriteItem,
 }: ReverseLookupBarProps) {
   const [mode, setMode] = useState<LookupMode>('unlock');
   const [query, setQuery] = useState('');
   const [target, setTarget] = useState<TargetSelection | null>(null);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
 
   const unlockIndex = useMemo(() => buildUnlockIndex(tasks), [tasks]);
   const requiredIndex = useMemo(() => buildRequiredItemIndex(tasks), [tasks]);
 
-  const unlockResults = useMemo(
-    () => searchUnlockEntries(unlockIndex, query).slice(0, 12),
-    [unlockIndex, query],
-  );
-  const requiredResults = useMemo(
-    () => searchRequiredItems(requiredIndex, query).slice(0, 12),
-    [requiredIndex, query],
-  );
+  const unlockResults = useMemo(() => {
+    const filtered = searchUnlockEntries(unlockIndex, query).filter(
+      (entry) => !favoritesOnly || (entry.itemId !== null && favoriteItemSet.has(entry.itemId)),
+    );
+    return filtered.slice(0, 12);
+  }, [unlockIndex, query, favoritesOnly, favoriteItemSet]);
+  const requiredResults = useMemo(() => {
+    const filtered = searchRequiredItems(requiredIndex, query).filter(
+      (entry) => !favoritesOnly || favoriteItemSet.has(entry.itemId),
+    );
+    return filtered.slice(0, 12);
+  }, [requiredIndex, query, favoritesOnly, favoriteItemSet]);
   const taskResults = useMemo(
     () => searchTasks(tasks, query, lang).slice(0, 12),
     [tasks, query, lang],
@@ -133,14 +142,37 @@ export function ReverseLookupBar({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
         <div className="flex items-center gap-2">
           <Route className="h-3.5 w-3.5 text-amber" />
-          <span className="kicker text-ink/80">REVERSE LOOKUP</span>
+          <span className="kicker text-ink/80">{text(lang, '逆算検索', 'REVERSE LOOKUP')}</span>
           <span className="hidden font-mono text-[10px] text-muted/60 sm:inline">
             {text(lang, '目標から前提ルートを逆算', 'Trace prerequisites backwards from a target')}
           </span>
         </div>
-        <span className="font-mono text-[10px] text-muted/60">
-          {resultCount} {text(lang, '件', 'RESULTS')}
-        </span>
+        <div className="flex items-center gap-2">
+          {mode !== 'task' && (
+            <button
+              type="button"
+              onClick={() => setFavoritesOnly((current) => !current)}
+              aria-pressed={favoritesOnly}
+              className={classNames(
+                'inline-flex items-center gap-1 border px-1.5 py-0.5 font-mono text-[10px] tracking-wider transition-colors',
+                favoritesOnly
+                  ? 'border-amber/50 bg-amber/10 text-amber-soft'
+                  : 'border-line text-muted hover:text-ink',
+              )}
+              title={
+                favoritesOnly
+                  ? text(lang, 'お気に入り指定を解除', 'Show all items')
+                  : text(lang, 'お気に入りのみ表示', 'Show favorites only')
+              }
+            >
+              <Star className={classNames('h-2.5 w-2.5', favoritesOnly && 'fill-amber')} />
+              {text(lang, 'お気に入り', 'FAVORITES')}
+            </button>
+          )}
+          <span className="font-mono text-[10px] text-muted/60">
+            {resultCount} {text(lang, '件', 'RESULTS')}
+          </span>
+        </div>
       </div>
 
       <div className="space-y-3 p-3">
@@ -201,50 +233,71 @@ export function ReverseLookupBar({
               const selected = target?.key === `unlock:${entry.key}`;
               const name = displayEntryName(entry.itemName, entry.priority?.id, lang);
               const firstSource = entry.sources[0];
+              const itemId = entry.itemId;
+              const favorite = itemId ? favoriteItemSet.has(itemId) : false;
               return (
-                <button
+                <div
                   key={entry.key}
-                  type="button"
-                  onClick={() =>
-                    selectTarget({
-                      key: `unlock:${entry.key}`,
-                      kind: 'unlock',
-                      label: name,
-                      taskIds: entry.sources.map((source) => source.taskId),
-                    })
-                  }
                   className={classNames(
-                    'group flex items-start gap-2 border px-2.5 py-2 text-left transition-colors',
+                    'group flex items-stretch border transition-colors',
                     selected
                       ? 'border-amber/60 bg-amber/10'
                       : 'border-line bg-panel2/40 hover:border-amber/40 hover:bg-panel2',
                   )}
                 >
-                  <ItemIcon
-                    iconLink={entry.iconLink}
-                    gridImageLink={entry.gridImageLink}
-                    name={entry.itemName}
-                    categories={entry.categories}
-                    size="sm"
-                    className="mt-0.5"
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5">
-                      {entry.priority && <Star className="h-2.5 w-2.5 shrink-0 text-amber" />}
-                      <span className="truncate text-xs font-medium text-ink">{name}</span>
-                      <span className="shrink-0 font-mono text-[9px] text-muted/50">
-                        {entry.shortName}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      selectTarget({
+                        key: `unlock:${entry.key}`,
+                        kind: 'unlock',
+                        label: name,
+                        taskIds: entry.sources.map((source) => source.taskId),
+                      })
+                    }
+                    className="flex min-w-0 flex-1 items-start gap-2 px-2.5 py-2 text-left"
+                  >
+                    <ItemIcon
+                      iconLink={entry.iconLink}
+                      gridImageLink={entry.gridImageLink}
+                      name={entry.itemName}
+                      categories={entry.categories}
+                      size="sm"
+                      className="mt-0.5"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-1.5">
+                        {entry.priority && <Star className="h-2.5 w-2.5 shrink-0 text-amber" />}
+                        <span className="truncate text-xs font-medium text-ink">{name}</span>
+                        <span className="shrink-0 font-mono text-[9px] text-muted/50">
+                          {entry.shortName}
+                        </span>
+                      </span>
+                      <span className="mt-0.5 block truncate font-mono text-[9px] uppercase tracking-wide text-muted/70">
+                        {firstSource
+                          ? `${firstSource.taskName} · ${firstSource.traderName} LL${firstSource.level}`
+                          : text(lang, 'タスクデータなし', 'NO TASK DATA')}
+                        {entry.sources.length > 1 && ` +${entry.sources.length - 1}`}
                       </span>
                     </span>
-                    <span className="mt-0.5 block truncate font-mono text-[9px] uppercase tracking-wide text-muted/70">
-                      {firstSource
-                        ? `${firstSource.taskName} · ${firstSource.traderName} LL${firstSource.level}`
-                        : text(lang, 'タスクデータなし', 'NO TASK DATA')}
-                      {entry.sources.length > 1 && ` +${entry.sources.length - 1}`}
-                    </span>
-                  </span>
-                  <ArrowUpRight className="mt-0.5 h-3 w-3 shrink-0 text-muted/40 group-hover:text-amber" />
-                </button>
+                    <ArrowUpRight className="mt-0.5 h-3 w-3 shrink-0 text-muted/40 group-hover:text-amber" />
+                  </button>
+                  {itemId && (
+                    <button
+                      type="button"
+                      onClick={() => onToggleFavoriteItem(itemId)}
+                      aria-pressed={favorite}
+                      aria-label={
+                        favorite
+                          ? text(lang, 'お気に入りから外す', 'Remove from favorites')
+                          : text(lang, 'お気に入りに追加', 'Add to favorites')
+                      }
+                      className="flex w-7 shrink-0 items-center justify-center border-l border-line/70 text-muted/50 transition-colors hover:text-amber"
+                    >
+                      <Star className={classNames('h-3 w-3', favorite && 'fill-amber text-amber')} />
+                    </button>
+                  )}
+                </div>
               );
             })}
 
@@ -253,50 +306,68 @@ export function ReverseLookupBar({
               const selected = target?.key === `required:${entry.key}`;
               const name = displayEntryName(entry.itemName, entry.priority?.id, lang);
               const firstSource = entry.sources[0];
+              const favorite = favoriteItemSet.has(entry.itemId);
               return (
-                <button
+                <div
                   key={entry.key}
-                  type="button"
-                  onClick={() =>
-                    selectTarget({
-                      key: `required:${entry.key}`,
-                      kind: 'required',
-                      label: name,
-                      taskIds: entry.sources.map((source) => source.taskId),
-                    })
-                  }
                   className={classNames(
-                    'group flex items-start gap-2 border px-2.5 py-2 text-left transition-colors',
+                    'group flex items-stretch border transition-colors',
                     selected
                       ? 'border-amber/60 bg-amber/10'
                       : 'border-line bg-panel2/40 hover:border-amber/40 hover:bg-panel2',
                   )}
                 >
-                  <ItemIcon
-                    iconLink={entry.iconLink}
-                    gridImageLink={entry.gridImageLink}
-                    name={entry.itemName}
-                    categories={entry.categories}
-                    size="sm"
-                    className="mt-0.5"
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5">
-                      {entry.priority && <Star className="h-2.5 w-2.5 shrink-0 text-amber" />}
-                      <span className="truncate text-xs font-medium text-ink">{name}</span>
-                      {firstSource?.foundInRaid && (
-                        <span className="chip border-danger/40 bg-danger/10 text-danger">FiR</span>
-                      )}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      selectTarget({
+                        key: `required:${entry.key}`,
+                        kind: 'required',
+                        label: name,
+                        taskIds: entry.sources.map((source) => source.taskId),
+                      })
+                    }
+                    className="flex min-w-0 flex-1 items-start gap-2 px-2.5 py-2 text-left"
+                  >
+                    <ItemIcon
+                      iconLink={entry.iconLink}
+                      gridImageLink={entry.gridImageLink}
+                      name={entry.itemName}
+                      categories={entry.categories}
+                      size="sm"
+                      className="mt-0.5"
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-1.5">
+                        {entry.priority && <Star className="h-2.5 w-2.5 shrink-0 text-amber" />}
+                        <span className="truncate text-xs font-medium text-ink">{name}</span>
+                        {firstSource?.foundInRaid && (
+                          <span className="chip border-danger/40 bg-danger/10 text-danger">FiR</span>
+                        )}
+                      </span>
+                      <span className="mt-0.5 block truncate font-mono text-[9px] uppercase tracking-wide text-muted/70">
+                        {firstSource
+                          ? `${firstSource.taskName}${firstSource.count ? ` ×${firstSource.count}` : ''}`
+                          : text(lang, 'タスクデータなし', 'NO TASK DATA')}
+                        {entry.sources.length > 1 && ` +${entry.sources.length - 1}`}
+                      </span>
                     </span>
-                    <span className="mt-0.5 block truncate font-mono text-[9px] uppercase tracking-wide text-muted/70">
-                      {firstSource
-                        ? `${firstSource.taskName}${firstSource.count ? ` ×${firstSource.count}` : ''}`
-                        : text(lang, 'タスクデータなし', 'NO TASK DATA')}
-                      {entry.sources.length > 1 && ` +${entry.sources.length - 1}`}
-                    </span>
-                  </span>
-                  <ArrowUpRight className="mt-0.5 h-3 w-3 shrink-0 text-muted/40 group-hover:text-amber" />
-                </button>
+                    <ArrowUpRight className="mt-0.5 h-3 w-3 shrink-0 text-muted/40 group-hover:text-amber" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onToggleFavoriteItem(entry.itemId)}
+                    aria-pressed={favorite}
+                    aria-label={
+                      favorite
+                        ? text(lang, 'お気に入りから外す', 'Remove from favorites')
+                        : text(lang, 'お気に入りに追加', 'Add to favorites')
+                    }
+                    className="flex w-7 shrink-0 items-center justify-center border-l border-line/70 text-muted/50 transition-colors hover:text-amber"
+                  >
+                    <Star className={classNames('h-3 w-3', favorite && 'fill-amber text-amber')} />
+                  </button>
+                </div>
               );
             })}
 
@@ -356,11 +427,17 @@ export function ReverseLookupBar({
           {resultCount === 0 && (
             <div className="col-span-full flex items-center gap-2 border border-dashed border-line px-3 py-4 text-xs text-muted">
               <Info className="h-3.5 w-3.5 shrink-0" />
-              {text(
-                lang,
-                '一致するデータがありません。別のキーワードを試すか、Syncで最新データを取得してください。',
-                'No matching data. Try another keyword or run a sync to refresh the dataset.',
-              )}
+              {favoritesOnly
+                ? text(
+                    lang,
+                    'お気に入りに一致するアイテムがありません。結果の★から追加できます。',
+                    'No favorite items match. Add one with the ★ button on a result.',
+                  )
+                : text(
+                    lang,
+                    '一致するデータがありません。別のキーワードを試すか、Syncで最新データを取得してください。',
+                    'No matching data. Try another keyword or run a sync to refresh the dataset.',
+                  )}
             </div>
           )}
         </div>
@@ -370,7 +447,9 @@ export function ReverseLookupBar({
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber/20 px-3 py-2">
               <div className="flex min-w-0 items-center gap-2">
                 <Route className="h-3.5 w-3.5 shrink-0 text-amber" />
-                <span className="kicker text-amber-soft">SHORTEST PREREQUISITE ROUTE</span>
+                <span className="kicker text-amber-soft">
+                  {text(lang, '最短達成ルート', 'SHORTEST PREREQUISITE ROUTE')}
+                </span>
                 <span className="truncate text-xs text-ink">{target.label}</span>
               </div>
               <div className="flex items-center gap-2 font-mono text-[10px] text-muted">

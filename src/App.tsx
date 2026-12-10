@@ -64,7 +64,16 @@ function PhasePlaceholder({ lang, phase, titleJa, titleEn, ja, en }: {
 export default function App() {
   const profileCtl = useUserProfile();
   const lang: Lang = profileCtl.profile.lang;
+  const theme = profileCtl.profile.theme;
   const data = useTarkovData(lang);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    root.lang = lang;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#F4F2EC' : '#121411');
+  }, [theme, lang]);
 
   const [activeTab, setActiveTab] = useState<AppTab>('taskFlow');
   const [traderOpen, setTraderOpen] = useState(false);
@@ -111,6 +120,8 @@ export default function App() {
         onOpenTraders={() => setTraderOpen(true)}
         onOpenProfile={() => setProfileOpen(true)}
         onLangChange={profileCtl.setLang}
+        theme={theme}
+        onToggleTheme={profileCtl.toggleTheme}
         traders={profileCtl.profile.traders}
       />
 
@@ -143,8 +154,8 @@ export default function App() {
                 {bannerMessage ??
                   text(
                     lang,
-                    'tarkov.dev に接続できないため、同梱データを表示しています。',
-                    'tarkov.dev is unreachable; bundled fallback data is displayed.',
+                    'json.tarkov.dev に接続できないため、同梱データを表示しています。',
+                    'json.tarkov.dev is unreachable; bundled fallback data is displayed.',
                   )}
               </p>
               <p className="mt-0.5 font-mono text-[10px] text-muted/60">
@@ -175,7 +186,11 @@ export default function App() {
               dataset={dataset}
               lang={lang}
               completedSet={profileCtl.completedSet}
+              favoriteTaskSet={profileCtl.favoriteTaskSet}
+              favoriteItemSet={profileCtl.favoriteItemSet}
               onToggleTask={profileCtl.toggleTask}
+              onToggleFavoriteTask={profileCtl.toggleFavoriteTask}
+              onToggleFavoriteItem={profileCtl.toggleFavoriteItem}
             />
           ) : (
             <div className="panel flex min-h-[50vh] flex-col items-center justify-center gap-3 px-4 py-10 text-center">

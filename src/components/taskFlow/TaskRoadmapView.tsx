@@ -193,7 +193,7 @@ export function TaskRoadmapView({
           <div className="min-w-0">
             <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest2 text-muted">
               <Route className="h-3.5 w-3.5 text-amber" />
-              ROADMAP / STEP ORDER
+              {text(lang, 'ロードマップ / 手順', 'ROADMAP / STEP ORDER')}
             </div>
             <h2 className="mt-1 flex items-center gap-2 font-display text-lg font-semibold tracking-wide sm:text-xl">
               <Target className="h-4 w-4 shrink-0 text-amber" />
@@ -231,7 +231,7 @@ export function TaskRoadmapView({
           {requiredItems.length > 0 && (
             <div>
               <div className="mb-1.5 font-mono text-[9px] uppercase tracking-wider text-muted/70">
-                REQUIRED ITEMS
+                {text(lang, '要求アイテム', 'REQUIRED ITEMS')}
               </div>
               <ul className="space-y-1">
                 {requiredItems.map((item, index) => (
@@ -257,7 +257,7 @@ export function TaskRoadmapView({
           {unlockedItems.length > 0 && (
             <div>
               <div className="mb-1.5 font-mono text-[9px] uppercase tracking-wider text-ok/80">
-                UNLOCK REWARDS
+                {text(lang, '解放報酬', 'UNLOCK REWARDS')}
               </div>
               <ul className="space-y-1">
                 {unlockedItems.map((unlock) => (

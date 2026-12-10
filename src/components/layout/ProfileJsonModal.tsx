@@ -128,8 +128,8 @@ export function ProfileJsonModal({
             <p className="mt-1 text-xs leading-relaxed text-muted">
               {text(
                 lang,
-                '完了タスク・トレーダーLL・言語設定をJSONでバックアップ／共有できます。',
-                'Back up or share completed tasks, trader levels and language settings as JSON.',
+                '完了タスク・お気に入り・テーマ・トレーダーLL・言語設定をJSONでバックアップ／共有できます。',
+                'Back up or share completed tasks, favorites, theme, trader levels and language settings as JSON.',
               )}
             </p>
           </div>
@@ -139,18 +139,24 @@ export function ProfileJsonModal({
         </header>
 
         <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <div className="border border-line bg-panel2/60 p-2.5">
-              <div className="kicker">COMPLETED</div>
+              <div className="kicker">{text(lang, '完了', 'COMPLETED')}</div>
               <div className="mt-1 font-mono text-sm text-ok">{profile.completedTaskIds.length}</div>
             </div>
             <div className="border border-line bg-panel2/60 p-2.5">
-              <div className="kicker">LANG</div>
+              <div className="kicker">{text(lang, 'お気に入り', 'FAVORITES')}</div>
+              <div className="mt-1 font-mono text-sm text-amber-soft">
+                {profile.favoriteTaskIds.length + profile.favoriteItemIds.length}
+              </div>
+            </div>
+            <div className="border border-line bg-panel2/60 p-2.5">
+              <div className="kicker">{text(lang, '言語', 'LANG')}</div>
               <div className="mt-1 font-mono text-sm uppercase text-ink">{profile.lang}</div>
             </div>
             <div className="border border-line bg-panel2/60 p-2.5">
-              <div className="kicker">LOADOUTS</div>
-              <div className="mt-1 font-mono text-sm text-ink">{profile.savedLoadouts.length}</div>
+              <div className="kicker">{text(lang, 'テーマ', 'THEME')}</div>
+              <div className="mt-1 font-mono text-sm uppercase text-ink">{profile.theme}</div>
             </div>
           </div>
 
