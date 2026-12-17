@@ -81,35 +81,35 @@ const STATUS_META: Record<
   completed: {
     icon: CheckCircle2,
     accent: 'bg-ok',
-    shell: 'border-ok/35 bg-ok/[0.04] hover:border-ok/65',
+    shell: 'border-ok/30 bg-ok/[0.04] hover:border-ok/55',
     iconClass: 'text-ok',
     badge: 'status-completed',
     ja: '完了',
-    en: 'DONE',
+    en: 'Completed',
   },
   ready: {
     icon: Circle,
     accent: 'bg-amber',
-    shell: 'border-amber/40 bg-amber/[0.06] hover:border-amber/70',
+    shell: 'border-amber/35 bg-amber/[0.05] hover:border-amber/60',
     iconClass: 'text-amber',
     badge: 'status-ready',
-    ja: '進行可能',
-    en: 'READY',
+    ja: '受注可能',
+    en: 'Ready',
   },
   locked: {
     icon: Lock,
     accent: 'bg-locked',
     shell: 'border-line bg-panel2/40 hover:border-locked/70',
-    iconClass: 'text-muted/60',
+    iconClass: 'text-muted',
     badge: 'status-locked',
-    ja: '未解放',
-    en: 'LOCKED',
+    ja: 'ロック中',
+    en: 'Locked',
   },
 };
 
 const ZOOM_STEPS = [0.72, 0.86, 1, 1.14, 1.28];
 const DEFAULT_ZOOM_INDEX = 2;
-const STAGE_WIDTH = 196;
+const STAGE_WIDTH = 252;
 const UNKNOWN_TRADER_KEY = '__unknown_trader__';
 
 interface RoadmapTaskEntry {
@@ -222,101 +222,101 @@ function RoadmapTaskNode({
     <div
       data-roadmap-task={task.id}
       className={classNames(
-        'group relative flex border transition-colors',
+        'group relative flex overflow-hidden rounded-md border transition-colors',
         meta.shell,
-        entry.isTarget && 'outline outline-1 outline-offset-1 outline-amber/60',
+        entry.isTarget && 'outline outline-2 outline-offset-1 outline-amber/70',
         !entry.isTarget && entry.onTargetRoute && 'ring-1 ring-amber/40',
         !entry.isTarget && !entry.onTargetRoute && entry.onFavoriteRoute && 'ring-1 ring-amber/25',
         entry.dimmed && 'opacity-30',
       )}
     >
-      <span className={classNames('absolute inset-y-0 left-0 w-[2px]', meta.accent)} aria-hidden="true" />
-      {entry.isTarget && (
-        <span className="absolute inset-x-0 top-0 h-[2px] bg-amber" aria-hidden="true" />
-      )}
+      <span className={classNames('absolute inset-y-0 left-0 w-[3px]', meta.accent)} aria-hidden="true" />
 
       <button
         type="button"
         onClick={() => onFocusTask(task.id)}
         title={task.name}
         aria-label={`${task.name} / ${task.trader?.name ?? '—'} / ${statusLabel}`}
-        className="flex min-w-0 flex-1 flex-col gap-1 px-2 py-1.5 pl-2.5 text-left"
+        className="flex min-w-0 flex-1 flex-col gap-1.5 px-3 py-2 pl-3.5 text-left"
       >
-        <span className="flex items-start gap-1">
-          <StatusIcon className={classNames('mt-[1px] h-3 w-3 shrink-0', meta.iconClass)} aria-hidden="true" />
-          <span className="line-clamp-2 min-w-0 flex-1 text-[11px] font-medium leading-[1.3] text-ink">
+        <span className="flex items-start gap-1.5">
+          <StatusIcon className={classNames('mt-0.5 h-3.5 w-3.5 shrink-0', meta.iconClass)} aria-hidden="true" />
+          <span className="line-clamp-2 min-w-0 flex-1 text-[13px] font-medium leading-snug text-ink">
             {task.name}
           </span>
           {entry.priorityUnlock && (
             <span
-              className="mt-1 h-1.5 w-1.5 shrink-0 bg-amber"
+              className="shrink-0"
               title={text(lang, '優先アイテムを解放', 'Unlocks a priority item')}
               aria-label={text(lang, '優先アイテムを解放', 'Unlocks a priority item')}
-            />
+            >
+              <Star className="mt-0.5 h-3 w-3 fill-amber text-amber" />
+            </span>
           )}
         </span>
 
-        <span className="flex items-center justify-between gap-1 font-mono text-[9px] uppercase tracking-wide text-muted/65">
-          <span className="flex min-w-0 items-center gap-1">
+        <span className="flex items-center justify-between gap-2 text-xs text-muted">
+          <span className="flex min-w-0 items-center gap-1.5">
             {task.map ? (
               <>
-                <MapPin className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
                 <span className="truncate">{task.map.name}</span>
               </>
             ) : (
-              <UserRound className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+              <UserRound className="h-3 w-3 shrink-0" aria-hidden="true" />
             )}
-            <span className="shrink-0 text-muted/45">L{task.minPlayerLevel}</span>
+            <span className="shrink-0">Lv.{task.minPlayerLevel}</span>
           </span>
-          <span className="flex shrink-0 items-center gap-1">
-            {hasCash && (
-              <span
-                title={text(lang, '現金購入あり', 'Cash purchase available')}
-                aria-label={text(lang, '現金購入あり', 'Cash purchase available')}
-              >
-                <Coins className="h-2.5 w-2.5 text-ok" aria-hidden="true" />
-              </span>
-            )}
-            {hasBarter && (
-              <span
-                title={text(lang, '物々交換あり', 'Barter available')}
-                aria-label={text(lang, '物々交換あり', 'Barter available')}
-              >
-                <ArrowLeftRight className="h-2.5 w-2.5 text-amber" aria-hidden="true" />
-              </span>
-            )}
-          </span>
+          {(hasCash || hasBarter) && (
+            <span className="flex shrink-0 items-center gap-1.5">
+              {hasCash && (
+                <span
+                  title={text(lang, '現金購入あり', 'Cash purchase available')}
+                  aria-label={text(lang, '現金購入あり', 'Cash purchase available')}
+                >
+                  <Coins className="h-3 w-3 text-ok" aria-hidden="true" />
+                </span>
+              )}
+              {hasBarter && (
+                <span
+                  title={text(lang, '物々交換あり', 'Barter available')}
+                  aria-label={text(lang, '物々交換あり', 'Barter available')}
+                >
+                  <ArrowLeftRight className="h-3 w-3 text-amber" aria-hidden="true" />
+                </span>
+              )}
+            </span>
+          )}
         </span>
 
-        <span className="flex items-center gap-1.5 pt-0.5">
+        <span className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-muted">
           <span
             className={classNames(
-              'inline-flex items-center gap-0.5 font-mono text-[8px]',
-              task.requirements.length > 0 ? 'text-muted/60' : 'text-muted/30',
+              'inline-flex items-center gap-1 text-muted',
+              task.requirements.length === 0 && 'opacity-65',
             )}
             title={text(lang, `前提 ${task.requirements.length}`, `${task.requirements.length} prerequisite(s)`)}
           >
-            <GitBranch className="h-2 w-2" />
-            {task.requirements.length}
+            <GitBranch className="h-3 w-3" />
+            {text(lang, `前提 ${task.requirements.length}`, `${task.requirements.length} pre`)}
           </span>
-          <span className="text-muted/20">→</span>
           <span
             className={classNames(
-              'inline-flex items-center gap-0.5 font-mono text-[8px]',
-              entry.downstreamCount > 0 ? 'text-muted/60' : 'text-muted/30',
+              'inline-flex items-center gap-1 text-muted',
+              entry.downstreamCount === 0 && 'opacity-65',
             )}
             title={text(lang, `派生 ${entry.downstreamCount}`, `${entry.downstreamCount} unlock(s)`)}
           >
-            <Unlock className="h-2 w-2" />
-            {entry.downstreamCount}
+            <Unlock className="h-3 w-3" />
+            {text(lang, `解放 ${entry.downstreamCount}`, `${entry.downstreamCount} unlock`)}
           </span>
           {entry.itemObjectiveCount > 0 && (
             <span
-              className="ml-auto inline-flex items-center gap-0.5 font-mono text-[8px] text-muted/50"
+              className="inline-flex items-center gap-1 text-muted"
               title={text(lang, `要求品 ${entry.itemObjectiveCount}`, `${entry.itemObjectiveCount} item objective(s)`)}
             >
-              <Package className="h-2 w-2" />
-              {entry.itemObjectiveCount}
+              <Package className="h-3 w-3" />
+              {text(lang, `要求品 ${entry.itemObjectiveCount}`, `${entry.itemObjectiveCount} item`)}
             </span>
           )}
         </span>
@@ -332,10 +332,10 @@ function RoadmapTaskNode({
             : text(lang, 'お気に入りに追加', 'Add to favorites')
         }
         title={entry.favorite ? text(lang, 'お気に入り解除', 'Unfavorite') : text(lang, 'お気に入り', 'Favorite')}
-        className="flex w-6 shrink-0 items-center justify-center border-l border-line/60 transition-colors hover:bg-amber/10"
+        className="flex w-7 shrink-0 items-center justify-center border-l border-line/60 transition-colors hover:bg-amber/10"
       >
         <Star
-          className={classNames('h-3 w-3', entry.favorite ? 'fill-amber text-amber' : 'text-muted/35')}
+          className={classNames('h-3.5 w-3.5', entry.favorite ? 'fill-amber text-amber' : 'text-muted/50')}
         />
       </button>
     </div>
@@ -367,45 +367,45 @@ function RoadmapTraderGroup({
   const hasTarget = group.tasks.some((entry) => entry.isTarget);
 
   return (
-    <div className="border-b border-line/30 last:border-b-0">
+    <div className="border-b border-line/40 last:border-b-0">
       <button
         type="button"
         onClick={() => onToggleGroup(groupKey)}
         aria-expanded={!collapsed}
-        className="flex w-full items-center gap-1 bg-panel/35 px-1 py-1 text-left transition-colors hover:bg-panel2/50"
+        className="flex w-full items-center gap-1.5 rounded px-2 py-1.5 text-left transition-colors hover:bg-panel2/50"
       >
         <ChevronRight
           className={classNames(
-            'h-3 w-3 shrink-0 text-muted/50 transition-transform',
+            'h-3.5 w-3.5 shrink-0 text-muted transition-transform',
             !collapsed && 'rotate-90',
           )}
           aria-hidden="true"
         />
-        <span className="min-w-0 flex-1 truncate font-mono text-[9px] tracking-wide text-muted/80">
+        <span className="min-w-0 flex-1 truncate text-xs font-medium text-muted">
           {group.label}
         </span>
         {hasTarget && (
           <Flag
-            className="h-2.5 w-2.5 shrink-0 text-amber"
+            className="h-3 w-3 shrink-0 text-amber"
             aria-label={text(lang, '選択中のタスクを含む', 'Contains the focused task')}
           />
         )}
         {matched !== group.tasks.length && (
           <span
             className={classNames(
-              'shrink-0 font-mono text-[8px]',
-              matched > 0 ? 'text-amber-soft' : 'text-muted/35',
+              'shrink-0 text-xs',
+              matched > 0 ? 'text-amber-soft' : 'text-muted',
             )}
             title={text(lang, `一致 ${matched} 件`, `${matched} matching`)}
           >
             {matched}
           </span>
         )}
-        <span className="shrink-0 font-mono text-[8px] text-muted/45">{group.tasks.length}</span>
+        <span className="shrink-0 text-xs text-muted">{group.tasks.length}</span>
       </button>
 
       {!collapsed && (
-        <div className="space-y-1 py-1">
+        <div className="space-y-1.5 pb-1.5">
           {group.tasks.map((entry) => (
             <RoadmapTaskNode
               key={entry.task.id}
@@ -425,7 +425,6 @@ function RoadmapTraderGroup({
 
 function RoadmapStageColumn({
   stage,
-  isLast,
   lang,
   itemsById,
   bartersByOfferedId,
@@ -435,7 +434,6 @@ function RoadmapStageColumn({
   onToggleFavoriteTask,
 }: {
   stage: RoadmapStage;
-  isLast: boolean;
   lang: Lang;
   itemsById: ReadonlyMap<string, ItemModel>;
   bartersByOfferedId: ReadonlyMap<string, BarterOfferModel[]>;
@@ -454,11 +452,11 @@ function RoadmapStageColumn({
       style={{ width: STAGE_WIDTH }}
       aria-label={text(lang, `第${stage.depth + 1}段階`, `Stage ${stage.depth + 1}`)}
     >
-      <header className="sticky top-0 z-10 border border-line bg-panel px-2 py-1.5 shadow-sm">
-        <div className="flex items-baseline gap-1.5">
-          <span className="font-mono text-[8px] tracking-widest text-muted/55">STAGE</span>
-          <span className="font-mono text-sm leading-none text-ink">
-            {String(stage.depth + 1).padStart(2, '0')}
+      <header className="sticky top-0 z-10 rounded-lg border border-line bg-panel px-3 py-2 shadow-sm">
+        <div className="flex items-center gap-1.5">
+          <span className="text-xs font-medium text-muted">{text(lang, '段階', 'Stage')}</span>
+          <span className="font-mono text-sm font-semibold leading-none text-ink">
+            {stage.depth + 1}
           </span>
           {stage.hasTarget && (
             <Flag
@@ -466,24 +464,21 @@ function RoadmapStageColumn({
               aria-label={text(lang, '選択中のタスクを含む', 'Contains the focused task')}
             />
           )}
-          <span className="ml-auto font-mono text-[9px] text-muted/65">
+          <span className="ml-auto font-mono text-xs text-muted">
             {stage.completed}/{stage.total}
           </span>
         </div>
-        <div className="mt-1 h-0.5 w-full bg-slot">
-          <div className="h-full bg-ok transition-[width]" style={{ width: `${ratio}%` }} />
+        <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-slot">
+          <div className="h-full rounded-full bg-ok transition-[width]" style={{ width: `${ratio}%` }} />
         </div>
-        <div
-          className={classNames(
-            'mt-0.5 text-right font-mono text-[8px] tracking-wide',
-            filtered ? 'text-amber-soft/90' : 'text-transparent',
-          )}
-        >
-          {text(lang, `一致 ${stage.matched}`, `${stage.matched} MATCH`)}
-        </div>
+        {filtered && (
+          <div className="mt-1 text-right text-xs text-amber-soft">
+            {text(lang, `一致 ${stage.matched} 件`, `${stage.matched} matching`)}
+          </div>
+        )}
       </header>
 
-      <div className="mt-1.5 border-l border-line/40 pl-1.5">
+      <div className="mt-2">
         {stage.groups.map((group) => {
           const groupKey = `${stage.depth}:${group.key}`;
           return (
@@ -502,15 +497,6 @@ function RoadmapStageColumn({
           );
         })}
       </div>
-
-      {!isLast && (
-        <div
-          className="pointer-events-none absolute right-0 top-12 flex h-6 w-5 items-center justify-center text-muted/25"
-          aria-hidden="true"
-        >
-          <ChevronRight className="h-3.5 w-3.5" />
-        </div>
-      )}
     </section>
   );
 }
@@ -641,7 +627,7 @@ export function TaskRoadmapView({
         if (!group) {
           group = {
             key,
-            label: entry.task.trader?.name ?? text(lang, 'トレーダー不明', 'NO TRADER'),
+            label: entry.task.trader?.name ?? text(lang, 'トレーダー不明', 'No trader'),
             tasks: [],
           };
           groupsByKey.set(key, group);
@@ -912,76 +898,61 @@ export function TaskRoadmapView({
 
   return (
     <section className="panel overflow-hidden">
-      <header className="border-b border-line px-3 py-2.5">
-        <div className="flex flex-wrap items-start justify-between gap-2">
+      <header className="border-b border-line px-4 py-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 font-mono text-[10px] tracking-widest text-muted">
-              <Route className="h-3.5 w-3.5 text-amber" />
-              {text(lang, 'シーケンスロードマップ', 'SEQUENCE ROADMAP')}
-            </div>
-            <h2 className="mt-1 font-display text-lg font-semibold tracking-wide sm:text-xl">
-              {text(lang, '依存段階マップ', 'DEPENDENCY STAGE MAP')}
+            <h2 className="flex items-center gap-2 font-display text-xl font-semibold tracking-wide">
+              <Route className="h-4 w-4 text-amber" />
+              {text(lang, 'タスクロードマップ', 'Task Roadmap')}
             </h2>
-            <p className="mt-0.5 max-w-2xl text-[11px] leading-relaxed text-muted">
+            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-muted">
               {text(
                 lang,
-                `前提の深さで ${stages.length} 段階に整理。左から右へ進行し、各段階はトレーダー別に並びます。`,
+                `前提の深さで ${stages.length} 段階に整理しています。左から右へ進み、各段階はトレーダー別に並びます。`,
                 `Arranged into ${stages.length} stages by prerequisite depth. Progress left to right; traders are grouped inside each stage.`,
               )}
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <div className="border border-ok/30 bg-ok/[0.06] px-2.5 py-1">
-              <div className="kicker">{text(lang, '完了', 'DONE')}</div>
-              <div className="font-mono text-sm text-ok">
-                {overall.completed}
-                <span className="text-muted/50">/{overall.total}</span>
-              </div>
+          <div className="w-full min-w-[180px] max-w-xs">
+            <div className="mb-1.5 flex items-center justify-between text-xs text-muted">
+              <span>
+                {text(lang, '完了', 'Completed')}{' '}
+                <span className="font-mono text-ink">
+                  {overall.completed}/{overall.total}
+                </span>
+              </span>
+              <span className="font-mono">{progress}%</span>
             </div>
-            <div className="border border-amber/30 bg-amber/[0.06] px-2.5 py-1">
-              <div className="kicker">{text(lang, '進行可能', 'READY')}</div>
-              <div className="font-mono text-sm text-amber-soft">{overall.ready}</div>
-            </div>
-            <div className="border border-line bg-panel2/50 px-2.5 py-1">
-              <div className="kicker">{text(lang, '段階', 'STAGES')}</div>
-              <div className="font-mono text-sm text-ink">{stages.length}</div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slot">
+              <div className="h-full rounded-full bg-ok transition-[width]" style={{ width: `${progress}%` }} />
             </div>
           </div>
         </div>
 
-        <div className="mt-2 flex items-center gap-2">
-          <div className="h-1 flex-1 bg-slot">
-            <div className="h-full bg-ok transition-[width]" style={{ width: `${progress}%` }} />
-          </div>
-          <span className="font-mono text-[9px] text-muted">
-            {overall.completed}/{overall.total} · {progress}%
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-sm bg-ok" /> {text(lang, '完了', 'Completed')}
           </span>
-        </div>
-
-        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[9px] tracking-wide text-muted/65">
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 bg-ok" /> {text(lang, '完了', 'COMPLETED')}
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-sm bg-amber" /> {text(lang, '受注可能', 'Ready')}
           </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 bg-amber" /> {text(lang, '進行可能', 'READY')}
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-sm bg-locked" /> {text(lang, 'ロック中', 'Locked')}
           </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="h-2 w-2 bg-locked" /> {text(lang, '未解放', 'LOCKED')}
+          <span className="inline-flex items-center gap-1.5">
+            <Star className="h-3 w-3 fill-amber text-amber" /> {text(lang, 'お気に入り', 'Favorite')}
           </span>
-          <span className="inline-flex items-center gap-1">
-            <Star className="h-2.5 w-2.5 fill-amber text-amber" /> {text(lang, 'お気に入り', 'FAVORITE')}
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Flag className="h-2.5 w-2.5 text-amber" /> {text(lang, '選択中', 'FOCUS')}
+          <span className="inline-flex items-center gap-1.5">
+            <Flag className="h-3 w-3 text-amber" /> {text(lang, '選択中', 'Focus')}
           </span>
         </div>
       </header>
 
-      <div className="flex flex-wrap items-center gap-2 border-b border-line px-2.5 py-2">
+      <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2.5 sm:px-4">
         <label className="relative min-w-[190px] flex-1 sm:max-w-xs">
           <Search
-            className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted/50"
+            className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
             aria-hidden="true"
           />
           <input
@@ -991,25 +962,25 @@ export function TaskRoadmapView({
             onKeyDown={(event) => {
               if (event.key === 'Escape') setQuery('');
             }}
-            placeholder={text(lang, 'タスク・トレーダー・報酬で検索', 'SEARCH TASKS, TRADERS, REWARDS')}
+            placeholder={text(lang, 'タスク・トレーダー・報酬で検索', 'Search tasks, traders, rewards')}
             aria-label={text(lang, 'ロードマップ内のタスク検索', 'Search tasks in the roadmap')}
-            className="input h-8 py-1 pl-7 pr-7 text-[11px]"
+            className="input h-9 py-1.5 pl-8 pr-8 text-[13px]"
           />
           {queryActive && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label={text(lang, '検索をクリア', 'Clear search')}
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 text-muted/60 transition-colors hover:text-ink"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted transition-colors hover:text-ink"
             >
-              <X className="h-3 w-3" />
+              <X className="h-3.5 w-3.5" />
             </button>
           )}
         </label>
 
         <div className="ml-auto flex flex-wrap items-center gap-1.5">
           <div
-            className="flex overflow-hidden border border-line bg-panel2/40"
+            className="flex overflow-hidden rounded-md border border-line bg-panel2/40"
             role="group"
             aria-label={text(lang, 'スクロール移動', 'Scroll controls')}
           >
@@ -1018,36 +989,36 @@ export function TaskRoadmapView({
               onClick={() => panByViewport(-0.6, 0)}
               aria-label={text(lang, '左に移動', 'Pan left')}
               title={text(lang, '左に移動', 'Pan left')}
-              className="border-r border-line px-1.5 py-1 text-muted transition-colors hover:bg-panel2 hover:text-ink"
+              className="flex h-8 w-8 items-center justify-center border-r border-line text-muted transition-colors hover:bg-panel2 hover:text-ink"
             >
-              <ChevronLeft className="h-3.5 w-3.5" />
+              <ChevronLeft className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={() => panByViewport(0, -0.6)}
               aria-label={text(lang, '上に移動', 'Pan up')}
               title={text(lang, '上に移動', 'Pan up')}
-              className="border-r border-line px-1.5 py-1 text-muted transition-colors hover:bg-panel2 hover:text-ink"
+              className="flex h-8 w-8 items-center justify-center border-r border-line text-muted transition-colors hover:bg-panel2 hover:text-ink"
             >
-              <ChevronUp className="h-3.5 w-3.5" />
+              <ChevronUp className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={() => panByViewport(0, 0.6)}
               aria-label={text(lang, '下に移動', 'Pan down')}
               title={text(lang, '下に移動', 'Pan down')}
-              className="border-r border-line px-1.5 py-1 text-muted transition-colors hover:bg-panel2 hover:text-ink"
+              className="flex h-8 w-8 items-center justify-center border-r border-line text-muted transition-colors hover:bg-panel2 hover:text-ink"
             >
-              <ChevronDown className="h-3.5 w-3.5" />
+              <ChevronDown className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={() => panByViewport(0.6, 0)}
               aria-label={text(lang, '右に移動', 'Pan right')}
               title={text(lang, '右に移動', 'Pan right')}
-              className="border-r border-line px-1.5 py-1 text-muted transition-colors hover:bg-panel2 hover:text-ink"
+              className="flex h-8 w-8 items-center justify-center border-r border-line text-muted transition-colors hover:bg-panel2 hover:text-ink"
             >
-              <ChevronRight className="h-3.5 w-3.5" />
+              <ChevronRight className="h-4 w-4" />
             </button>
             <button
               type="button"
@@ -1058,24 +1029,24 @@ export function TaskRoadmapView({
               }}
               aria-label={text(lang, '先頭に戻る', 'Go to start')}
               title={text(lang, '先頭に戻る', 'Go to start')}
-              className="px-1.5 py-1 text-muted transition-colors hover:bg-panel2 hover:text-ink"
+              className="flex h-8 w-8 items-center justify-center text-muted transition-colors hover:bg-panel2 hover:text-ink"
             >
-              <Home className="h-3.5 w-3.5" />
+              <Home className="h-4 w-4" />
             </button>
           </div>
 
           <button
             type="button"
             onClick={locateTarget}
-            className="btn h-7 gap-1 px-2 py-0 text-[9px]"
+            className="btn h-8 gap-1.5 px-2.5 py-0 text-xs"
             title={text(lang, '選択中のタスクを表示', 'Show the focused task')}
           >
-            <Crosshair className="h-3 w-3" />
-            {text(lang, '選択へ', 'FOCUS')}
+            <Crosshair className="h-3.5 w-3.5" />
+            {text(lang, '選択中へ', 'Focus')}
           </button>
 
           <div
-            className="flex overflow-hidden border border-line bg-panel2/40"
+            className="flex overflow-hidden rounded-md border border-line bg-panel2/40"
             role="group"
             aria-label={text(lang, 'ズーム', 'Zoom')}
           >
@@ -1085,16 +1056,16 @@ export function TaskRoadmapView({
               disabled={zoomIndex === 0}
               aria-label={text(lang, '縮小', 'Zoom out')}
               title={text(lang, '縮小', 'Zoom out')}
-              className="border-r border-line px-1.5 py-1 text-muted transition-colors hover:bg-panel2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"
+              className="flex h-8 w-8 items-center justify-center border-r border-line text-muted transition-colors hover:bg-panel2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <Minus className="h-3.5 w-3.5" />
+              <Minus className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={() => changeZoom(DEFAULT_ZOOM_INDEX)}
               aria-label={text(lang, 'ズームを100%に戻す', 'Reset zoom to 100%')}
               title={text(lang, 'ズームを100%に戻す', 'Reset zoom to 100%')}
-              className="w-10 border-r border-line font-mono text-[9px] text-ink/80 transition-colors hover:bg-panel2 hover:text-ink"
+              className="h-8 w-12 border-r border-line font-mono text-xs text-ink transition-colors hover:bg-panel2"
             >
               {Math.round(scale * 100)}%
             </button>
@@ -1104,9 +1075,9 @@ export function TaskRoadmapView({
               disabled={zoomIndex === ZOOM_STEPS.length - 1}
               aria-label={text(lang, '拡大', 'Zoom in')}
               title={text(lang, '拡大', 'Zoom in')}
-              className="px-1.5 py-1 text-muted transition-colors hover:bg-panel2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"
+              className="flex h-8 w-8 items-center justify-center text-muted transition-colors hover:bg-panel2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <Plus className="h-3.5 w-3.5" />
+              <Plus className="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -1115,17 +1086,17 @@ export function TaskRoadmapView({
       {(queryActive || filterActive) && (
         <div
           className={classNames(
-            'flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-1.5 font-mono text-[9px] tracking-wide',
-            totalMatches === 0 ? 'bg-amber/5 text-amber-soft' : 'bg-base/30 text-muted/60',
+            'flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2 text-xs',
+            totalMatches === 0 ? 'bg-amber/5 text-amber-soft' : 'bg-base/30 text-muted',
           )}
         >
           <span>
-            {text(lang, '一致', 'MATCH')} {totalMatches} / {overall.total}
+            {text(lang, '一致', 'Matches')} {totalMatches} / {overall.total}
           </span>
           <span>
             {totalMatches === 0
-              ? text(lang, '検索語または絞り込みを変更してください', 'ADJUST THE SEARCH OR FILTER')
-              : text(lang, '非該当タスクは淡色表示', 'NON-MATCHING TASKS ARE DIMMED')}
+              ? text(lang, '検索語または絞り込みを変更してください', 'Adjust the search or filter')
+              : text(lang, '非該当タスクは淡色表示', 'Non-matching tasks are dimmed')}
           </span>
         </div>
       )}
@@ -1135,8 +1106,8 @@ export function TaskRoadmapView({
         role="region"
         tabIndex={0}
         aria-label={text(lang, 'タスクロードマップのスクロール領域', 'Scrollable task roadmap')}
-        className="roadmap-pan roadmap-canvas relative overflow-auto border-y border-line bg-base/55"
-        style={{ height: 'clamp(420px, 66vh, 720px)', touchAction: 'pan-x pan-y' }}
+        className="roadmap-pan roadmap-canvas relative overflow-auto border-y border-line bg-base/60"
+        style={{ height: 'clamp(440px, 66vh, 720px)', touchAction: 'pan-x pan-y' }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={finishDrag}
@@ -1155,14 +1126,13 @@ export function TaskRoadmapView({
         ) : (
           <div
             ref={contentRef}
-            className="relative inline-flex items-stretch gap-3 p-3"
+            className="relative inline-flex items-stretch gap-4 p-4"
             style={{ zoom: scale }}
           >
-            {stages.map((stage, index) => (
+            {stages.map((stage) => (
               <RoadmapStageColumn
                 key={stage.depth}
                 stage={stage}
-                isLast={index === stages.length - 1}
                 lang={lang}
                 itemsById={itemsById}
                 bartersByOfferedId={bartersByOfferedId}
@@ -1176,53 +1146,53 @@ export function TaskRoadmapView({
         )}
       </div>
 
-      <footer className="bg-panel/60">
-        <div className="flex flex-wrap items-center gap-2 px-3 py-2">
+      <footer className="bg-panel/70">
+        <div className="flex flex-wrap items-center gap-3 px-4 py-3">
           <span
             className={classNames(
-              'flex h-7 w-7 shrink-0 items-center justify-center border',
+              'flex h-9 w-9 shrink-0 items-center justify-center rounded-md border',
               targetMeta.badge,
             )}
           >
-            <TargetStatusIcon className="h-3.5 w-3.5" />
+            <TargetStatusIcon className="h-4 w-4" />
           </span>
 
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
-              <span className="truncate text-sm font-medium text-ink">{target.name}</span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="truncate text-sm font-semibold text-ink">{target.name}</span>
               <span
                 className={classNames(
-                  'shrink-0 border px-1 py-px font-mono text-[8px] tracking-wide',
+                  'shrink-0 rounded border px-1.5 py-0.5 text-xs font-medium',
                   targetMeta.badge,
                 )}
               >
                 {text(lang, targetMeta.ja, targetMeta.en)}
               </span>
-              {targetFavorite && <Star className="h-3 w-3 shrink-0 fill-amber text-amber" />}
+              {targetFavorite && <Star className="h-3.5 w-3.5 shrink-0 fill-amber text-amber" />}
             </div>
-            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[9px] tracking-wide text-muted/65">
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted">
               <span className="inline-flex items-center gap-1">
-                <UserRound className="h-2.5 w-2.5" />
+                <UserRound className="h-3 w-3" />
                 {target.trader?.name ?? '—'}
               </span>
-              <span>LVL {target.minPlayerLevel}</span>
+              <span>Lv.{target.minPlayerLevel}</span>
               {target.map && (
                 <span className="inline-flex items-center gap-1">
-                  <MapPin className="h-2.5 w-2.5" />
+                  <MapPin className="h-3 w-3" />
                   {target.map.name}
                 </span>
               )}
               <span className="inline-flex items-center gap-1">
-                <GitBranch className="h-2.5 w-2.5" />
-                {text(lang, `前提 ${target.requirements.length}`, `${target.requirements.length} PRE`)}
+                <GitBranch className="h-3 w-3" />
+                {text(lang, `前提 ${target.requirements.length}`, `${target.requirements.length} pre`)}
               </span>
               <span className="inline-flex items-center gap-1">
-                <Unlock className="h-2.5 w-2.5" />
-                {text(lang, `解放 ${target.unlocks.length}`, `${target.unlocks.length} UNLOCK`)}
+                <Unlock className="h-3 w-3" />
+                {text(lang, `解放 ${target.unlocks.length}`, `${target.unlocks.length} unlock`)}
               </span>
               <span className="inline-flex items-center gap-1">
-                <Coins className="h-2.5 w-2.5" />
-                {text(lang, `要求品 ${targetItemCount}`, `${targetItemCount} ITEMS`)}
+                <Coins className="h-3 w-3" />
+                {text(lang, `要求品 ${targetItemCount}`, `${targetItemCount} items`)}
               </span>
             </div>
           </div>
@@ -1238,48 +1208,48 @@ export function TaskRoadmapView({
                   : text(lang, 'お気に入りに追加', 'Add to favorites')
               }
               className={classNames(
-                'btn h-7 w-7 px-0 py-0',
+                'btn h-8 w-8 px-0 py-0',
                 targetFavorite && 'border-amber/50 bg-amber/10 text-amber',
               )}
             >
-              <Star className={classNames('h-3.5 w-3.5', targetFavorite && 'fill-amber')} />
+              <Star className={classNames('h-4 w-4', targetFavorite && 'fill-amber')} />
             </button>
             <button
               type="button"
               onClick={() => onToggleTask(target.id)}
               className={classNames(
-                'btn h-7 gap-1 px-2 py-0 text-[9px]',
+                'btn h-8 gap-1.5 px-3 py-0 text-xs',
                 targetStatus === 'completed' ? 'btn-ok' : 'btn-amber',
               )}
             >
               {targetStatus === 'completed' ? (
                 <>
-                  <CheckCircle2 className="h-3 w-3" />
-                  {text(lang, '未完了に戻す', 'MARK INCOMPLETE')}
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  {text(lang, '未完了に戻す', 'Mark incomplete')}
                 </>
               ) : (
                 <>
-                  <CheckCircle2 className="h-3 w-3" />
-                  {text(lang, '完了にする', 'MARK COMPLETED')}
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  {text(lang, '完了にする', 'Mark completed')}
                 </>
               )}
             </button>
             <button
               type="button"
               onClick={() => onOpenDetails(target.id)}
-              className="btn btn-amber h-7 gap-1 px-2 py-0 text-[9px]"
+              className="btn btn-amber h-8 gap-1.5 px-3 py-0 text-xs"
             >
-              {text(lang, '詳細を開く', 'OPEN DETAILS')}
-              <ChevronRight className="h-3 w-3" />
+              {text(lang, '詳細を見る', 'Open details')}
+              <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
 
-        <div className="border-t border-line/60 px-3 py-1 font-mono text-[9px] tracking-wide text-muted/45">
+        <div className="border-t border-line/60 px-4 py-2 text-xs text-muted">
           {text(
             lang,
-            '背景をドラッグ / スワイプで移動 · ノードを選択で中央フォーカス · トレーダー行をクリックで折りたたみ',
-            'DRAG OR SWIPE THE CANVAS · SELECT A NODE TO FOCUS · CLICK A TRADER ROW TO COLLAPSE',
+            '背景をドラッグまたはスワイプで移動、ノードを選択してフォーカス、トレーダー行をクリックで折りたたみます。',
+            'Drag or swipe the canvas to pan, select a node to focus, and click a trader row to collapse it.',
           )}
         </div>
       </footer>

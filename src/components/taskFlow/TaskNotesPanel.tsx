@@ -16,15 +16,15 @@ function NoteList({ items, lang, tone }: { items: LocalizedNote[]; lang: Lang; t
   return (
     <ul className="space-y-1.5">
       {items.map((item, index) => (
-        <li key={`${index}-${item.en.slice(0, 16)}`} className="flex items-start gap-2 text-xs leading-relaxed">
+        <li key={`${index}-${item.en.slice(0, 16)}`} className="flex items-start gap-2 text-[13px] leading-relaxed">
           <span
             className={
               tone === 'ready'
-                ? 'mt-1 h-1.5 w-1.5 shrink-0 bg-amber'
-                : 'mt-1 h-1.5 w-1.5 shrink-0 border border-muted/70'
+                ? 'mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber'
+                : 'mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full border border-muted'
             }
           />
-          <span className={tone === 'ready' ? 'text-ink/85' : 'text-muted'}>{item[lang]}</span>
+          <span className={tone === 'ready' ? 'text-ink/90' : 'text-muted'}>{item[lang]}</span>
         </li>
       ))}
     </ul>
@@ -47,42 +47,42 @@ export function TaskNotesPanel({ task, lang }: TaskNotesPanelProps) {
   if (!hasRequirements && !hasNotes) return null;
 
   return (
-    <section className="mt-4 border border-line bg-base/35">
-      <header className="flex items-center justify-between gap-2 border-b border-line px-2.5 py-1.5">
-        <div className="flex items-center gap-1.5">
-          <FileText className="h-3 w-3 text-amber" />
-          <span className="font-mono text-[10px] uppercase tracking-widest2 text-ink/80">
-            {text(lang, '追記メモ / 要件', 'NOTES / REQUIREMENTS')}
-          </span>
+    <section className="rounded-md border border-line bg-panel2/30">
+      <header className="flex items-center justify-between gap-2 border-b border-line px-3.5 py-2.5">
+        <div className="flex items-center gap-2">
+          <FileText className="h-4 w-4 text-amber" />
+          <h3 className="text-[13px] font-semibold text-ink">
+            {text(lang, '追記メモ・要件', 'Notes & requirements')}
+          </h3>
         </div>
-        <span className="font-mono text-[9px] uppercase tracking-wider text-muted/60">
-          {text(lang, 'ローカル追記', 'LOCAL NOTES')}
+        <span className="text-xs text-muted">
+          {text(lang, '端末内メモ', 'Local notes')}
         </span>
       </header>
 
-      <div className="grid gap-3 p-2.5 sm:grid-cols-2">
+      <div className="grid gap-4 px-3.5 py-3 sm:grid-cols-2">
         {hasRequirements && (
           <div>
-            <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-amber/85">
-              <ListChecks className="h-3 w-3" />
-              {text(lang, '要件', 'REQUIREMENTS')}
+            <div className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-amber-soft">
+              <ListChecks className="h-3.5 w-3.5" />
+              {text(lang, '要件', 'Requirements')}
             </div>
             <NoteList items={requirements} lang={lang} tone="ready" />
           </div>
         )}
         {hasNotes && (
           <div className={hasRequirements ? '' : 'sm:col-span-2'}>
-            <div className="mb-1.5 font-mono text-[9px] uppercase tracking-wider text-muted/80">
-              {text(lang, 'メモ', 'NOTES')}
+            <div className="mb-1.5 text-xs font-medium text-muted">
+              {text(lang, 'メモ', 'Notes')}
             </div>
             <NoteList items={notes} lang={lang} tone="muted" />
           </div>
         )}
       </div>
 
-      <footer className="border-t border-line px-2.5 py-1 font-mono text-[9px] uppercase tracking-wider text-muted/50">
-        {entry.source?.[lang] ?? text(lang, '手動メモ', 'MANUAL NOTE')}
-        <span className="mx-1 text-muted/30">/</span>
+      <footer className="border-t border-line px-3.5 py-2 text-xs text-muted">
+        {entry.source?.[lang] ?? text(lang, '手動メモ', 'Manual note')}
+        <span className="mx-1.5 text-muted/60">/</span>
         src/data/taskNotes.ts
       </footer>
     </section>

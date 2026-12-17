@@ -48,7 +48,7 @@ export function TraderSettingsDrawer({
         type="button"
         aria-label={text(lang, '閉じる', 'Close')}
         onClick={onClose}
-        className="absolute inset-0 bg-base/80 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
       />
       <aside
         role="dialog"
@@ -56,46 +56,52 @@ export function TraderSettingsDrawer({
         aria-labelledby="trader-drawer-title"
         className="relative flex h-full w-full max-w-md flex-col border-l border-line bg-panel shadow-panel"
       >
-        <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
+        <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-4">
           <div>
-            <div className="kicker text-amber/80">TRADER NETWORK // LL CONFIG</div>
-            <h2 id="trader-drawer-title" className="mt-1 flex items-center gap-2 font-display text-lg font-semibold tracking-wide">
+            <h2
+              id="trader-drawer-title"
+              className="flex items-center gap-2 font-display text-lg font-semibold tracking-wide"
+            >
               <Store className="h-4 w-4 text-amber" />
               {text(lang, 'トレーダー忠誠度', 'Trader Loyalty')}
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-muted">
               {text(
                 lang,
-                '現在のLLを設定すると、解放報酬の実現可能性を判断する材料になります。設定は端末内に自動保存されます。',
-                'Set your current loyalty levels to contextualise unlock rewards. Settings are stored on this device automatically.',
+                '現在の忠誠度レベル（LL）を設定すると、解放報酬の入手条件を判断しやすくなります。設定はこの端末に自動保存されます。',
+                'Set your current loyalty levels to put unlock rewards in context. Settings are saved on this device automatically.',
               )}
             </p>
           </div>
-          <button type="button" onClick={onClose} className="btn h-8 w-8 shrink-0 p-0" aria-label={text(lang, '閉じる', 'Close')}>
+          <button
+            type="button"
+            onClick={onClose}
+            className="btn btn-ghost btn-icon shrink-0"
+            aria-label={text(lang, '閉じる', 'Close')}
+          >
             <X className="h-4 w-4" />
           </button>
         </header>
 
-        <div className="flex-1 overflow-y-auto px-4 py-3">
-          <div className="divider-label mb-2">LOYALTY LEVELS</div>
+        <div className="flex-1 overflow-y-auto px-4 py-4">
+          <div className="mb-2 text-xs font-medium text-muted">
+            {text(lang, '忠誠度レベル', 'Loyalty levels')}
+          </div>
           <div className="space-y-1.5">
             {TRADER_KEYS.map((key) => {
               const meta = TRADER_META[key];
               return (
                 <div
                   key={key}
-                  className="flex items-center gap-3 border border-line bg-panel2/50 px-2.5 py-2"
+                  className="flex items-center gap-3 rounded-lg border border-line bg-panel2/40 px-3 py-2.5"
                 >
-                  <div className="flex h-8 w-9 shrink-0 items-center justify-center border border-line bg-base font-mono text-[10px] tracking-wider text-muted">
+                  <div className="flex h-8 w-10 shrink-0 items-center justify-center rounded-md border border-line bg-base text-xs font-medium text-muted">
                     {meta.short}
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium">{meta.name[lang]}</div>
-                    <div className="font-mono text-[9px] uppercase tracking-wider text-muted/60">
-                      {key}
-                    </div>
+                  <div className="min-w-0 flex-1 truncate text-sm font-medium">
+                    {meta.name[lang]}
                   </div>
-                  <div className="flex shrink-0 overflow-hidden rounded-sm border border-line">
+                  <div className="flex shrink-0 overflow-hidden rounded-md border border-line">
                     {LEVELS.map((level) => {
                       const active = traders[key] === level;
                       return (
@@ -106,7 +112,7 @@ export function TraderSettingsDrawer({
                           aria-pressed={active}
                           aria-label={`${meta.name[lang]} LL${level}`}
                           className={classNames(
-                            'h-7 w-7 border-r border-line font-mono text-[11px] transition-colors last:border-r-0',
+                            'h-8 w-8 border-r border-line text-xs font-medium transition-colors last:border-r-0',
                             active
                               ? 'bg-amber/20 text-amber-soft'
                               : 'bg-base text-muted hover:bg-panel hover:text-ink',
@@ -122,30 +128,32 @@ export function TraderSettingsDrawer({
             })}
           </div>
 
-          <div className="divider-label mb-2 mt-5">MARKET ACCESS</div>
+          <div className="mb-2 mt-6 text-xs font-medium text-muted">
+            {text(lang, 'マーケットへのアクセス', 'Market access')}
+          </div>
           <button
             type="button"
             onClick={() => onFleaChange(!fleaMarketUnlocked)}
             aria-pressed={fleaMarketUnlocked}
             className={classNames(
-              'flex w-full items-center gap-3 border px-2.5 py-2.5 text-left transition-colors',
+              'flex w-full items-center gap-3 rounded-lg border px-3 py-3 text-left transition-colors',
               fleaMarketUnlocked
                 ? 'border-ok/40 bg-ok/5'
-                : 'border-line bg-panel2/50 hover:border-ink/25',
+                : 'border-line bg-panel2/40 hover:border-ink/25',
             )}
           >
             <ShieldCheck className={classNames('h-4 w-4', fleaMarketUnlocked ? 'text-ok' : 'text-muted')} />
             <span className="flex-1">
               <span className="block text-sm font-medium">
-                {text(lang, 'フリーマーケット解放', 'Flea Market Unlocked')}
+                {text(lang, 'フリーマーケット解放', 'Flea Market unlocked')}
               </span>
-              <span className="block font-mono text-[10px] text-muted">
-                {text(lang, 'レベル15到達後に有効化', 'Enable after reaching level 15')}
+              <span className="mt-0.5 block text-xs text-muted">
+                {text(lang, 'レベル15到達後に有効化', 'Available after reaching level 15')}
               </span>
             </span>
             <span
               className={classNames(
-                'relative h-5 w-9 rounded-full border transition-colors',
+                'relative h-5 w-9 shrink-0 rounded-full border transition-colors',
                 fleaMarketUnlocked ? 'border-ok bg-ok/20' : 'border-line bg-base',
               )}
             >
@@ -160,11 +168,11 @@ export function TraderSettingsDrawer({
         </div>
 
         <footer className="flex items-center justify-between gap-3 border-t border-line px-4 py-3">
-          <span className="font-mono text-[10px] text-muted/70">
-            {text(lang, 'LL合計', 'LL SUM')} {TRADER_KEYS.reduce((sum, key) => sum + traders[key], 0)} / 32
+          <span className="text-xs text-muted">
+            {text(lang, 'LL合計', 'LL total')} {TRADER_KEYS.reduce((sum, key) => sum + traders[key], 0)} / 32
           </span>
           <button type="button" onClick={onClose} className="btn btn-amber">
-            {text(lang, '設定を閉じる', 'CLOSE SETTINGS')}
+            {text(lang, '閉じる', 'Close')}
           </button>
         </footer>
       </aside>

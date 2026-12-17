@@ -31,7 +31,7 @@ function cacheStateLabel(state: CacheState, lang: Lang): string {
     case 'fresh':
       return text(lang, 'キャッシュ有効（24時間以内）', 'Cache valid (within 24h)');
     case 'stale':
-      return text(lang, 'キャッシュ期限切れ / 古いデータを表示', 'Cache expired / showing stale data');
+      return text(lang, 'キャッシュ期限切れ / 古いデータを表示中', 'Cache expired / showing stale data');
     case 'bypassed':
       return text(lang, '手動同期で更新済み', 'Refreshed via manual sync');
     case 'static':
@@ -72,35 +72,49 @@ export function DataSyncModal({
         type="button"
         aria-label={text(lang, '閉じる', 'Close')}
         onClick={onClose}
-        className="absolute inset-0 bg-base/80 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="sync-modal-title"
-        className="panel relative flex max-h-full w-full max-w-xl flex-col overflow-hidden shadow-panel"
+        className="panel relative flex max-h-full w-full max-w-xl flex-col overflow-hidden"
       >
-        <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
+        <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-4">
           <div>
-            <div className="kicker text-amber/80">DATA PIPELINE // JSON.TARKOV.DEV</div>
-            <h2 id="sync-modal-title" className="mt-1 flex items-center gap-2 font-display text-lg font-semibold tracking-wide">
+            <h2
+              id="sync-modal-title"
+              className="flex items-center gap-2 font-display text-lg font-semibold tracking-wide"
+            >
               <Database className="h-4 w-4 text-amber" />
-              {text(lang, 'データ同期ステータス', 'Data Sync Status')}
+              {text(lang, 'データ同期', 'Data Sync')}
             </h2>
+            <p className="mt-1 text-xs leading-relaxed text-muted">
+              {text(
+                lang,
+                'タスク・アイテム・物々交換データの取得元とキャッシュ状態を確認します。',
+                'Check where task, item and barter data comes from and the current cache state.',
+              )}
+            </p>
           </div>
-          <button type="button" onClick={onClose} className="btn h-8 w-8 shrink-0 p-0" aria-label={text(lang, '閉じる', 'Close')}>
+          <button
+            type="button"
+            onClick={onClose}
+            className="btn btn-ghost btn-icon shrink-0"
+            aria-label={text(lang, '閉じる', 'Close')}
+          >
             <X className="h-4 w-4" />
           </button>
         </header>
 
-        <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
-          <div className="grid grid-cols-2 gap-2">
-            <div className="border border-line bg-panel2/60 p-2.5">
-              <div className="kicker">{text(lang, '取得元', 'SOURCE')}</div>
-              <div className="mt-1 flex items-center gap-1.5 font-mono text-xs text-ink">
+        <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="rounded-lg border border-line bg-panel2/40 p-3">
+              <div className="text-xs text-muted">{text(lang, '取得元', 'Source')}</div>
+              <div className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-ink">
                 <span
                   className={classNames(
-                    'h-1.5 w-1.5 rounded-full',
+                    'h-1.5 w-1.5 shrink-0 rounded-full',
                     dataset?.source === 'network'
                       ? 'bg-ok'
                       : dataset?.source === 'cache'
@@ -112,46 +126,57 @@ export function DataSyncModal({
                             : 'bg-muted',
                   )}
                 />
-                {dataset ? dataSourceLabel(dataset.source, lang) : '—'}
+                <span className="truncate">{dataset ? dataSourceLabel(dataset.source, lang) : '—'}</span>
               </div>
             </div>
-            <div className="border border-line bg-panel2/60 p-2.5">
-              <div className="kicker">{text(lang, '最終更新', 'LAST UPDATE')}</div>
-              <div className="mt-1 flex items-center gap-1.5 font-mono text-xs text-ink">
-                <Clock className="h-3 w-3 text-muted" />
-                {formatDateTime(dataset?.source === 'fallback' ? null : (dataset?.fetchedAt ?? null), lang)}
-                <span className="text-muted/60">
-                  ({dataset?.source === 'fallback' ? '—' : formatAge(dataset?.fetchedAt ?? null, lang)})
+            <div className="rounded-lg border border-line bg-panel2/40 p-3">
+              <div className="text-xs text-muted">{text(lang, '最終更新', 'Last update')}</div>
+              <div className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-ink">
+                <Clock className="h-3 w-3 shrink-0 text-muted" />
+                <span className="truncate">
+                  {formatDateTime(dataset?.source === 'fallback' ? null : (dataset?.fetchedAt ?? null), lang)}
                 </span>
               </div>
+              <div className="mt-0.5 text-xs text-muted">
+                {dataset?.source === 'fallback' ? '—' : formatAge(dataset?.fetchedAt ?? null, lang)}
+              </div>
             </div>
-            <div className="border border-line bg-panel2/60 p-2.5">
-              <div className="kicker">{text(lang, 'タスク / アイテム / 交換', 'TASKS / ITEMS / BARTERS')}</div>
-              <div className="mt-1 font-mono text-xs text-ink">
+            <div className="rounded-lg border border-line bg-panel2/40 p-3">
+              <div className="text-xs text-muted">{text(lang, '件数', 'Records')}</div>
+              <div className="mt-1.5 font-mono text-xs font-medium text-ink">
                 {dataset
                   ? `${dataset.tasks.length} / ${dataset.items.length} / ${dataset.barters.length}`
                   : '—'}
               </div>
+              <div className="mt-0.5 text-xs text-muted">
+                {text(lang, 'タスク / アイテム / 交換', 'Tasks / items / barters')}
+              </div>
             </div>
-            <div className="border border-line bg-panel2/60 p-2.5">
-              <div className="kicker">{text(lang, 'キャッシュ保持', 'CACHE TTL')}</div>
-              <div className="mt-1 font-mono text-xs text-ink">{CACHE_TTL_MS / 3_600_000} H</div>
+            <div className="rounded-lg border border-line bg-panel2/40 p-3">
+              <div className="text-xs text-muted">{text(lang, 'キャッシュ保持', 'Cache TTL')}</div>
+              <div className="mt-1.5 font-mono text-xs font-medium text-ink">
+                {CACHE_TTL_MS / 3_600_000} H
+              </div>
+              <div className="mt-0.5 text-xs text-muted">
+                {text(lang, '24時間有効', 'Valid for 24h')}
+              </div>
             </div>
           </div>
 
-          <div className="border border-line bg-panel2/40 p-2.5">
-            <div className="flex items-center gap-2">
+          <div className="rounded-lg border border-line bg-panel2/30 p-3">
+            <div className="flex items-center gap-2 text-xs font-medium text-ink">
               <Server className="h-3.5 w-3.5 text-muted" />
-              <span className="font-mono text-[10px] text-muted">{API_ENDPOINT}</span>
+              {text(lang, '取得元エンドポイント', 'Data endpoint')}
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-muted">
+            <div className="mt-1.5 break-all font-mono text-xs text-muted">{API_ENDPOINT}</div>
+            <p className="mt-2 text-xs leading-relaxed text-muted">
               {text(
                 lang,
-                '通常起動は24時間以内キャッシュ、public/data の静的JSON、期限切れキャッシュの順で読み込みます。ライブ取得はデータが無い場合か手動Sync時のみです。',
-                'Normal boot reads a cache younger than 24h, then bundled public/data JSON, then stale cache. Live data is fetched only when no data exists or on a manual sync.',
+                '通常起動では24時間以内のキャッシュ、同梱の静的JSON、期限切れキャッシュの順に読み込みます。ライブ取得はデータがない場合か手動同期のときだけ実行します。',
+                'On startup the app reads a cache younger than 24h, then bundled static JSON, then stale cache. Live fetches run only when no data exists or on manual sync.',
               )}
             </p>
-            <div className="mt-1 font-mono text-[9px] uppercase tracking-wider text-muted/55">
+            <div className="mt-1.5 text-xs text-muted">
               tasks / items / barters / ammo {'{ja,en}'}.json · npm run fetch-data
             </div>
           </div>
@@ -160,33 +185,35 @@ export function DataSyncModal({
             {(['ja', 'en'] as const).map((code) => {
               const summary = summaries[code];
               return (
-                <div key={code} className="border border-line px-2.5 py-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-muted">
+                <div key={code} className="rounded-lg border border-line px-3 py-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-ink">
                       {code === 'ja'
-                        ? text(lang, '日本語キャッシュ', 'JP CACHE')
-                        : text(lang, '英語キャッシュ', 'EN CACHE')}
+                        ? text(lang, '日本語キャッシュ', 'Japanese cache')
+                        : text(lang, '英語キャッシュ', 'English cache')}
                     </span>
                     {summary?.exists ? (
-                      <CheckCircle2 className={classNames('h-3.5 w-3.5', summary.expired ? 'text-amber' : 'text-ok')} />
+                      <CheckCircle2
+                        className={classNames('h-3.5 w-3.5 shrink-0', summary.expired ? 'text-amber' : 'text-ok')}
+                      />
                     ) : (
-                      <AlertTriangle className="h-3.5 w-3.5 text-muted/50" />
+                      <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-muted" />
                     )}
                   </div>
-                  <div className="mt-1 font-mono text-[10px] text-muted/80">
+                  <div className="mt-1 text-xs text-muted">
                     {summary?.exists
-                      ? `${summary.taskCount} tasks · ${formatAge(summary.fetchedAt, lang)}`
-                      : text(lang, '未保存', 'not stored')}
+                      ? `${summary.taskCount} ${text(lang, 'タスク', 'tasks')} · ${formatAge(summary.fetchedAt, lang)}`
+                      : text(lang, '未保存', 'Not stored')}
                   </div>
                 </div>
               );
             })}
           </div>
 
-          <div className="flex items-start gap-2 border border-line bg-base/40 px-2.5 py-2">
+          <div className="flex items-center gap-2 rounded-lg border border-line bg-panel2/30 px-3 py-2.5">
             <span
               className={classNames(
-                'mt-1 h-1.5 w-1.5 shrink-0 rounded-full',
+                'h-1.5 w-1.5 shrink-0 rounded-full',
                 cacheState === 'fresh' ? 'bg-ok' : cacheState === 'missing' ? 'bg-danger' : 'bg-amber',
               )}
             />
@@ -194,20 +221,22 @@ export function DataSyncModal({
           </div>
 
           {error && (
-            <div className="border border-danger/40 bg-danger/10 px-2.5 py-2">
-              <div className="flex items-start gap-2 text-xs text-danger">
+            <div className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2.5">
+              <div className="flex items-start gap-2 text-xs leading-relaxed text-danger">
                 <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                <span className="leading-relaxed">{error}</span>
+                <span>{error}</span>
               </div>
             </div>
           )}
 
           {dataset && dataset.warnings.length > 0 && (
-            <div className="space-y-1">
-              <div className="kicker">{text(lang, '警告', 'WARNINGS')} ({dataset.warnings.length})</div>
-              <ul className="max-h-24 space-y-1 overflow-y-auto border border-line bg-base/40 p-2">
+            <div>
+              <div className="mb-1.5 text-xs font-medium text-muted">
+                {text(lang, '警告', 'Warnings')} ({dataset.warnings.length})
+              </div>
+              <ul className="max-h-24 space-y-1 overflow-y-auto rounded-lg border border-line bg-panel2/30 p-2.5">
                 {dataset.warnings.map((warning, index) => (
-                  <li key={`${index}-${warning.slice(0, 12)}`} className="font-mono text-[10px] leading-relaxed text-muted/80">
+                  <li key={`${index}-${warning.slice(0, 12)}`} className="text-xs leading-relaxed text-muted">
                     · {warning}
                   </li>
                 ))}
@@ -216,17 +245,17 @@ export function DataSyncModal({
           )}
         </div>
 
-        <footer className="flex items-center justify-between gap-2 border-t border-line px-4 py-3">
-          <span className="hidden font-mono text-[10px] text-muted/60 sm:block">
-            {text(lang, '手動同期はキャッシュを無視します', 'Manual sync bypasses the cache')}
+        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3">
+          <span className="hidden text-xs text-muted sm:block">
+            {text(lang, '手動同期はキャッシュを無視して再取得します', 'Manual sync bypasses the cache')}
           </span>
           <div className="ml-auto flex items-center gap-2">
             <button type="button" onClick={onClose} className="btn">
-              {text(lang, '閉じる', 'CLOSE')}
+              {text(lang, '閉じる', 'Close')}
             </button>
             <button type="button" onClick={onSync} disabled={busy} className="btn btn-amber">
-              <RefreshCw className={classNames('h-3.5 w-3.5', busy && 'animate-spin')} />
-              {busy ? text(lang, '同期中…', 'SYNCING…') : text(lang, '今すぐ同期', 'SYNC NOW')}
+              <RefreshCw className={classNames('h-4 w-4', busy && 'animate-spin')} />
+              {busy ? text(lang, '同期中…', 'Syncing…') : text(lang, '今すぐ同期', 'Sync now')}
             </button>
           </div>
         </footer>

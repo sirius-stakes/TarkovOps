@@ -17,7 +17,7 @@
     --tw-muted: 147 138 121;
     --tw-amber: 212 150 59;
     --tw-amber-soft: 228 177 95;
-    --tw-danger: 180 84 58;
+    --tw-danger: 199 98 74;
     --tw-info: 127 143 121;
     --tw-ok: 93 138 78;
     --tw-locked: 97 104 94;
@@ -25,8 +25,8 @@
     --tw-grid: 46 52 44;
     --tw-scroll-thumb: 58 66 55;
     --tw-scroll-track: 18 20 17;
-    --tw-panel-shadow: inset 0 1px 0 rgb(199 187 164 / 0.035), 0 14px 34px rgb(0 0 0 / 0.34);
-    --tw-slot-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.65), inset 0 10px 22px rgb(0 0 0 / 0.45);
+    --tw-panel-shadow: 0 1px 2px rgb(0 0 0 / 0.28), 0 8px 24px rgb(0 0 0 / 0.12);
+    --tw-slot-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.45), inset 0 6px 14px rgb(0 0 0 / 0.35);
   }
 
   [data-theme='light'] {
@@ -34,12 +34,12 @@
 
     --tw-base: 244 242 236;
     --tw-panel: 255 255 255;
-    --tw-panel2: 232 228 218;
-    --tw-panel3: 224 219 208;
+    --tw-panel2: 236 233 225;
+    --tw-panel3: 226 222 212;
     --tw-line: 211 204 189;
     --tw-ink: 30 32 28;
-    --tw-muted: 110 107 97;
-    /* Rust amber for UI accents; darker soft variant for text on warm paper. */
+    --tw-muted: 103 100 91;
+    /* Darker amber in light mode keeps text contrast readable on warm paper. */
     --tw-amber: 180 83 9;
     --tw-amber-soft: 154 52 18;
     --tw-danger: 166 71 47;
@@ -50,8 +50,8 @@
     --tw-grid: 211 204 189;
     --tw-scroll-thumb: 196 189 175;
     --tw-scroll-track: 244 242 236;
-    --tw-panel-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 12px 28px rgb(60 52 38 / 0.12);
-    --tw-slot-shadow: inset 0 0 0 1px rgb(60 52 38 / 0.16), inset 0 8px 18px rgb(60 52 38 / 0.08);
+    --tw-panel-shadow: 0 1px 2px rgb(60 52 38 / 0.06), 0 8px 24px rgb(60 52 38 / 0.05);
+    --tw-slot-shadow: inset 0 0 0 1px rgb(60 52 38 / 0.14), inset 0 5px 12px rgb(60 52 38 / 0.06);
   }
 
   html,
@@ -62,15 +62,6 @@
 
   body {
     @apply bg-base font-sans text-ink antialiased;
-    background-image:
-      radial-gradient(circle at 50% -10%, rgb(var(--tw-ok) / 0.08), transparent 42%),
-      linear-gradient(rgb(var(--tw-grid) / 0.22) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(var(--tw-grid) / 0.22) 1px, transparent 1px);
-    background-size:
-      auto,
-      64px 64px,
-      64px 64px;
-    background-attachment: fixed;
   }
 
   ::selection {
@@ -83,13 +74,14 @@
   }
 
   *::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 10px;
+    height: 10px;
   }
 
   *::-webkit-scrollbar-thumb {
     background-color: rgb(var(--tw-scroll-thumb));
-    border-radius: 0;
+    border: 2px solid rgb(var(--tw-scroll-track));
+    border-radius: 6px;
   }
 
   *::-webkit-scrollbar-track {
@@ -97,104 +89,72 @@
   }
 
   :focus-visible {
-    outline: 1px solid rgb(var(--tw-amber));
+    outline: 2px solid rgb(var(--tw-amber));
     outline-offset: 2px;
   }
 }
 
 @layer components {
   .panel {
-    @apply relative rounded-none border border-line bg-panel shadow-panel;
-  }
-
-  .panel::before {
-    content: '';
-    @apply pointer-events-none absolute left-0 top-0 h-px w-full;
-    background: linear-gradient(
-      90deg,
-      rgb(var(--tw-line) / 0),
-      rgb(var(--tw-ink) / 0.12),
-      rgb(var(--tw-line) / 0)
-    );
+    @apply relative rounded-lg border border-line bg-panel shadow-panel;
   }
 
   .kicker {
-    @apply font-mono text-[10px] uppercase tracking-widest2 text-muted;
+    @apply text-xs font-medium text-muted;
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-none border border-line bg-panel2 px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-muted transition-colors hover:border-ink/25 hover:bg-panel3 hover:text-ink disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-line bg-panel2 px-3 py-2 text-sm font-medium text-ink transition-colors hover:border-ink/20 hover:bg-panel3 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-amber {
-    @apply border-amber/50 bg-amber/10 text-amber-soft hover:border-amber hover:bg-amber/15 hover:text-amber-soft;
+    @apply border-amber/50 bg-amber/15 text-amber-soft hover:border-amber hover:bg-amber/20 hover:text-amber-soft;
   }
 
   .btn-ok {
-    @apply border-ok/50 bg-ok/10 text-ok hover:border-ok hover:bg-ok/20;
+    @apply border-ok/50 bg-ok/15 text-ok hover:border-ok hover:bg-ok/20;
   }
 
   .btn-locked {
-    @apply border-locked/50 bg-locked/10 text-muted hover:border-locked hover:bg-locked/20;
+    @apply border-locked/60 bg-locked/10 text-muted hover:border-locked hover:bg-locked/20;
   }
 
   .btn-danger {
     @apply border-danger/50 bg-danger/10 text-danger hover:border-danger hover:bg-danger/20;
   }
 
+  .btn-ghost {
+    @apply border-transparent bg-transparent text-muted hover:bg-panel2 hover:text-ink;
+  }
+
+  .btn-icon {
+    @apply h-9 w-9 px-0 py-0;
+  }
+
   .input {
-    @apply w-full rounded-none border border-line bg-panel2 px-3 py-2 font-mono text-sm text-ink placeholder:text-muted/60 focus:border-amber/60 focus:outline-none;
+    @apply w-full rounded-md border border-line bg-panel2/70 px-3 py-2 text-sm text-ink transition-colors placeholder:text-muted/70 focus:border-amber/70 focus:outline-none focus:ring-2 focus:ring-amber/15;
   }
 
   .chip {
-    @apply inline-flex items-center gap-1 rounded-none border border-line bg-panel2 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted;
+    @apply inline-flex items-center gap-1 rounded-md border border-line bg-panel2/50 px-2 py-0.5 text-xs font-medium text-muted;
   }
 
-  .divider-label {
-    @apply flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest2 text-muted;
-  }
-
-  .divider-label::after {
-    content: '';
-    @apply h-px flex-1 bg-line;
-  }
-
-  /* EFT-style inventory slot: square frame, inset shadow, notched corners. */
+  /* EFT-style inventory slot: dark frame with a soft inset shadow. */
   .item-slot {
-    @apply relative flex shrink-0 items-center justify-center border border-line bg-slot shadow-slot;
-  }
-
-  .item-slot::before,
-  .item-slot::after {
-    content: '';
-    @apply pointer-events-none absolute h-[5px] w-[5px];
-  }
-
-  .item-slot::before {
-    top: -1px;
-    left: -1px;
-    border-top: 1px solid rgb(var(--tw-ink) / 0.35);
-    border-left: 1px solid rgb(var(--tw-ink) / 0.35);
-  }
-
-  .item-slot::after {
-    right: -1px;
-    bottom: -1px;
-    border-right: 1px solid rgb(var(--tw-line));
-    border-bottom: 1px solid rgb(var(--tw-line));
+    @apply relative flex shrink-0 items-center justify-center overflow-hidden rounded border border-line bg-slot shadow-slot;
   }
 
   .item-slot img {
     @apply h-full w-full object-contain p-0.5;
-    filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.4));
+    filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.35));
   }
 
   .slot-label {
-    @apply absolute bottom-0 right-0 border-l border-t border-line/80 bg-base/85 px-1 font-mono text-[8px] leading-[12px] tracking-wider text-muted/70;
+    @apply absolute bottom-0 right-0 border-l border-t border-line/70 bg-base/85 px-1 text-[9px] leading-3 text-muted;
   }
 
   .status-completed {
-    @apply border-ok/45 bg-ok/10 text-ok;
+    @apply border-ok/50 bg-ok/10 text-ok;
   }
 
   .status-ready {
@@ -202,15 +162,13 @@
   }
 
   .status-locked {
-    @apply border-locked/55 bg-locked/10 text-muted;
+    @apply border-locked/60 bg-locked/10 text-muted;
   }
 
-  /* Tactical map canvas for the full-task sequence roadmap. */
+  /* Tactical map surface for the dependency roadmap. */
   .roadmap-canvas {
-    background-image:
-      linear-gradient(rgb(var(--tw-grid) / 0.14) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(var(--tw-grid) / 0.14) 1px, transparent 1px);
-    background-size: 28px 28px;
+    background-image: radial-gradient(rgb(var(--tw-grid) / 0.55) 1px, transparent 1px);
+    background-size: 22px 22px;
     background-attachment: local;
   }
 

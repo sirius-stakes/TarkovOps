@@ -42,13 +42,13 @@ export function formatAge(timestamp: number | null, lang: Lang): string {
 export function dataSourceLabel(source: DataSource, lang: Lang): string {
   switch (source) {
     case 'network':
-      return text(lang, 'ライブ取得', 'LIVE FETCH');
+      return text(lang, 'ライブ取得', 'Live fetch');
     case 'cache':
-      return text(lang, 'キャッシュ', 'CACHED');
+      return text(lang, 'キャッシュ', 'Cached');
     case 'static':
-      return text(lang, '静的データ', 'STATIC DATA');
+      return text(lang, '静的データ', 'Static data');
     case 'fallback':
-      return text(lang, '静的フォールバック', 'STATIC FALLBACK');
+      return text(lang, '同梱データ', 'Bundled fallback');
   }
 }
 
