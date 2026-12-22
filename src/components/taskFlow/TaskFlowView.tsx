@@ -190,7 +190,7 @@ export function TaskFlowView({
               )}
             >
               <Route className="h-3.5 w-3.5" />
-              {text(lang, 'ロードマップ', 'Roadmap')}
+              {text(lang, 'フローチャート', 'Flowchart')}
             </button>
           </div>
         </div>
@@ -372,16 +372,13 @@ export function TaskFlowView({
           lang={lang}
           completedSet={completedSet}
           favoriteTaskSet={favoriteTaskSet}
+          favoriteItemSet={favoriteItemSet}
           itemsById={itemsById}
           bartersByOfferedId={bartersByOfferedId}
-          activeFilter={filter}
           onFocusTask={setFocusId}
           onToggleTask={onToggleTask}
           onToggleFavoriteTask={onToggleFavoriteTask}
-          onOpenDetails={(taskId) => {
-            setFocusId(taskId);
-            setFlowView('columns');
-          }}
+          onToggleFavoriteItem={onToggleFavoriteItem}
         />
       ) : (
         <div className="panel flex min-h-[280px] flex-col items-center justify-center gap-2 p-6 text-center">

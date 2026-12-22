@@ -8,6 +8,7 @@ export default {
         panel: 'rgb(var(--tw-panel) / <alpha-value>)',
         panel2: 'rgb(var(--tw-panel2) / <alpha-value>)',
         panel3: 'rgb(var(--tw-panel3) / <alpha-value>)',
+        'panel-active': 'rgb(var(--tw-panel-active) / <alpha-value>)',
         line: 'rgb(var(--tw-line) / <alpha-value>)',
         ink: 'rgb(var(--tw-ink) / <alpha-value>)',
         muted: 'rgb(var(--tw-muted) / <alpha-value>)',

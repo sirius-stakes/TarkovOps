@@ -29,6 +29,11 @@
     --tw-panel-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.14);
     --tw-panel-active-shadow: 0 2px 4px rgb(0 0 0 / 0.35), 0 14px 34px rgb(0 0 0 / 0.24);
     --tw-slot-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.5), inset 0 6px 14px rgb(0 0 0 / 0.4);
+
+    /* Flowchart surface and edges. */
+    --flow-edge-base: #485342;
+    --flow-edge-active: #F59E0B;
+    --flow-grid-color: #2B3329;
   }
 
   [data-theme='light'] {
@@ -56,6 +61,11 @@
     --tw-panel-shadow: 0 1px 2px rgb(60 52 38 / 0.06), 0 8px 24px rgb(60 52 38 / 0.05);
     --tw-panel-active-shadow: 0 2px 4px rgb(60 52 38 / 0.08), 0 12px 30px rgb(60 52 38 / 0.08);
     --tw-slot-shadow: inset 0 0 0 1px rgb(60 52 38 / 0.14), inset 0 5px 12px rgb(60 52 38 / 0.06);
+
+    /* Flowchart surface and edges. */
+    --flow-edge-base: #C9C1AF;
+    --flow-edge-active: #B45309;
+    --flow-grid-color: #D9D2C4;
   }
 
   html,
@@ -193,6 +203,57 @@
     cursor: grabbing !important;
     user-select: none;
   }
+}
+
+/* React Flow theme bridge: keep library surfaces on the TarkovOps palette. */
+.task-flow-canvas .react-flow {
+  --xy-background-color: transparent;
+  --xy-node-background-color: rgb(var(--tw-panel2));
+  --xy-node-border: rgb(var(--tw-line));
+  --xy-handle-background-color: transparent;
+  --xy-handle-border-color: transparent;
+  --xy-edge-stroke: var(--flow-edge-base);
+  --xy-edge-stroke-selected: var(--flow-edge-active);
+  --xy-controls-button-background-color: rgb(var(--tw-panel2));
+  --xy-controls-button-background-color-hover: rgb(var(--tw-panel3));
+  --xy-controls-button-color: rgb(var(--tw-ink));
+  --xy-controls-button-color-hover: rgb(var(--tw-amber));
+  --xy-controls-button-border-color: rgb(var(--tw-line));
+  --xy-controls-box-shadow: var(--tw-panel-shadow);
+  --xy-minimap-background-color: rgb(var(--tw-panel));
+  --xy-minimap-mask-background-color: rgb(var(--tw-base) / 0.58);
+  --xy-minimap-mask-stroke-color: rgb(var(--tw-line));
+  --xy-minimap-node-background-color: rgb(var(--tw-locked));
+  --xy-minimap-node-stroke-color: transparent;
+  --xy-attribution-background-color: rgb(var(--tw-panel) / 0.55);
+}
+
+.task-flow-canvas .react-flow__controls {
+  overflow: hidden;
+  border: 1px solid rgb(var(--tw-line));
+  border-radius: 6px;
+}
+
+.task-flow-canvas .react-flow__controls-button {
+  border-bottom-color: rgb(var(--tw-line));
+}
+
+.task-flow-canvas .react-flow__minimap {
+  overflow: hidden;
+  border: 1px solid rgb(var(--tw-line));
+  border-radius: 6px;
+  box-shadow: var(--tw-panel-shadow);
+}
+
+.task-flow-canvas .react-flow__node {
+  cursor: pointer;
+}
+
+.task-flow-canvas .react-flow__attribution {
+  pointer-events: none;
+  color: rgb(var(--tw-muted));
+  font-size: 9px;
+  opacity: 0.4;
 }
 
 @layer utilities {
