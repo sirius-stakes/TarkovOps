@@ -231,7 +231,7 @@ export function TaskCard({
   const visitLocations = collectVisitLocations(task);
 
   return (
-    <article className="panel overflow-hidden">
+    <article className="panel-active overflow-hidden">
       <div className={classNames('h-1 w-full', meta.bar)} aria-hidden="true" />
       <header className="border-b border-line px-4 py-4 sm:px-5">
         <div className="flex flex-wrap items-start justify-between gap-3">

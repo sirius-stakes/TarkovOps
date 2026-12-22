@@ -12,6 +12,7 @@ import { useUserProfile } from './hooks/useUserProfile';
 import { useTarkovData } from './hooks/useTarkovData';
 import { getCacheSummary, type CacheSummary } from './services/tarkovApi';
 import { TopBar, type AppTab } from './components/layout/TopBar';
+import { SettingsDrawer } from './components/layout/SettingsDrawer';
 import { TraderSettingsDrawer } from './components/layout/TraderSettingsDrawer';
 import { DataSyncModal } from './components/layout/DataSyncModal';
 import { ProfileJsonModal } from './components/layout/ProfileJsonModal';
@@ -76,10 +77,11 @@ export default function App() {
     root.dataset.theme = theme;
     root.lang = lang;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'light' ? '#F4F2EC' : '#121411');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#F4F2EC' : '#0F110E');
   }, [theme, lang]);
 
   const [activeTab, setActiveTab] = useState<AppTab>('taskFlow');
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [traderOpen, setTraderOpen] = useState(false);
   const [syncOpen, setSyncOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -115,18 +117,8 @@ export default function App() {
         lang={lang}
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        dataset={dataset}
-        loading={data.loading}
-        syncing={data.syncing}
-        error={data.error}
-        onSync={() => void data.sync()}
-        onOpenSyncInfo={() => setSyncOpen(true)}
-        onOpenTraders={() => setTraderOpen(true)}
-        onOpenProfile={() => setProfileOpen(true)}
-        onLangChange={profileCtl.setLang}
-        theme={theme}
-        onToggleTheme={profileCtl.toggleTheme}
-        traders={profileCtl.profile.traders}
+        onOpenSettings={() => setSettingsOpen(true)}
+        settingsOpen={settingsOpen}
       />
 
       <main className="mx-auto w-full max-w-[1680px] flex-1 px-3 py-4 lg:px-6 lg:py-5">
@@ -254,6 +246,33 @@ export default function App() {
           </span>
         </div>
       </footer>
+
+      <SettingsDrawer
+        open={settingsOpen}
+        lang={lang}
+        theme={theme}
+        dataset={dataset}
+        loading={data.loading}
+        syncing={data.syncing}
+        error={data.error}
+        traders={profileCtl.profile.traders}
+        onClose={() => setSettingsOpen(false)}
+        onLangChange={profileCtl.setLang}
+        onThemeChange={profileCtl.setTheme}
+        onSync={() => void data.sync()}
+        onOpenSyncInfo={() => {
+          setSettingsOpen(false);
+          setSyncOpen(true);
+        }}
+        onOpenTraders={() => {
+          setSettingsOpen(false);
+          setTraderOpen(true);
+        }}
+        onOpenProfile={() => {
+          setSettingsOpen(false);
+          setProfileOpen(true);
+        }}
+      />
 
       <TraderSettingsDrawer
         open={traderOpen}

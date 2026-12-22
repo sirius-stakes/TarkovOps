@@ -26,9 +26,8 @@ import {
 } from '../../services/taskGraphService';
 import { matchPriorityItemRef } from '../../data/priorityItems';
 import { classNames, text } from '../../utils/format';
-import { ReverseLookupBar } from './ReverseLookupBar';
+import { TaskSearchBar, type TaskFilter } from './TaskSearchBar';
 import { TaskCard, TaskListRow } from './TaskCard';
-import { TaskFilterBar, type TaskFilter } from './TaskFilterBar';
 import { TaskRoadmapView } from './TaskRoadmapView';
 
 type FlowView = 'columns' | 'roadmap';
@@ -91,25 +90,13 @@ export function TaskFlowView({
   const counts = useMemo<Record<TaskFilter, number>>(
     () => ({
       all: graph.tasks.length,
+      ready: stats.availableNow,
       incomplete: graph.tasks.length - stats.completed,
       completed: stats.completed,
       favorites: graph.tasks.filter((task) => favoriteTaskSet.has(task.id)).length,
     }),
-    [graph.tasks, stats.completed, favoriteTaskSet],
+    [graph.tasks, stats.availableNow, stats.completed, favoriteTaskSet],
   );
-
-  const filteredTasks = useMemo(() => {
-    switch (filter) {
-      case 'incomplete':
-        return graph.tasks.filter((task) => !completedSet.has(task.id));
-      case 'completed':
-        return graph.tasks.filter((task) => completedSet.has(task.id));
-      case 'favorites':
-        return graph.tasks.filter((task) => favoriteTaskSet.has(task.id));
-      default:
-        return graph.tasks;
-    }
-  }, [graph.tasks, filter, completedSet, favoriteTaskSet]);
 
   const prerequisites = useMemo(() => {
     if (!focusTask) return [];
@@ -149,8 +136,8 @@ export function TaskFlowView({
           <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted">
             {text(
               lang,
-              '解放アイテム・要求アイテム・タスク名から前提ルートを逆算し、完了状況とあわせて次の一手を確認できます。',
-              'Trace prerequisite routes from unlock rewards, required items, or task names, and pick your next objective.',
+              'タスク名・解放/要求アイテム・トレーダー・マップから候補を検索し、前提ルートと完了状況をあわせて次の一手を確認できます。',
+              'Search tasks, unlock/required items, traders or maps, then trace prerequisite routes and pick your next objective.',
             )}
           </p>
         </div>
@@ -168,7 +155,7 @@ export function TaskFlowView({
             <div className="h-7 w-px bg-line" aria-hidden="true" />
             <div>
               <div className="text-xs text-muted">{text(lang, '受注可能', 'Ready')}</div>
-              <div className="font-mono text-base font-semibold leading-tight text-amber-soft">{stats.availableNow}</div>
+              <div className="font-mono text-base font-semibold leading-tight text-amber">{stats.availableNow}</div>
             </div>
           </div>
 
@@ -209,215 +196,201 @@ export function TaskFlowView({
         </div>
       </header>
 
-      <ReverseLookupBar
+      <TaskSearchBar
         tasks={dataset.tasks}
         graph={graph}
         lang={lang}
+        filter={filter}
+        counts={counts}
         completedSet={completedSet}
+        favoriteTaskSet={favoriteTaskSet}
         favoriteItemSet={favoriteItemSet}
+        onFilterChange={setFilter}
         onFocusTask={setFocusId}
         onToggleTask={onToggleTask}
+        onToggleFavoriteTask={onToggleFavoriteTask}
         onToggleFavoriteItem={onToggleFavoriteItem}
       />
 
-      <div className="grid gap-4 xl:grid-cols-[276px_minmax(0,1fr)]">
-        <aside className="min-w-0 xl:sticky xl:top-[84px] xl:self-start">
-          <TaskFilterBar
-            tasks={filteredTasks}
-            graph={graph}
-            lang={lang}
-            filter={filter}
-            counts={counts}
-            completedSet={completedSet}
-            favoriteTaskSet={favoriteTaskSet}
-            onFilterChange={setFilter}
-            onFocusTask={setFocusId}
-            onToggleFavoriteTask={onToggleFavoriteTask}
-          />
-        </aside>
-
-        <div className="min-w-0">
-          {flowView === 'columns' ? (
-            <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-[208px_minmax(0,1fr)_228px] 2xl:grid-cols-[240px_minmax(0,1fr)_272px]">
-              {/* Prerequisites */}
-              <aside className="panel order-2 self-start xl:order-1">
-                <div className="flex items-center justify-between border-b border-line px-3.5 py-2.5">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                    <GitBranch className="h-4 w-4 text-amber" />
-                    {text(lang, '前提タスク', 'Prerequisites')}
-                  </div>
-                  <span className="rounded bg-panel2 px-1.5 py-0.5 font-mono text-xs text-muted">
-                    {prerequisites.length}
-                  </span>
-                </div>
-                <div className="space-y-1.5 p-2.5">
-                  {prerequisites.length === 0 ? (
-                    <div className="rounded-md border border-dashed border-line px-3 py-5 text-center text-xs leading-relaxed text-muted">
-                      {text(lang, '前提タスクはありません（起点タスク）', 'No prerequisites (entry task)')}
-                    </div>
-                  ) : (
-                    prerequisites.map(({ requirement, task }) =>
-                      task ? (
-                        <TaskListRow
-                          key={requirement.taskId}
-                          task={task}
-                          lang={lang}
-                          status={getTaskStatus(graph, task, completedSet)}
-                          priority={hasPriorityUnlock(task)}
-                          favorite={favoriteTaskSet.has(task.id)}
-                          active={task.id === effectiveFocusId}
-                          onSelect={() => setFocusId(task.id)}
-                        />
-                      ) : (
-                        <div
-                          key={requirement.taskId}
-                          className="flex items-center gap-2 rounded-md border border-dashed border-line px-2.5 py-2 text-xs text-muted"
-                          title={requirement.taskId}
-                        >
-                          <Circle className="h-2.5 w-2.5 shrink-0" />
-                          <span className="truncate">{requirement.taskName}</span>
-                        </div>
-                      ),
-                    )
-                  )}
-                </div>
-                {prerequisites.length > 0 && (
-                  <div className="border-t border-line px-3.5 py-2.5 text-xs text-muted">
-                    {text(lang, '選択すると中央に表示します', 'Select a task to focus it')}
-                  </div>
-                )}
-              </aside>
-
-              {/* Active task */}
-              <div className="order-1 min-w-0 lg:col-span-2 xl:order-2 xl:col-span-1">
-                {focusTask ? (
-                  <TaskCard
-                    task={focusTask}
-                    lang={lang}
-                    status={focusStatus}
-                    favorite={favoriteTaskSet.has(focusTask.id)}
-                    favoriteItemSet={favoriteItemSet}
-                    itemsById={itemsById}
-                    bartersByOfferedId={bartersByOfferedId}
-                    onToggle={() => onToggleTask(focusTask.id)}
-                    onToggleFavorite={() => onToggleFavoriteTask(focusTask.id)}
-                    onToggleFavoriteItem={onToggleFavoriteItem}
-                  />
-                ) : (
-                  <div className="panel flex min-h-[280px] flex-col items-center justify-center gap-2 p-6 text-center">
-                    <Target className="h-6 w-6 text-muted/50" />
-                    <p className="text-sm text-muted">
-                      {text(lang, '表示できるタスクがありません。', 'No task available to display.')}
-                    </p>
-                  </div>
-                )}
+      {flowView === 'columns' ? (
+        <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-[220px_minmax(0,1fr)_236px] 2xl:grid-cols-[250px_minmax(0,1fr)_272px]">
+          {/* Prerequisites */}
+          <aside className="panel order-2 self-start xl:order-1">
+            <div className="flex items-center justify-between border-b border-line px-3.5 py-2.5">
+              <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                <GitBranch className="h-4 w-4 text-amber" />
+                {text(lang, '前提タスク', 'Prerequisites')}
               </div>
-
-              {/* Unlocks */}
-              <aside className="panel order-3 self-start">
-                <div className="flex items-center justify-between border-b border-line px-3.5 py-2.5">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                    <Unlock className="h-4 w-4 text-ok" />
-                    {text(lang, '解放されるタスク', 'Unlocks')}
-                  </div>
-                  <span className="rounded bg-panel2 px-1.5 py-0.5 font-mono text-xs text-muted">
-                    {unlocks.length}
-                  </span>
+              <span className="rounded bg-panel2 px-1.5 py-0.5 font-mono text-xs text-muted">
+                {prerequisites.length}
+              </span>
+            </div>
+            <div className="space-y-1.5 p-2.5">
+              {prerequisites.length === 0 ? (
+                <div className="rounded-md border border-dashed border-line px-3 py-5 text-center text-xs leading-relaxed text-muted">
+                  {text(lang, '前提タスクはありません（起点タスク）', 'No prerequisites (entry task)')}
                 </div>
-                <div className="space-y-1.5 p-2.5">
-                  {unlocks.length === 0 ? (
-                    <div className="rounded-md border border-dashed border-line px-3 py-5 text-center text-xs leading-relaxed text-muted">
-                      {text(lang, '派生タスクはありません（終端タスク）', 'No follow-up tasks (terminal)')}
-                    </div>
+              ) : (
+                prerequisites.map(({ requirement, task }) =>
+                  task ? (
+                    <TaskListRow
+                      key={requirement.taskId}
+                      task={task}
+                      lang={lang}
+                      status={getTaskStatus(graph, task, completedSet)}
+                      priority={hasPriorityUnlock(task)}
+                      favorite={favoriteTaskSet.has(task.id)}
+                      active={task.id === effectiveFocusId}
+                      onSelect={() => setFocusId(task.id)}
+                    />
                   ) : (
-                    unlocks.map((task) => (
-                      <TaskListRow
-                        key={task.id}
-                        task={task}
-                        lang={lang}
-                        status={getTaskStatus(graph, task, completedSet)}
-                        priority={hasPriorityUnlock(task)}
-                        favorite={favoriteTaskSet.has(task.id)}
-                        active={task.id === effectiveFocusId}
-                        onSelect={() => setFocusId(task.id)}
-                      />
-                    ))
-                  )}
+                    <div
+                      key={requirement.taskId}
+                      className="flex items-center gap-2 rounded-md border border-dashed border-line px-2.5 py-2 text-xs text-muted"
+                      title={requirement.taskId}
+                    >
+                      <Circle className="h-2.5 w-2.5 shrink-0" />
+                      <span className="truncate">{requirement.taskName}</span>
+                    </div>
+                  ),
+                )
+              )}
+            </div>
+            {prerequisites.length > 0 && (
+              <div className="border-t border-line px-3.5 py-2.5 text-xs text-muted">
+                {text(lang, '選択すると中央に表示します', 'Select a task to focus it')}
+              </div>
+            )}
+          </aside>
+
+          {/* Active task */}
+          <div className="order-1 min-w-0 lg:col-span-2 xl:order-2 xl:col-span-1">
+            {focusTask ? (
+              <TaskCard
+                task={focusTask}
+                lang={lang}
+                status={focusStatus}
+                favorite={favoriteTaskSet.has(focusTask.id)}
+                favoriteItemSet={favoriteItemSet}
+                itemsById={itemsById}
+                bartersByOfferedId={bartersByOfferedId}
+                onToggle={() => onToggleTask(focusTask.id)}
+                onToggleFavorite={() => onToggleFavoriteTask(focusTask.id)}
+                onToggleFavoriteItem={onToggleFavoriteItem}
+              />
+            ) : (
+              <div className="panel-active flex min-h-[280px] flex-col items-center justify-center gap-2 p-6 text-center">
+                <Target className="h-6 w-6 text-muted/50" />
+                <p className="text-sm text-muted">
+                  {text(lang, '表示できるタスクがありません。', 'No task available to display.')}
+                </p>
+              </div>
+            )}
+          </div>
+
+          {/* Unlocks */}
+          <aside className="panel order-3 self-start">
+            <div className="flex items-center justify-between border-b border-line px-3.5 py-2.5">
+              <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                <Unlock className="h-4 w-4 text-ok" />
+                {text(lang, '解放されるタスク', 'Unlocks')}
+              </div>
+              <span className="rounded bg-panel2 px-1.5 py-0.5 font-mono text-xs text-muted">
+                {unlocks.length}
+              </span>
+            </div>
+            <div className="space-y-1.5 p-2.5">
+              {unlocks.length === 0 ? (
+                <div className="rounded-md border border-dashed border-line px-3 py-5 text-center text-xs leading-relaxed text-muted">
+                  {text(lang, '派生タスクはありません（終端タスク）', 'No follow-up tasks (terminal)')}
                 </div>
+              ) : (
+                unlocks.map((task) => (
+                  <TaskListRow
+                    key={task.id}
+                    task={task}
+                    lang={lang}
+                    status={getTaskStatus(graph, task, completedSet)}
+                    priority={hasPriorityUnlock(task)}
+                    favorite={favoriteTaskSet.has(task.id)}
+                    active={task.id === effectiveFocusId}
+                    onSelect={() => setFocusId(task.id)}
+                  />
+                ))
+              )}
+            </div>
 
-                {downstreamPriority.length > 0 && (
-                  <div className="border-t border-line p-2.5">
-                    <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-amber-soft">
-                      <Star className="h-3.5 w-3.5" />
-                      {text(lang, 'この先の優先シグナル', 'Priority signals ahead')}
-                    </div>
-                    <ul className="space-y-1.5">
-                      {downstreamPriority.map((signal) => (
-                        <li
-                          key={`${signal.priority.id}-${signal.viaTaskName}`}
-                          className="rounded-md border border-amber/25 bg-amber/5 px-2.5 py-2"
-                        >
-                          <div className="flex items-center gap-1.5 text-xs text-amber-soft">
-                            <ArrowRight className="h-3 w-3 shrink-0" />
-                            <span className="truncate font-medium">{signal.itemName}</span>
-                            <span className="ml-auto shrink-0 text-xs text-muted">
-                              {signal.shortName}
-                            </span>
-                          </div>
-                          <div className="mt-0.5 truncate text-xs text-muted">
-                            {text(
-                              lang,
-                              `${signal.depth}段階先 · ${signal.viaTaskName}`,
-                              `${signal.depth} step(s) ahead · ${signal.viaTaskName}`,
-                            )}
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {focusTask &&
-                  focusTask.unlocks.some(
-                    (unlock) => matchPriorityItemRef(unlock.itemId, unlock.itemName),
-                  ) && (
-                    <div className="border-t border-line px-3.5 py-2.5">
-                      <div className="flex items-center gap-1.5 text-xs font-medium text-ok">
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        {text(lang, 'このタスクで優先アイテムを解放', 'Unlocks a priority item')}
+            {downstreamPriority.length > 0 && (
+              <div className="border-t border-line p-2.5">
+                <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-amber-soft">
+                  <Star className="h-3.5 w-3.5" />
+                  {text(lang, 'この先の優先シグナル', 'Priority signals ahead')}
+                </div>
+                <ul className="space-y-1.5">
+                  {downstreamPriority.map((signal) => (
+                    <li
+                      key={`${signal.priority.id}-${signal.viaTaskName}`}
+                      className="rounded-md border border-amber/25 bg-amber/5 px-2.5 py-2"
+                    >
+                      <div className="flex items-center gap-1.5 text-xs text-amber-soft">
+                        <ArrowRight className="h-3 w-3 shrink-0" />
+                        <span className="truncate font-medium">{signal.itemName}</span>
+                        <span className="ml-auto shrink-0 text-xs text-muted">
+                          {signal.shortName}
+                        </span>
                       </div>
-                    </div>
-                  )}
-              </aside>
-            </div>
-          ) : focusTask ? (
-            <TaskRoadmapView
-              graph={graph}
-              target={focusTask}
-              lang={lang}
-              completedSet={completedSet}
-              favoriteTaskSet={favoriteTaskSet}
-              itemsById={itemsById}
-              bartersByOfferedId={bartersByOfferedId}
-              activeFilter={filter}
-              onFocusTask={setFocusId}
-              onToggleTask={onToggleTask}
-              onToggleFavoriteTask={onToggleFavoriteTask}
-              onOpenDetails={(taskId) => {
-                setFocusId(taskId);
-                setFlowView('columns');
-              }}
-            />
-          ) : (
-            <div className="panel flex min-h-[280px] flex-col items-center justify-center gap-2 p-6 text-center">
-              <Target className="h-6 w-6 text-muted/50" />
-              <p className="text-sm text-muted">
-                {text(lang, '表示できるタスクがありません。', 'No task available to display.')}
-              </p>
-            </div>
-          )}
+                      <div className="mt-0.5 truncate text-xs text-muted">
+                        {text(
+                          lang,
+                          `${signal.depth}段階先 · ${signal.viaTaskName}`,
+                          `${signal.depth} step(s) ahead · ${signal.viaTaskName}`,
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {focusTask &&
+              focusTask.unlocks.some(
+                (unlock) => matchPriorityItemRef(unlock.itemId, unlock.itemName),
+              ) && (
+                <div className="border-t border-line px-3.5 py-2.5">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-ok">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    {text(lang, 'このタスクで優先アイテムを解放', 'Unlocks a priority item')}
+                  </div>
+                </div>
+              )}
+          </aside>
         </div>
-      </div>
+      ) : focusTask ? (
+        <TaskRoadmapView
+          graph={graph}
+          target={focusTask}
+          lang={lang}
+          completedSet={completedSet}
+          favoriteTaskSet={favoriteTaskSet}
+          itemsById={itemsById}
+          bartersByOfferedId={bartersByOfferedId}
+          activeFilter={filter}
+          onFocusTask={setFocusId}
+          onToggleTask={onToggleTask}
+          onToggleFavoriteTask={onToggleFavoriteTask}
+          onOpenDetails={(taskId) => {
+            setFocusId(taskId);
+            setFlowView('columns');
+          }}
+        />
+      ) : (
+        <div className="panel flex min-h-[280px] flex-col items-center justify-center gap-2 p-6 text-center">
+          <Target className="h-6 w-6 text-muted/50" />
+          <p className="text-sm text-muted">
+            {text(lang, '表示できるタスクがありません。', 'No task available to display.')}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

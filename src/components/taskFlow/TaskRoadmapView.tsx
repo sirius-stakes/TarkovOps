@@ -49,7 +49,7 @@ import {
 } from '../../services/taskGraphService';
 import { matchPriorityItem } from '../../data/priorityItems';
 import { classNames, text } from '../../utils/format';
-import type { TaskFilter } from './TaskFilterBar';
+import type { TaskFilter } from './TaskSearchBar';
 
 interface TaskRoadmapViewProps {
   graph: TaskGraph;
@@ -564,6 +564,8 @@ export function TaskRoadmapView({
 
     const matchesFilter = (task: TaskNode): boolean => {
       switch (activeFilter) {
+        case 'ready':
+          return getTaskStatus(graph, task, completedSet) === 'ready';
         case 'completed':
           return completedSet.has(task.id);
         case 'incomplete':
