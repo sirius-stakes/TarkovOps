@@ -22,8 +22,8 @@ export default {
         slot: 'rgb(var(--tw-slot) / <alpha-value>)',
       },
       fontFamily: {
-        display: ['Bahnschrift', '"DIN Alternate"', '"Arial Narrow"', '"Yu Gothic UI"', 'system-ui', 'sans-serif'],
-        sans: ['Inter', '"Segoe UI"', '"Hiragino Kaku Gothic ProN"', '"Yu Gothic"', 'system-ui', 'sans-serif'],
+        display: ['Bahnschrift', '"DIN Alternate"', '"Yu Gothic UI"', '"Hiragino Kaku Gothic ProN"', 'system-ui', 'sans-serif'],
+        sans: ['Inter', '"Segoe UI"', '"Hiragino Kaku Gothic ProN"', '"Yu Gothic UI"', '"Yu Gothic"', 'system-ui', 'sans-serif'],
         mono: ['"Cascadia Mono"', '"JetBrains Mono"', 'Consolas', 'monospace'],
       },
       boxShadow: {

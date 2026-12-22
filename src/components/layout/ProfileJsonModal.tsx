@@ -81,7 +81,7 @@ export function ProfileJsonModal({
     } else {
       setBanner({
         kind: 'error',
-        message: `${text(lang, 'インポート失敗: ', 'Import failed: ')}${result.error ?? ''}`,
+        message: `${text(lang, 'インポートに失敗しました: ', 'Import failed: ')}${result.error ?? ''}`,
       });
     }
     if (inputRef.current) inputRef.current.value = '';
@@ -110,61 +110,70 @@ export function ProfileJsonModal({
         type="button"
         aria-label={text(lang, '閉じる', 'Close')}
         onClick={onClose}
-        className="absolute inset-0 bg-base/80 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="profile-modal-title"
-        className="panel relative flex max-h-full w-full max-w-lg flex-col overflow-hidden shadow-panel"
+        className="panel relative flex max-h-full w-full max-w-lg flex-col overflow-hidden"
       >
-        <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
+        <header className="flex items-start justify-between gap-3 border-b border-line px-4 py-4">
           <div>
-            <div className="kicker text-amber/80">LOCAL STATE // JSON</div>
-            <h2 id="profile-modal-title" className="mt-1 flex items-center gap-2 font-display text-lg font-semibold tracking-wide">
+            <h2
+              id="profile-modal-title"
+              className="flex items-center gap-2 font-display text-lg font-semibold tracking-wide"
+            >
               <FileJson className="h-4 w-4 text-amber" />
-              {text(lang, 'プロフィール入出力', 'Profile Import / Export')}
+              {text(lang, 'プロフィールの入出力', 'Profile Import / Export')}
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-muted">
               {text(
                 lang,
-                '完了タスク・お気に入り・テーマ・トレーダーLL・言語設定をJSONでバックアップ／共有できます。',
+                '完了タスク・お気に入り・テーマ・トレーダーLL・言語設定をJSONでバックアップまたは共有できます。',
                 'Back up or share completed tasks, favorites, theme, trader levels and language settings as JSON.',
               )}
             </p>
           </div>
-          <button type="button" onClick={onClose} className="btn h-8 w-8 shrink-0 p-0" aria-label={text(lang, '閉じる', 'Close')}>
+          <button
+            type="button"
+            onClick={onClose}
+            className="btn btn-ghost btn-icon shrink-0"
+            aria-label={text(lang, '閉じる', 'Close')}
+          >
             <X className="h-4 w-4" />
           </button>
         </header>
 
-        <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
+        <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <div className="border border-line bg-panel2/60 p-2.5">
-              <div className="kicker">{text(lang, '完了', 'COMPLETED')}</div>
-              <div className="mt-1 font-mono text-sm text-ok">{profile.completedTaskIds.length}</div>
+            <div className="rounded-lg border border-line bg-panel2/40 px-3 py-2.5">
+              <div className="text-xs text-muted">{text(lang, '完了', 'Completed')}</div>
+              <div className="mt-1 font-mono text-base font-semibold text-ok">
+                {profile.completedTaskIds.length}
+              </div>
             </div>
-            <div className="border border-line bg-panel2/60 p-2.5">
-              <div className="kicker">{text(lang, 'お気に入り', 'FAVORITES')}</div>
-              <div className="mt-1 font-mono text-sm text-amber-soft">
+            <div className="rounded-lg border border-line bg-panel2/40 px-3 py-2.5">
+              <div className="text-xs text-muted">{text(lang, 'お気に入り', 'Favorites')}</div>
+              <div className="mt-1 font-mono text-base font-semibold text-amber-soft">
                 {profile.favoriteTaskIds.length + profile.favoriteItemIds.length}
               </div>
             </div>
-            <div className="border border-line bg-panel2/60 p-2.5">
-              <div className="kicker">{text(lang, '言語', 'LANG')}</div>
-              <div className="mt-1 font-mono text-sm uppercase text-ink">{profile.lang}</div>
+            <div className="rounded-lg border border-line bg-panel2/40 px-3 py-2.5">
+              <div className="text-xs text-muted">{text(lang, '言語', 'Language')}</div>
+              <div className="mt-1 font-mono text-base font-semibold uppercase text-ink">{profile.lang}</div>
             </div>
-            <div className="border border-line bg-panel2/60 p-2.5">
-              <div className="kicker">{text(lang, 'テーマ', 'THEME')}</div>
-              <div className="mt-1 font-mono text-sm uppercase text-ink">{profile.theme}</div>
+            <div className="rounded-lg border border-line bg-panel2/40 px-3 py-2.5">
+              <div className="text-xs text-muted">{text(lang, 'テーマ', 'Theme')}</div>
+              <div className="mt-1 font-mono text-base font-semibold capitalize text-ink">{profile.theme}</div>
             </div>
           </div>
 
-          <section className="border border-line">
-            <div className="border-b border-line bg-panel2/60 px-3 py-2">
-              <div className="kicker">EXPORT</div>
+          <section className="rounded-lg border border-line">
+            <div className="border-b border-line bg-panel2/40 px-3.5 py-2.5 text-[13px] font-semibold text-ink">
+              {text(lang, 'エクスポート', 'Export')}
             </div>
-            <div className="space-y-2 px-3 py-2.5">
+            <div className="space-y-2.5 px-3.5 py-3">
               <p className="text-xs leading-relaxed text-muted">
                 {text(
                   lang,
@@ -173,21 +182,21 @@ export function ProfileJsonModal({
                 )}
               </p>
               <button type="button" onClick={handleExport} className="btn btn-amber w-full">
-                <Download className="h-3.5 w-3.5" />
-                {text(lang, 'JSONエクスポート', 'EXPORT JSON')}
+                <Download className="h-4 w-4" />
+                {text(lang, 'JSONをエクスポート', 'Export JSON')}
               </button>
             </div>
           </section>
 
-          <section className="border border-line">
-            <div className="border-b border-line bg-panel2/60 px-3 py-2">
-              <div className="kicker">IMPORT</div>
+          <section className="rounded-lg border border-line">
+            <div className="border-b border-line bg-panel2/40 px-3.5 py-2.5 text-[13px] font-semibold text-ink">
+              {text(lang, 'インポート', 'Import')}
             </div>
-            <div className="space-y-2 px-3 py-2.5">
+            <div className="space-y-2.5 px-3.5 py-3">
               <p className="text-xs leading-relaxed text-muted">
                 {text(
                   lang,
-                  'エクスポートしたJSONを読み込みます。不正な値は既定値に補正されます。',
+                  'エクスポートしたJSONを読み込みます。不正な値は安全な既定値に補正されます。',
                   'Load an exported JSON file. Invalid values are clamped to safe defaults.',
                 )}
               </p>
@@ -206,19 +215,19 @@ export function ProfileJsonModal({
                 disabled={importing}
                 className="btn w-full"
               >
-                <Upload className={classNames('h-3.5 w-3.5', importing && 'animate-pulse')} />
+                <Upload className={classNames('h-4 w-4', importing && 'animate-pulse')} />
                 {importing
-                  ? text(lang, '読み込み中…', 'IMPORTING…')
-                  : text(lang, 'JSONファイルを選択', 'SELECT JSON FILE')}
+                  ? text(lang, '読み込み中…', 'Importing…')
+                  : text(lang, 'JSONファイルを選択', 'Select JSON file')}
               </button>
             </div>
           </section>
 
-          <section className="border border-line">
-            <div className="border-b border-line bg-panel2/60 px-3 py-2">
-              <div className="kicker">RESET</div>
+          <section className="rounded-lg border border-line">
+            <div className="border-b border-line bg-panel2/40 px-3.5 py-2.5 text-[13px] font-semibold text-ink">
+              {text(lang, '初期化', 'Reset')}
             </div>
-            <div className="space-y-2 px-3 py-2.5">
+            <div className="space-y-2.5 px-3.5 py-3">
               <p className="text-xs leading-relaxed text-muted">
                 {text(
                   lang,
@@ -231,10 +240,10 @@ export function ProfileJsonModal({
                 onClick={handleReset}
                 className={classNames('btn w-full', confirmReset ? 'btn-danger' : '')}
               >
-                <RotateCcw className="h-3.5 w-3.5" />
+                <RotateCcw className="h-4 w-4" />
                 {confirmReset
-                  ? text(lang, 'もう一度押してリセット実行', 'PRESS AGAIN TO CONFIRM RESET')
-                  : text(lang, 'プロフィールをリセット', 'RESET PROFILE')}
+                  ? text(lang, 'もう一度押してリセットを実行', 'Press again to confirm reset')
+                  : text(lang, 'プロフィールをリセット', 'Reset profile')}
               </button>
             </div>
           </section>
@@ -242,7 +251,7 @@ export function ProfileJsonModal({
           {banner && (
             <div
               className={classNames(
-                'flex items-start gap-2 border px-2.5 py-2 text-xs leading-relaxed',
+                'flex items-start gap-2 rounded-lg border px-3 py-2.5 text-xs leading-relaxed',
                 banner.kind === 'ok'
                   ? 'border-ok/40 bg-ok/10 text-ok'
                   : 'border-danger/40 bg-danger/10 text-danger',
@@ -259,9 +268,9 @@ export function ProfileJsonModal({
         </div>
 
         <footer className="flex items-center justify-between border-t border-line px-4 py-3">
-          <span className="font-mono text-[10px] text-muted/60">tarkov_ops_profile_v1</span>
+          <span className="font-mono text-xs text-muted">tarkov_ops_profile_v1</span>
           <button type="button" onClick={onClose} className="btn">
-            {text(lang, '閉じる', 'CLOSE')}
+            {text(lang, '閉じる', 'Close')}
           </button>
         </footer>
       </div>

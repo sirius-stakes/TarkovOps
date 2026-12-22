@@ -2,7 +2,6 @@ import {
   Crosshair,
   Database,
   Download,
-  Languages,
   Moon,
   RefreshCw,
   Sun,
@@ -11,22 +10,21 @@ import {
 import type { Lang, TaskDataset, ThemeMode } from '../../types/tarkov';
 import type { TraderLevels } from '../../types/userState';
 import { TRADER_KEYS } from '../../types/userState';
-import { classNames, dataSourceLabel, formatAge, formatDateTime } from '../../utils/format';
+import { classNames, dataSourceLabel, formatAge, formatDateTime, text } from '../../utils/format';
 
 export type AppTab = 'taskFlow' | 'loadout' | 'intel';
 
 interface TabDefinition {
   id: AppTab;
-  index: string;
   ja: string;
   en: string;
-  phase: string;
+  planned?: boolean;
 }
 
 const TABS: TabDefinition[] = [
-  { id: 'taskFlow', index: '01', ja: 'タスクフロー', en: 'TASK FLOW', phase: 'P1' },
-  { id: 'loadout', index: '02', ja: 'ロードアウト', en: 'LOADOUT BUILDER', phase: 'P2' },
-  { id: 'intel', index: '03', ja: 'スポーン情報', en: 'SPAWN & INTEL', phase: 'P3' },
+  { id: 'taskFlow', ja: 'タスクフロー', en: 'Task Flow' },
+  { id: 'loadout', ja: 'ロードアウト', en: 'Loadout', planned: true },
+  { id: 'intel', ja: 'スポーン情報', en: 'Spawn & Intel', planned: true },
 ];
 
 interface TopBarProps {
@@ -78,14 +76,10 @@ export function TopBar({
           : 'bg-ok';
 
   const statusText = busy
-    ? lang === 'ja'
-      ? '通信中'
-      : 'FETCHING'
+    ? text(lang, '更新中', 'Updating')
     : source
       ? dataSourceLabel(source, lang)
-      : lang === 'ja'
-        ? '未接続'
-        : 'NO DATA';
+      : text(lang, '未接続', 'No data');
 
   const llValues = TRADER_KEYS.map((key) => traders[key]);
   const llUniform = new Set(llValues).size === 1;
@@ -95,58 +89,43 @@ export function TopBar({
   const llDetail = TRADER_KEYS.map((key) => `${key.toUpperCase()} ${traders[key]}`).join(' / ');
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-base/95 backdrop-blur">
-      <div className="mx-auto flex max-w-[1680px] flex-wrap items-center gap-3 px-3 py-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-4 lg:px-5">
+    <header className="sticky top-0 z-30 border-b border-line bg-base/90 backdrop-blur">
+      <div className="mx-auto flex max-w-[1680px] flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2.5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:px-6">
         {/* Brand + data status */}
         <div className="flex min-w-0 items-center gap-3">
-          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center border border-amber/50 bg-amber/10">
-            <Crosshair className="h-5 w-5 text-amber" strokeWidth={1.8} />
-            <span className="absolute -right-px -top-px h-1.5 w-1.5 bg-amber" />
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-amber/40 bg-amber/10 text-amber">
+            <Crosshair className="h-5 w-5" strokeWidth={1.9} />
           </div>
           <div className="min-w-0">
-            <div className="flex items-baseline gap-2">
-              <span className="font-display text-base font-bold tracking-[0.22em] text-ink">
-                TARKOV OPS
-              </span>
-              <span className="hidden font-mono text-[9px] tracking-widest2 text-muted/70 sm:inline">
-                v0.1 / P1
-              </span>
+            <div className="font-display text-base font-semibold leading-tight tracking-wide text-ink">
+              TarkovOps
             </div>
-            <div className="flex max-w-full items-center gap-1">
+            <div className="mt-0.5 flex max-w-full items-center gap-1.5">
               <button
                 type="button"
                 onClick={onOpenSyncInfo}
-                className="group flex max-w-full items-center gap-1.5 text-left font-mono text-[10px] tracking-wider text-muted transition-colors hover:text-ink"
+                className="group flex max-w-full items-center gap-1.5 text-left text-xs text-muted transition-colors hover:text-ink"
                 title={
                   dataset && dataset.source !== 'fallback'
-                    ? `${lang === 'ja' ? '最終更新' : 'Last update'}: ${formatDateTime(dataset.fetchedAt, lang)} / ${
-                        lang === 'ja' ? 'データ同期の詳細' : 'sync details'
-                      }`
-                    : lang === 'ja'
-                      ? 'データ同期の詳細'
-                      : 'Data sync details'
+                    ? `${text(lang, '最終更新', 'Last update')}: ${formatDateTime(dataset.fetchedAt, lang)} / ${text(lang, 'データ同期の詳細', 'sync details')}`
+                    : text(lang, 'データ同期の詳細', 'Data sync details')
                 }
               >
-                <span
-                  className={classNames(
-                    'inline-block h-1.5 w-1.5 shrink-0 rounded-full',
-                    statusColor,
-                    busy && 'animate-pulse',
-                  )}
-                />
-                <span className="truncate uppercase">{statusText}</span>
-                <span className="text-muted/40">·</span>
-                <span className="shrink-0 text-muted/70">
-                  {dataset ? formatAge(dataset.source === 'fallback' ? null : dataset.fetchedAt, lang) : '—'}
+                <span className={classNames('inline-block h-1.5 w-1.5 shrink-0 rounded-full', statusColor)} />
+                <span className="truncate">{statusText}</span>
+                <span className="shrink-0 text-muted">
+                  {dataset
+                    ? `· ${formatAge(dataset.source === 'fallback' ? null : dataset.fetchedAt, lang)}`
+                    : ''}
                 </span>
-                <Database className="h-3 w-3 text-muted/50 transition-colors group-hover:text-amber" />
+                <Database className="h-3 w-3 shrink-0 text-muted transition-colors group-hover:text-amber" />
               </button>
               <button
                 type="button"
                 onClick={onSync}
                 disabled={busy}
-                aria-label={lang === 'ja' ? '今すぐデータ更新' : 'Sync now'}
-                title={lang === 'ja' ? '今すぐデータ更新（24時間キャッシュを無視）' : 'Sync now (bypass 24h cache)'}
+                aria-label={text(lang, '今すぐデータ更新', 'Sync now')}
+                title={text(lang, '今すぐデータ更新（キャッシュを無視）', 'Sync now (bypass cache)')}
                 className="shrink-0 text-muted transition-colors hover:text-amber disabled:opacity-50"
               >
                 <RefreshCw className={classNames('h-3 w-3', busy && 'animate-spin')} />
@@ -157,8 +136,8 @@ export function TopBar({
 
         {/* Tabs */}
         <nav
-          aria-label="Primary"
-          className="order-3 flex w-full items-center gap-1 overflow-x-auto border border-line bg-panel p-1 scrollbar-none lg:order-none lg:w-auto"
+          aria-label={text(lang, 'メインナビゲーション', 'Primary')}
+          className="order-3 flex w-full items-center gap-1 overflow-x-auto rounded-lg border border-line bg-panel p-1 scrollbar-none lg:order-none lg:w-auto"
         >
           {TABS.map((tab) => {
             const active = activeTab === tab.id;
@@ -169,24 +148,18 @@ export function TopBar({
                 onClick={() => onTabChange(tab.id)}
                 aria-current={active ? 'page' : undefined}
                 className={classNames(
-                  'group flex shrink-0 items-center gap-2 border-b-2 px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider transition-colors sm:text-[11px]',
+                  'flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
                   active
-                    ? 'border-amber bg-panel2 text-ink'
-                    : 'border-transparent text-muted hover:bg-panel2/60 hover:text-ink',
+                    ? 'bg-panel2 text-ink shadow-sm'
+                    : 'text-muted hover:bg-panel2/60 hover:text-ink',
                 )}
               >
-                <span className={active ? 'text-amber' : 'text-muted/50'}>[{tab.index}]</span>
                 <span className="whitespace-nowrap">{tab[lang === 'ja' ? 'ja' : 'en']}</span>
-                <span
-                  className={classNames(
-                    'hidden rounded-sm border px-1 py-px text-[8px] sm:inline',
-                    tab.phase === 'P1'
-                      ? 'border-ok/40 text-ok'
-                      : 'border-line text-muted/60',
-                  )}
-                >
-                  {tab.phase}
-                </span>
+                {tab.planned && (
+                  <span className="hidden rounded border border-line px-1.5 py-0.5 text-xs leading-none text-muted sm:inline">
+                    {text(lang, '準備中', 'Soon')}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -197,17 +170,19 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenTraders}
-            className="btn h-8 gap-1.5 px-2 py-0"
-            title={`${lang === 'ja' ? 'トレーダーLL設定' : 'Trader loyalty levels'}: ${llDetail}`}
+            className="btn h-9 gap-1.5 px-2.5 py-0"
+            title={`${text(lang, 'トレーダーLL設定', 'Trader loyalty levels')}: ${llDetail}`}
           >
-            <Users className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">{lang === 'ja' ? 'トレーダー' : 'TRADERS'}</span>
-            <span className="font-mono text-[9px] text-amber-soft">LL {llSummary}</span>
+            <Users className="h-4 w-4 text-muted" />
+            <span className="hidden sm:inline">{text(lang, 'トレーダー', 'Traders')}</span>
+            <span className="text-xs text-amber-soft">LL {llSummary}</span>
           </button>
 
-          <div className="flex h-8 items-center rounded-sm border border-line bg-panel2 p-px">
-            <span className="sr-only">{lang === 'ja' ? '言語切替' : 'Language'}</span>
-            <Languages className="mx-1.5 hidden h-3.5 w-3.5 text-muted/60 sm:block" />
+          <div
+            className="flex h-9 items-center rounded-md border border-line bg-panel p-0.5"
+            role="group"
+            aria-label={text(lang, '言語切替', 'Language')}
+          >
             {(['ja', 'en'] as const).map((code) => (
               <button
                 key={code}
@@ -215,13 +190,13 @@ export function TopBar({
                 onClick={() => onLangChange(code)}
                 aria-pressed={lang === code}
                 className={classNames(
-                  'h-full px-2 font-mono text-[10px] uppercase tracking-wider transition-colors',
+                  'h-full rounded px-2.5 text-xs font-medium transition-colors',
                   lang === code
-                    ? 'bg-amber/20 text-amber-soft'
+                    ? 'bg-amber/15 text-amber-soft'
                     : 'text-muted hover:text-ink',
                 )}
               >
-                {code === 'ja' ? 'JP' : 'EN'}
+                {code === 'ja' ? '日本語' : 'EN'}
               </button>
             ))}
           </div>
@@ -229,37 +204,29 @@ export function TopBar({
           <button
             type="button"
             onClick={onToggleTheme}
-            className="btn h-8 w-8 px-0 py-0"
+            className="btn btn-ghost btn-icon"
             aria-label={
               theme === 'dark'
-                ? lang === 'ja'
-                  ? 'ライトテーマに切り替え'
-                  : 'Switch to light theme'
-                : lang === 'ja'
-                  ? 'ダークテーマに切り替え'
-                  : 'Switch to dark theme'
+                ? text(lang, 'ライトテーマに切り替え', 'Switch to light theme')
+                : text(lang, 'ダークテーマに切り替え', 'Switch to dark theme')
             }
             title={
               theme === 'dark'
-                ? lang === 'ja'
-                  ? 'ライトテーマ'
-                  : 'Light theme'
-                : lang === 'ja'
-                  ? 'ダークテーマ'
-                  : 'Dark theme'
+                ? text(lang, 'ライトテーマ', 'Light theme')
+                : text(lang, 'ダークテーマ', 'Dark theme')
             }
           >
-            {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
 
           <button
             type="button"
             onClick={onOpenProfile}
-            className="btn h-8 gap-1.5 px-2 py-0"
-            title={lang === 'ja' ? 'プロフィール JSON 入出力' : 'Profile JSON export / import'}
+            className="btn h-9 gap-1.5 px-2.5 py-0"
+            title={text(lang, 'プロフィールJSONの入出力', 'Profile JSON export / import')}
           >
-            <Download className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">JSON</span>
+            <Download className="h-4 w-4 text-muted" />
+            <span className="hidden md:inline">{text(lang, 'JSON', 'JSON')}</span>
           </button>
         </div>
       </div>
