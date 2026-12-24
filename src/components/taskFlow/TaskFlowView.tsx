@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -80,6 +80,11 @@ export function TaskFlowView({
   const [flowView, setFlowView] = useState<FlowView>('columns');
   const [filter, setFilter] = useState<TaskFilter>('all');
   const [focusId, setFocusId] = useState<string | null>(null);
+  const [focusRequest, setFocusRequest] = useState(0);
+  const handleFocusTask = useCallback((taskId: string) => {
+    setFocusId(taskId);
+    setFocusRequest((current) => current + 1);
+  }, []);
   const effectiveFocusId =
     focusId && graph.byId.has(focusId) ? focusId : (defaultTask?.id ?? null);
   const focusTask = effectiveFocusId ? (graph.byId.get(effectiveFocusId) ?? null) : null;
@@ -92,7 +97,6 @@ export function TaskFlowView({
       all: graph.tasks.length,
       ready: stats.availableNow,
       incomplete: graph.tasks.length - stats.completed,
-      completed: stats.completed,
       favorites: graph.tasks.filter((task) => favoriteTaskSet.has(task.id)).length,
     }),
     [graph.tasks, stats.availableNow, stats.completed, favoriteTaskSet],
@@ -155,7 +159,7 @@ export function TaskFlowView({
             <div className="h-7 w-px bg-line" aria-hidden="true" />
             <div>
               <div className="text-xs text-muted">{text(lang, '受注可能', 'Ready')}</div>
-              <div className="font-mono text-base font-semibold leading-tight text-amber">{stats.availableNow}</div>
+              <div className="stat-ready-value font-mono text-base font-semibold leading-tight">{stats.availableNow}</div>
             </div>
           </div>
 
@@ -206,7 +210,7 @@ export function TaskFlowView({
         favoriteTaskSet={favoriteTaskSet}
         favoriteItemSet={favoriteItemSet}
         onFilterChange={setFilter}
-        onFocusTask={setFocusId}
+        onFocusTask={handleFocusTask}
         onToggleTask={onToggleTask}
         onToggleFavoriteTask={onToggleFavoriteTask}
         onToggleFavoriteItem={onToggleFavoriteItem}
@@ -375,7 +379,8 @@ export function TaskFlowView({
           favoriteItemSet={favoriteItemSet}
           itemsById={itemsById}
           bartersByOfferedId={bartersByOfferedId}
-          onFocusTask={setFocusId}
+          focusRequest={focusRequest}
+          onFocusTask={handleFocusTask}
           onToggleTask={onToggleTask}
           onToggleFavoriteTask={onToggleFavoriteTask}
           onToggleFavoriteItem={onToggleFavoriteItem}

@@ -232,6 +232,8 @@ export interface UnlockSource {
   taskName: string;
   traderName: string;
   level: number;
+  taskTraderName: string | null;
+  taskMapName: string | null;
 }
 
 export interface UnlockIndexEntry {
@@ -240,6 +242,8 @@ export interface UnlockIndexEntry {
   itemId: string | null;
   itemName: string;
   shortName: string;
+  localizedName: string;
+  localizedShortName: string;
   iconLink: string | null;
   gridImageLink: string | null;
   categories: string[];
@@ -253,6 +257,8 @@ export interface RequiredItemSource {
   count: number | null;
   foundInRaid: boolean;
   optional: boolean;
+  taskTraderName: string | null;
+  taskMapName: string | null;
 }
 
 export interface RequiredItemEntry {
@@ -260,6 +266,8 @@ export interface RequiredItemEntry {
   itemId: string;
   itemName: string;
   shortName: string;
+  localizedName: string;
+  localizedShortName: string;
   iconLink: string | null;
   gridImageLink: string | null;
   categories: string[];
@@ -289,6 +297,8 @@ export function buildUnlockIndex(tasks: TaskNode[]): UnlockIndexEntry[] {
           itemId: unlock.itemId,
           itemName: unlock.itemName,
           shortName: unlock.shortName,
+          localizedName: unlock.localizedName,
+          localizedShortName: unlock.localizedShortName,
           iconLink: unlock.iconLink,
           gridImageLink: unlock.gridImageLink,
           categories: [...unlock.categories],
@@ -303,6 +313,8 @@ export function buildUnlockIndex(tasks: TaskNode[]): UnlockIndexEntry[] {
           taskName: task.name,
           traderName: unlock.traderName,
           level: unlock.level,
+          taskTraderName: task.trader?.name ?? null,
+          taskMapName: task.map?.name ?? null,
         });
       }
     }
@@ -325,31 +337,49 @@ export function buildRequiredItemIndex(tasks: TaskNode[]): RequiredItemEntry[] {
 
   for (const task of tasks) {
     for (const objective of task.objectives) {
-      if (!objective.item) continue;
-      const key = normalizedKey(objective.item.name);
-      let entry = byKey.get(key);
-      if (!entry) {
-        entry = {
-          key,
-          itemId: objective.item.id,
-          itemName: objective.item.name,
-          shortName: objective.item.shortName,
-          iconLink: objective.item.iconLink,
-          gridImageLink: objective.item.gridImageLink,
-          categories: objective.item.categories,
-          priority: matchPriorityItemRef(objective.item.id, objective.item.name),
-          sources: [],
-        };
-        byKey.set(key, entry);
-      }
-      if (!entry.sources.some((source) => source.taskId === task.id)) {
-        entry.sources.push({
-          taskId: task.id,
-          taskName: task.name,
-          count: objective.count,
-          foundInRaid: objective.foundInRaid,
-          optional: objective.optional,
-        });
+      const objectiveItems =
+        objective.items.length > 0
+          ? objective.items
+          : objective.item
+            ? [objective.item]
+            : [];
+      for (const item of objectiveItems) {
+        const key = normalizedKey(item.name);
+        let entry = byKey.get(key);
+        if (!entry) {
+          entry = {
+            key,
+            itemId: item.id,
+            itemName: item.name,
+            shortName: item.shortName,
+            localizedName: item.localizedName,
+            localizedShortName: item.localizedShortName,
+            iconLink: item.iconLink,
+            gridImageLink: item.gridImageLink,
+            categories: item.categories,
+            priority: matchPriorityItemRef(item.id, item.name),
+            sources: [],
+          };
+          byKey.set(key, entry);
+        }
+        const duplicate = entry.sources.some(
+          (source) =>
+            source.taskId === task.id &&
+            source.count === objective.count &&
+            source.foundInRaid === objective.foundInRaid &&
+            source.optional === objective.optional,
+        );
+        if (!duplicate) {
+          entry.sources.push({
+            taskId: task.id,
+            taskName: task.name,
+            count: objective.count,
+            foundInRaid: objective.foundInRaid,
+            optional: objective.optional,
+            taskTraderName: task.trader?.name ?? null,
+            taskMapName: task.map?.name ?? null,
+          });
+        }
       }
     }
   }
@@ -381,9 +411,18 @@ export function searchUnlockEntries(
       [
         entry.itemName,
         entry.shortName,
+        entry.localizedName,
+        entry.localizedShortName,
         entry.categories.join(' '),
         entry.priority?.id ?? '',
-        entry.sources.map((source) => source.taskName).join(' '),
+        entry.sources
+          .flatMap((source) => [
+            source.taskName,
+            source.traderName,
+            source.taskTraderName ?? '',
+            source.taskMapName ?? '',
+          ])
+          .join(' '),
       ].join(' '),
       query,
     ),
@@ -400,8 +439,17 @@ export function searchRequiredItems(
       [
         entry.itemName,
         entry.shortName,
+        entry.localizedName,
+        entry.localizedShortName,
+        entry.categories.join(' '),
         entry.priority?.id ?? '',
-        entry.sources.map((source) => source.taskName).join(' '),
+        entry.sources
+          .flatMap((source) => [
+            source.taskName,
+            source.taskTraderName ?? '',
+            source.taskMapName ?? '',
+          ])
+          .join(' '),
       ].join(' '),
       query,
     ),

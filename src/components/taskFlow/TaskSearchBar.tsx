@@ -27,16 +27,26 @@ import {
 import { classNames, text } from '../../utils/format';
 import { ItemIcon } from '../common/ItemIcon';
 
-export type TaskFilter = 'all' | 'ready' | 'incomplete' | 'completed' | 'favorites';
+export type TaskFilter = 'all' | 'ready' | 'incomplete' | 'favorites';
 
-const FILTER_ORDER: TaskFilter[] = ['all', 'ready', 'incomplete', 'completed', 'favorites'];
+export type SearchKind = 'all' | 'task' | 'unlock' | 'required';
+
+const FILTER_ORDER: TaskFilter[] = ['all', 'ready', 'incomplete', 'favorites'];
 
 const FILTER_LABELS: Record<TaskFilter, { ja: string; en: string }> = {
   all: { ja: 'すべて', en: 'All' },
   ready: { ja: '受注可能', en: 'Ready' },
   incomplete: { ja: '未完了', en: 'Incomplete' },
-  completed: { ja: '完了', en: 'Completed' },
   favorites: { ja: 'お気に入り', en: 'Favorites' },
+};
+
+const KIND_ORDER: SearchKind[] = ['all', 'task', 'unlock', 'required'];
+
+const KIND_LABELS: Record<SearchKind, { ja: string; en: string }> = {
+  all: { ja: 'すべて', en: 'All' },
+  task: { ja: 'タスク', en: 'Tasks' },
+  unlock: { ja: '解放アイテム', en: 'Unlock items' },
+  required: { ja: '要求アイテム', en: 'Required items' },
 };
 
 const STATUS_META: Record<
@@ -47,6 +57,9 @@ const STATUS_META: Record<
   ready: { Icon: Circle, className: 'text-amber', ja: '受注可能', en: 'Ready' },
   locked: { Icon: Lock, className: 'text-muted', ja: 'ロック中', en: 'Locked' },
 };
+
+const MAX_TASK_RESULTS = 40;
+const MAX_ITEM_RESULTS = 60;
 
 interface TargetSelection {
   key: string;
@@ -88,16 +101,23 @@ function buildTaskHaystack(task: TaskNode): string {
     for (const location of objective.possibleLocations) {
       if (location.map) parts.push(location.map.name, location.map.normalizedName);
     }
-    if (objective.item) {
+    const objectiveItems =
+      objective.items.length > 0
+        ? objective.items
+        : objective.item
+          ? [objective.item]
+          : [];
+    for (const item of objectiveItems) {
       parts.push(
-        objective.item.name,
-        objective.item.shortName,
-        objective.item.localizedName,
-        objective.item.localizedShortName,
+        item.name,
+        item.shortName,
+        item.localizedName,
+        item.localizedShortName,
+        item.categories.join(' '),
       );
     }
-    for (const item of objective.items) {
-      parts.push(item.name, item.shortName, item.localizedName, item.localizedShortName);
+    for (const key of objective.requiredKeys) {
+      parts.push(key.name, key.shortName, key.localizedName, key.localizedShortName);
     }
   }
   for (const unlock of task.unlocks) {
@@ -106,6 +126,8 @@ function buildTaskHaystack(task: TaskNode): string {
       unlock.shortName,
       unlock.localizedName,
       unlock.localizedShortName,
+      unlock.categories.join(' '),
+      unlock.traderName,
     );
   }
   return parts.join(' ').toLowerCase();
@@ -127,8 +149,6 @@ function matchesTaskFilter(
       return getTaskStatus(graph, task, completedSet) === 'ready';
     case 'incomplete':
       return !completedSet.has(task.id);
-    case 'completed':
-      return completedSet.has(task.id);
     case 'favorites':
       return favoriteTaskSet.has(task.id);
     default:
@@ -153,6 +173,7 @@ export function TaskSearchBar({
 }: TaskSearchBarProps) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
+  const [kind, setKind] = useState<SearchKind>('all');
   const [target, setTarget] = useState<TargetSelection | null>(null);
   const containerRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -162,6 +183,7 @@ export function TaskSearchBar({
     () => trimmedQuery.toLowerCase().split(/\s+/).filter(Boolean),
     [trimmedQuery],
   );
+  const favoritesMode = filter === 'favorites';
 
   const unlockIndex = useMemo(() => buildUnlockIndex(tasks), [tasks]);
   const requiredIndex = useMemo(() => buildRequiredItemIndex(tasks), [tasks]);
@@ -190,9 +212,12 @@ export function TaskSearchBar({
   }, [tasks, filter, graph, completedSet, favoriteTaskSet, tokens, taskHaystacks, lang]);
 
   const unlockMatches = useMemo(() => {
-    if (!trimmedQuery) return [];
-    const matched = searchUnlockEntries(unlockIndex, trimmedQuery);
+    if (!trimmedQuery && !favoritesMode) return [];
+    const matched = trimmedQuery ? searchUnlockEntries(unlockIndex, trimmedQuery) : unlockIndex;
     return matched.filter((entry) => {
+      if (favoritesMode) {
+        return entry.itemId !== null && favoriteItemSet.has(entry.itemId);
+      }
       if (filter === 'all') return true;
       return entry.sources.some((source) => {
         const task = graph.byId.get(source.taskId);
@@ -201,12 +226,24 @@ export function TaskSearchBar({
           : false;
       });
     });
-  }, [trimmedQuery, unlockIndex, filter, graph, completedSet, favoriteTaskSet]);
+  }, [
+    trimmedQuery,
+    favoritesMode,
+    unlockIndex,
+    filter,
+    graph,
+    completedSet,
+    favoriteTaskSet,
+    favoriteItemSet,
+  ]);
 
   const requiredMatches = useMemo(() => {
-    if (!trimmedQuery) return [];
-    const matched = searchRequiredItems(requiredIndex, trimmedQuery);
+    if (!trimmedQuery && !favoritesMode) return [];
+    const matched = trimmedQuery
+      ? searchRequiredItems(requiredIndex, trimmedQuery)
+      : requiredIndex;
     return matched.filter((entry) => {
+      if (favoritesMode) return favoriteItemSet.has(entry.itemId);
       if (filter === 'all') return true;
       return entry.sources.some((source) => {
         const task = graph.byId.get(source.taskId);
@@ -215,11 +252,24 @@ export function TaskSearchBar({
           : false;
       });
     });
-  }, [trimmedQuery, requiredIndex, filter, graph, completedSet, favoriteTaskSet]);
+  }, [
+    trimmedQuery,
+    favoritesMode,
+    requiredIndex,
+    filter,
+    graph,
+    completedSet,
+    favoriteTaskSet,
+    favoriteItemSet,
+  ]);
 
-  const unlockResults = unlockMatches.slice(0, 6);
-  const requiredResults = requiredMatches.slice(0, 6);
-  const visibleTasks = taskResults.slice(0, 40);
+  const showTasks = kind === 'all' || kind === 'task';
+  const showUnlocks = kind === 'all' || kind === 'unlock';
+  const showRequired = kind === 'all' || kind === 'required';
+
+  const visibleTasks = showTasks ? taskResults.slice(0, MAX_TASK_RESULTS) : [];
+  const unlockResults = showUnlocks ? unlockMatches.slice(0, MAX_ITEM_RESULTS) : [];
+  const requiredResults = showRequired ? requiredMatches.slice(0, MAX_ITEM_RESULTS) : [];
 
   const route = useMemo<PrerequisiteRoute | null>(() => {
     if (!target || target.taskIds.length === 0) return null;
@@ -234,6 +284,15 @@ export function TaskSearchBar({
     return routes[0] ?? null;
   }, [target, graph, completedSet]);
 
+  const remainingPrerequisiteCount = useCallback(
+    (taskId: string): number => {
+      const prerequisiteRoute = computePrerequisiteRoute(graph, taskId, completedSet);
+      const taskDone = completedSet.has(taskId);
+      return Math.max(0, prerequisiteRoute.incompleteCount - (taskDone ? 0 : 1));
+    },
+    [graph, completedSet],
+  );
+
   useEffect(() => {
     if (!open) return;
     const handlePointerDown = (event: PointerEvent) => {
@@ -244,6 +303,25 @@ export function TaskSearchBar({
     document.addEventListener('pointerdown', handlePointerDown);
     return () => document.removeEventListener('pointerdown', handlePointerDown);
   }, [open]);
+
+  const selectTask = useCallback(
+    (taskId: string, label: string) => {
+      const selection: TargetSelection = {
+        key: `task:${taskId}`,
+        kind: 'task',
+        label,
+        taskIds: [taskId],
+      };
+      setTarget(selection);
+      setOpen(false);
+      if (selection.taskIds.length === 0) return;
+      const routes = selection.taskIds
+        .map((id) => computePrerequisiteRoute(graph, id, completedSet))
+        .sort((a, b) => a.incompleteCount - b.incompleteCount);
+      if (routes[0]) onFocusTask(routes[0].targetId);
+    },
+    [graph, completedSet, onFocusTask],
+  );
 
   const selectTarget = useCallback(
     (selection: TargetSelection) => {
@@ -258,98 +336,61 @@ export function TaskSearchBar({
     [graph, completedSet, onFocusTask],
   );
 
-  const handleFilterClick = (key: TaskFilter) => {
-    onFilterChange(key);
-    setOpen(true);
-    inputRef.current?.focus();
-  };
-
   const totalResults =
-    taskResults.length + unlockMatches.length + requiredMatches.length;
+    (showTasks ? taskResults.length : 0) +
+    (showUnlocks ? unlockMatches.length : 0) +
+    (showRequired ? requiredMatches.length : 0);
 
   return (
     <section ref={containerRef} className="relative z-20 space-y-3">
       <div className="panel relative p-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-[220px] flex-1">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-              aria-hidden="true"
-            />
-            <input
-              ref={inputRef}
-              type="search"
-              role="combobox"
-              aria-expanded={open}
-              aria-controls="task-search-candidates"
-              aria-autocomplete="list"
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+            aria-hidden="true"
+          />
+          <input
+            ref={inputRef}
+            type="search"
+            role="combobox"
+            aria-expanded={open}
+            aria-controls="task-search-candidates"
+            aria-autocomplete="list"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setOpen(true);
+            }}
+            onFocus={() => setOpen(true)}
+            onClick={() => setOpen(true)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                setOpen(false);
+                inputRef.current?.blur();
+              }
+            }}
+            placeholder={text(
+              lang,
+              'タスク名・解放/要求アイテム・トレーダー・マップを検索',
+              'Search tasks, unlock/required items, traders, maps',
+            )}
+            aria-label={text(lang, 'タスク・アイテム統合検索', 'Unified task and item search')}
+            className="input h-11 py-2 pl-10 pr-9 text-sm"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('');
+                inputRef.current?.focus();
                 setOpen(true);
               }}
-              onFocus={() => setOpen(true)}
-              onKeyDown={(event) => {
-                if (event.key === 'Escape') {
-                  setOpen(false);
-                  inputRef.current?.blur();
-                }
-              }}
-              placeholder={text(
-                lang,
-                'タスク名・解放/要求アイテム・トレーダー・マップを検索',
-                'Search tasks, unlock/required items, traders, maps',
-              )}
-              aria-label={text(lang, 'タスク・アイテム統合検索', 'Unified task and item search')}
-              className="input h-11 py-2 pl-10 pr-9 text-sm"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery('');
-                  inputRef.current?.focus();
-                  setOpen(true);
-                }}
-                aria-label={text(lang, '入力をクリア', 'Clear search')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted transition-colors hover:text-ink"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
-          </div>
-
-          <div
-            className="flex flex-wrap items-center gap-1"
-            role="group"
-            aria-label={text(lang, 'クイックフィルタ', 'Quick filters')}
-          >
-            {FILTER_ORDER.map((key) => {
-              const active = filter === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => handleFilterClick(key)}
-                  aria-pressed={active}
-                  className={classNames(
-                    'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors',
-                    active
-                      ? 'border-amber/60 bg-amber/15 text-amber-soft'
-                      : 'border-line bg-panel2/50 text-muted hover:border-ink/20 hover:text-ink',
-                  )}
-                >
-                  {key === 'favorites' && (
-                    <Star className={classNames('h-3 w-3', active && 'fill-amber')} />
-                  )}
-                  {text(lang, FILTER_LABELS[key].ja, FILTER_LABELS[key].en)}
-                  <span className={classNames('font-mono', active ? 'text-amber-soft' : 'text-muted')}>
-                    {counts[key]}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+              aria-label={text(lang, '入力をクリア', 'Clear search')}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted transition-colors hover:text-ink"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
 
         {open && (
@@ -359,23 +400,91 @@ export function TaskSearchBar({
             aria-label={text(lang, '検索候補', 'Search candidates')}
             className="absolute left-0 right-0 top-[calc(100%+0.5rem)] z-40 max-h-[min(72vh,600px)] overflow-y-auto rounded-lg border border-line bg-panel p-2.5 shadow-panel"
           >
-            <div className="mb-2 flex items-center justify-between gap-2 px-1">
-              <span className="text-xs text-muted">
-                {text(lang, '候補', 'Candidates')}
-              </span>
-              <span className="font-mono text-xs text-muted">
-                {totalResults} {text(lang, '件', '')}
-              </span>
+            <div className="mb-2 space-y-2 border-b border-line pb-2.5">
+              <div
+                className="flex flex-wrap items-center gap-1"
+                role="tablist"
+                aria-label={text(lang, '検索対象の種別', 'Search entity type')}
+              >
+                {KIND_ORDER.map((key) => {
+                  const active = kind === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setKind(key)}
+                      className={classNames(
+                        'rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors',
+                        active
+                          ? 'border-amber/60 bg-amber/15 text-amber-soft'
+                          : 'border-line bg-panel2/40 text-muted hover:border-ink/20 hover:text-ink',
+                      )}
+                    >
+                      {text(lang, KIND_LABELS[key].ja, KIND_LABELS[key].en)}
+                    </button>
+                  );
+                })}
+              </div>
+              <div
+                className="flex flex-wrap items-center gap-1"
+                role="group"
+                aria-label={text(lang, '状態フィルタ', 'Status filter')}
+              >
+                {FILTER_ORDER.map((key) => {
+                  const active = filter === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => onFilterChange(key)}
+                      aria-pressed={active}
+                      className={classNames(
+                        'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors',
+                        active
+                          ? 'border-amber/60 bg-amber/15 text-amber-soft'
+                          : 'border-line bg-panel2/40 text-muted hover:border-ink/20 hover:text-ink',
+                      )}
+                    >
+                      {key === 'favorites' && (
+                        <Star className={classNames('h-3 w-3', active && 'fill-amber')} />
+                      )}
+                      {text(lang, FILTER_LABELS[key].ja, FILTER_LABELS[key].en)}
+                      <span
+                        className={classNames(
+                          'font-mono',
+                          active ? 'text-amber-soft' : 'text-muted',
+                        )}
+                      >
+                        {counts[key]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex items-center justify-between gap-2 px-0.5 text-xs text-muted">
+                <span>{text(lang, '候補', 'Candidates')}</span>
+                <span className="font-mono">
+                  {totalResults} {text(lang, '件', '')}
+                </span>
+              </div>
             </div>
 
             {totalResults === 0 ? (
               <div className="flex items-center gap-2 rounded-md border border-dashed border-line px-3 py-5 text-xs text-muted">
                 <Info className="h-4 w-4 shrink-0" />
-                {text(
-                  lang,
-                  '一致するデータがありません。別のキーワードやフィルタを試してください。',
-                  'No matching data. Try another keyword or filter.',
-                )}
+                {favoritesMode
+                  ? text(
+                      lang,
+                      '条件に一致するお気に入りはありません。タスクやアイテムの星から追加できます。',
+                      'No favorites match these filters. Add favorites from the star on tasks or items.',
+                    )
+                  : text(
+                      lang,
+                      '一致するデータがありません。別のキーワードやフィルタを試してください。',
+                      'No matching data. Try another keyword or filter.',
+                    )}
               </div>
             ) : (
               <div className="space-y-3">
@@ -383,7 +492,9 @@ export function TaskSearchBar({
                   <div>
                     <div className="mb-1.5 flex items-center justify-between px-1 text-xs">
                       <span className="font-medium text-ink">
-                        {text(lang, 'タスク', 'Tasks')}
+                        {favoritesMode
+                          ? text(lang, 'お気に入りタスク', 'Favorite tasks')
+                          : text(lang, 'タスク', 'Tasks')}
                       </span>
                       <span className="font-mono text-muted">
                         {taskResults.length}
@@ -463,14 +574,128 @@ export function TaskSearchBar({
                   <div className="border-t border-line pt-2.5">
                     <div className="mb-1.5 flex items-center justify-between px-1 text-xs">
                       <span className="font-medium text-ink">
-                        {text(lang, '解放アイテム', 'Unlock items')}
+                        {favoritesMode
+                          ? text(lang, 'お気に入りアイテム（解放）', 'Favorite unlock items')
+                          : text(lang, '解放アイテム', 'Unlock items')}
                       </span>
-                      <span className="font-mono text-muted">{unlockMatches.length}</span>
+                      <span className="font-mono text-muted">
+                        {unlockMatches.length}
+                        {unlockMatches.length > unlockResults.length
+                          ? ` / ${text(
+                              lang,
+                              `上位${unlockResults.length}件`,
+                              `top ${unlockResults.length}`,
+                            )}`
+                          : ''}
+                      </span>
                     </div>
-                    <div className="grid gap-1 md:grid-cols-2">
+                    <div className={classNames('grid gap-1', favoritesMode ? '' : 'md:grid-cols-2')}>
                       {unlockResults.map((entry) => {
                         const selected = target?.key === `unlock:${entry.key}`;
                         const favorite = entry.itemId ? favoriteItemSet.has(entry.itemId) : false;
+                        if (favoritesMode) {
+                          return (
+                            <div
+                              key={entry.key}
+                              className="rounded-md border border-line bg-panel2/40"
+                            >
+                              <div className="flex items-center gap-2.5 px-2.5 py-2">
+                                <ItemIcon
+                                  itemId={entry.itemId}
+                                  iconLink={entry.iconLink}
+                                  gridImageLink={entry.gridImageLink}
+                                  name={entry.itemName}
+                                  categories={entry.categories}
+                                  size="sm"
+                                />
+                                <span className="min-w-0 flex-1">
+                                  <span className="flex items-center gap-1.5">
+                                    {entry.priority && (
+                                      <Star className="h-3 w-3 shrink-0 text-amber" />
+                                    )}
+                                    <span className="truncate text-[13px] font-medium text-ink">
+                                      {entry.itemName}
+                                    </span>
+                                    <span className="shrink-0 text-xs text-muted">
+                                      {entry.shortName}
+                                    </span>
+                                  </span>
+                                  <span className="mt-0.5 block text-xs text-muted">
+                                    {text(lang, '解放元タスク', 'Unlocked by')} ·{' '}
+                                    {entry.sources.length}
+                                    {text(lang, '件', '')}
+                                  </span>
+                                </span>
+                                {entry.itemId && (
+                                  <button
+                                    type="button"
+                                    onClick={() => onToggleFavoriteItem(entry.itemId as string)}
+                                    aria-pressed={favorite}
+                                    aria-label={
+                                      favorite
+                                        ? text(lang, 'お気に入りから外す', 'Remove from favorites')
+                                        : text(lang, 'お気に入りに追加', 'Add to favorites')
+                                    }
+                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line/70 text-muted transition-colors hover:text-amber"
+                                  >
+                                    <Star
+                                      className={classNames(
+                                        'h-3.5 w-3.5',
+                                        favorite && 'fill-amber text-amber',
+                                      )}
+                                    />
+                                  </button>
+                                )}
+                              </div>
+                              <ul className="space-y-1 border-t border-line/70 p-1.5">
+                                {entry.sources.map((source) => {
+                                  const remaining = remainingPrerequisiteCount(source.taskId);
+                                  const taskSelected = target?.key === `task:${source.taskId}`;
+                                  return (
+                                    <li key={source.taskId}>
+                                      <button
+                                        type="button"
+                                        onClick={() => selectTask(source.taskId, source.taskName)}
+                                        aria-current={taskSelected ? 'true' : undefined}
+                                        className={classNames(
+                                          'flex w-full items-center gap-2 rounded-md border px-2 py-1.5 text-left transition-colors',
+                                          taskSelected
+                                            ? 'border-amber/60 bg-amber/10'
+                                            : 'border-transparent hover:border-line hover:bg-panel2',
+                                        )}
+                                      >
+                                        <span className="min-w-0 flex-1">
+                                          <span className="block truncate text-[13px] font-medium text-ink">
+                                            {source.taskName}
+                                          </span>
+                                          <span className="block truncate text-xs text-muted">
+                                            {source.traderName} · LL{source.level}
+                                          </span>
+                                        </span>
+                                        <span
+                                          className={classNames(
+                                            'shrink-0 rounded border px-1.5 py-0.5 text-xs font-medium',
+                                            remaining === 0
+                                              ? 'border-ok/40 bg-ok/10 text-ok'
+                                              : 'border-amber/40 bg-amber/10 text-amber-soft',
+                                          )}
+                                        >
+                                          {remaining === 0
+                                            ? text(lang, '前提完了', 'Prereqs done')
+                                            : text(
+                                                lang,
+                                                `前提 残り${remaining}`,
+                                                `${remaining} prereq left`,
+                                              )}
+                                        </span>
+                                      </button>
+                                    </li>
+                                  );
+                                })}
+                              </ul>
+                            </div>
+                          );
+                        }
                         const firstSource = entry.sources[0];
                         return (
                           <div
@@ -559,14 +784,112 @@ export function TaskSearchBar({
                   <div className="border-t border-line pt-2.5">
                     <div className="mb-1.5 flex items-center justify-between px-1 text-xs">
                       <span className="font-medium text-ink">
-                        {text(lang, '要求アイテム', 'Required items')}
+                        {favoritesMode
+                          ? text(lang, 'お気に入りアイテム（要求）', 'Favorite required items')
+                          : text(lang, '要求アイテム', 'Required items')}
                       </span>
-                      <span className="font-mono text-muted">{requiredMatches.length}</span>
+                      <span className="font-mono text-muted">
+                        {requiredMatches.length}
+                        {requiredMatches.length > requiredResults.length
+                          ? ` / ${text(
+                              lang,
+                              `上位${requiredResults.length}件`,
+                              `top ${requiredResults.length}`,
+                            )}`
+                          : ''}
+                      </span>
                     </div>
-                    <div className="grid gap-1 md:grid-cols-2">
+                    <div className={classNames('grid gap-1', favoritesMode ? '' : 'md:grid-cols-2')}>
                       {requiredResults.map((entry) => {
                         const selected = target?.key === `required:${entry.key}`;
                         const favorite = favoriteItemSet.has(entry.itemId);
+                        if (favoritesMode) {
+                          return (
+                            <div
+                              key={entry.key}
+                              className="rounded-md border border-line bg-panel2/40"
+                            >
+                              <div className="flex items-center gap-2.5 px-2.5 py-2">
+                                <ItemIcon
+                                  itemId={entry.itemId}
+                                  iconLink={entry.iconLink}
+                                  gridImageLink={entry.gridImageLink}
+                                  name={entry.itemName}
+                                  categories={entry.categories}
+                                  size="sm"
+                                />
+                                <span className="min-w-0 flex-1">
+                                  <span className="flex items-center gap-1.5">
+                                    {entry.priority && (
+                                      <Star className="h-3 w-3 shrink-0 text-amber" />
+                                    )}
+                                    <span className="truncate text-[13px] font-medium text-ink">
+                                      {entry.itemName}
+                                    </span>
+                                    <span className="shrink-0 text-xs text-muted">
+                                      {entry.shortName}
+                                    </span>
+                                  </span>
+                                  <span className="mt-0.5 block text-xs text-muted">
+                                    {text(lang, '必要タスク', 'Needed by')} ·{' '}
+                                    {entry.sources.length}
+                                    {text(lang, '件', '')}
+                                  </span>
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => onToggleFavoriteItem(entry.itemId)}
+                                  aria-pressed={favorite}
+                                  aria-label={
+                                    favorite
+                                      ? text(lang, 'お気に入りから外す', 'Remove from favorites')
+                                      : text(lang, 'お気に入りに追加', 'Add to favorites')
+                                  }
+                                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line/70 text-muted transition-colors hover:text-amber"
+                                >
+                                  <Star
+                                    className={classNames(
+                                      'h-3.5 w-3.5',
+                                      favorite && 'fill-amber text-amber',
+                                    )}
+                                  />
+                                </button>
+                              </div>
+                              <ul className="space-y-1 border-t border-line/70 p-1.5">
+                                {entry.sources.map((source, sourceIndex) => (
+                                  <li
+                                    key={`${source.taskId}-${source.count ?? 'x'}-${sourceIndex}`}
+                                  >
+                                    <button
+                                      type="button"
+                                      onClick={() => selectTask(source.taskId, source.taskName)}
+                                      className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-panel2"
+                                    >
+                                      <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink">
+                                        {source.taskName}
+                                      </span>
+                                      {source.count !== null && (
+                                        <span className="shrink-0 font-mono text-xs text-muted">
+                                          ×{source.count}
+                                        </span>
+                                      )}
+                                      {source.foundInRaid && (
+                                        <span className="shrink-0 rounded border border-danger/40 bg-danger/10 px-1.5 py-0.5 text-xs font-medium text-danger">
+                                          FiR
+                                        </span>
+                                      )}
+                                      {source.optional && (
+                                        <span className="shrink-0 rounded border border-line px-1.5 py-0.5 text-xs text-muted">
+                                          {text(lang, '任意', 'Optional')}
+                                        </span>
+                                      )}
+                                    </button>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          );
+                        }
                         const firstSource = entry.sources[0];
                         return (
                           <div

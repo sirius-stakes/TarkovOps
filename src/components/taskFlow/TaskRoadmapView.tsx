@@ -53,6 +53,7 @@ interface TaskRoadmapViewProps {
   favoriteItemSet: ReadonlySet<string>;
   itemsById: ReadonlyMap<string, ItemModel>;
   bartersByOfferedId: ReadonlyMap<string, BarterOfferModel[]>;
+  focusRequest?: number;
   onFocusTask: (taskId: string) => void;
   onToggleTask: (taskId: string) => void;
   onToggleFavoriteTask: (taskId: string) => void;
@@ -194,6 +195,7 @@ function TaskRoadmapFlowchart({
   favoriteItemSet,
   itemsById,
   bartersByOfferedId,
+  focusRequest = 0,
   onFocusTask,
   onToggleTask,
   onToggleFavoriteTask,
@@ -208,6 +210,7 @@ function TaskRoadmapFlowchart({
   const nodesInitialized = useNodesInitialized();
   const skipCenterRef = useRef<string | null>(null);
   const prevTargetRef = useRef(target.id);
+  const prevFocusRequestRef = useRef(focusRequest);
 
   const isolatedIds = useMemo(() => collectIsolatedIds(graph), [graph]);
   const chainIds = useMemo(
@@ -294,8 +297,8 @@ function TaskRoadmapFlowchart({
         focusable: false,
         style: {
           stroke,
-          strokeWidth: highlighted ? 2.2 : 1,
-          opacity: dimmed ? 0.06 : highlighted ? 0.95 : 0.32,
+          strokeWidth: highlighted ? 2.2 : 1.5,
+          opacity: dimmed ? 0.06 : highlighted ? 0.95 : 0.6,
         },
         markerEnd: {
           type: MarkerType.ArrowClosed,
@@ -322,11 +325,14 @@ function TaskRoadmapFlowchart({
   }, [nodesInitialized, layoutKey, fitViewRef]);
 
   useEffect(() => {
-    if (prevTargetRef.current === target.id) return;
+    const targetChanged = prevTargetRef.current !== target.id;
+    const requestChanged = prevFocusRequestRef.current !== focusRequest;
+    if (!targetChanged && !requestChanged) return;
     prevTargetRef.current = target.id;
+    prevFocusRequestRef.current = focusRequest;
     setSelectionActive(true);
     setDetailTaskId(target.id);
-    if (mode !== 'all') return;
+    if (mode !== 'all' && targetChanged) return;
     if (skipCenterRef.current === target.id) {
       skipCenterRef.current = null;
       return;
@@ -341,7 +347,7 @@ function TaskRoadmapFlowchart({
       );
     }, 30);
     return () => window.clearTimeout(timer);
-  }, [target.id, mode, flowLayout.nodes, fitViewRef]);
+  }, [target.id, focusRequest, mode, flowLayout.nodes, fitViewRef]);
 
   const handleNodeClick = useCallback<NodeMouseHandler<TaskFlowGraphNode>>(
     (_event, node) => {

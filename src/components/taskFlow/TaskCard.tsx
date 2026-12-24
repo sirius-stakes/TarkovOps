@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Circle,
   Coins,
+  ExternalLink,
   HelpCircle,
   Info,
   ListChecks,
@@ -400,6 +401,17 @@ export function TaskCard({
                   </button>
                 );
               })}
+            </div>
+            <div className="mt-2.5 flex justify-end">
+              <a
+                href={`https://wikiwiki.jp/eft/?cmd=search&word=${encodeURIComponent(task.name)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-md border border-line bg-panel2/40 px-2.5 py-1.5 text-xs font-medium text-ink/85 transition-colors hover:border-amber/40 hover:text-amber-soft"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                {text(lang, '日本語Wikiで場所を見る', 'View locations on EFT Wiki (JP)')}
+              </a>
             </div>
             {previewMapId && (
               <div className="mt-2 flex items-start gap-2 rounded-md border border-line bg-panel2/40 px-3 py-2.5">
